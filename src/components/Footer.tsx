@@ -1,35 +1,75 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { ArrowRight, Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+
   const footerLinks = {
     Platform: [
-      { label: "Features", href: "#platform" },
-      { label: "Licensing Tools", href: "#licensing" },
+      { label: "Features", href: "/features" },
+      { label: "Licensing Tools", href: "/licensing" },
       { label: "Wallet", href: "#wallet" },
-      { label: "Security", href: "#security" },
+      { label: "Security", href: "/security" },
     ],
     Resources: [
-      { label: "Documentation", href: "#docs" },
-      { label: "API Reference", href: "#api" },
-      { label: "Success Stories", href: "#stories" },
-      { label: "Help Center", href: "#help" },
+      { label: "Documentation", href: "/docs" },
+      { label: "API Reference", href: "/docs/api" },
+      { label: "Success Stories", href: "/stories" },
+      { label: "Help Center", href: "/help" },
     ],
     Company: [
-      { label: "About Us", href: "#about" },
-      { label: "Careers", href: "#careers" },
-      { label: "Press", href: "#press" },
-      { label: "Contact", href: "#contact" },
+      { label: "About Us", href: "/about" },
+      { label: "Careers", href: "/careers" },
+      { label: "Press", href: "/press" },
+      { label: "Contact", href: "/contact" },
     ],
     Legal: [
-      { label: "Terms", href: "#terms" },
-      { label: "Privacy", href: "#privacy" },
-      { label: "Cookies", href: "#cookies" },
-      { label: "Licensing", href: "#licensing-terms" },
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Cookies", href: "/cookies" },
+      { label: "Licensing", href: "/licensing-terms" },
     ]
+  };
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email address to subscribe.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (!acceptTerms) {
+      toast({
+        title: "Terms acceptance required",
+        description: "Please accept our terms and conditions to subscribe.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Here you would normally send the email to your backend
+    console.log("Subscribing email:", email);
+    
+    toast({
+      title: "Subscription successful!",
+      description: "Thank you for subscribing to our newsletter.",
+    });
+    
+    setEmail("");
+    setAcceptTerms(false);
   };
 
   return (
@@ -38,7 +78,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
           <div className="lg:col-span-2">
             <div className="mb-6">
-              <span className="text-2xl font-bold gradient-text">Incipit Global</span>
+              <Link to="/" className="text-2xl font-bold gradient-text">Incipit Global</Link>
             </div>
             <p className="text-gray-400 mb-6 max-w-xs">
               The revolutionary platform for AI-powered IP monetization, licensing, and global distribution.
@@ -65,12 +105,12 @@ const Footer = () => {
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a 
-                      href={link.href} 
+                    <Link 
+                      to={link.href} 
                       className="text-gray-400 hover:text-white transition-colors"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -78,16 +118,58 @@ const Footer = () => {
           ))}
         </div>
 
+        {/* Newsletter signup */}
         <div className="mt-12 pt-8 border-t border-gray-800">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="mb-4 md:mb-0">
-              <div className="flex items-center space-x-4">
-                <span className="text-gray-400">Select Language:</span>
-                <LanguageSwitcher />
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+              <h3 className="text-xl font-bold mb-4">Stay Updated</h3>
+              <p className="text-gray-400 mb-4">
+                Subscribe to our newsletter for the latest news, updates, and exclusive content.
+              </p>
+              <form onSubmit={handleSubscribe} className="space-y-4">
+                <div className="flex space-x-2">
+                  <Input
+                    type="email"
+                    placeholder="Your email address"
+                    className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Button type="submit" className="bg-igl-purple hover:bg-igl-purple-dark">
+                    Subscribe
+                  </Button>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="terms" 
+                    checked={acceptTerms}
+                    onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
+                  />
+                  <label 
+                    htmlFor="terms" 
+                    className="text-sm text-gray-400 cursor-pointer"
+                  >
+                    I agree to the{" "}
+                    <Link to="/terms" className="text-igl-purple hover:underline">
+                      Terms and Conditions
+                    </Link>
+                    {" "}and{" "}
+                    <Link to="/privacy" className="text-igl-purple hover:underline">
+                      Privacy Policy
+                    </Link>
+                  </label>
+                </div>
+              </form>
             </div>
             
-            <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
+              <div className="mb-4 md:mb-0">
+                <div className="flex items-center space-x-4">
+                  <span className="text-gray-400">Select Language:</span>
+                  <LanguageSwitcher />
+                </div>
+              </div>
+              
               <div className="flex items-center">
                 <Button 
                   variant="outline"

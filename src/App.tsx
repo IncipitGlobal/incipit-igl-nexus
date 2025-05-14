@@ -10,6 +10,10 @@ import BlogPost from "./pages/BlogPost";
 import Documentation from "./pages/Documentation";
 import HelpCenter from "./pages/HelpCenter";
 import NotFound from "./pages/NotFound";
+import Features from "./pages/Features";
+import AboutUs from "./pages/AboutUs";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +29,10 @@ const App = () => (
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/docs" element={<Documentation />} />
           <Route path="/help" element={<HelpCenter />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsConditions />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

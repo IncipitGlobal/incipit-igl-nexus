@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DocumentationTooltip from "@/components/ui/documentation-tooltip";
+import RecentArticles from "@/components/RecentArticles";
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -278,6 +279,9 @@ const BlogPost = () => {
               </PopoverContent>
             </Popover>
           </div>
+          
+          {/* Recent Articles */}
+          <RecentArticles currentSlug={slug} />
           
           {/* Comments section */}
           <div id="comments" className="mt-12 scroll-mt-24">
