@@ -1,12 +1,15 @@
 
 import React, { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
+import AuthModal from "./auth/AuthModal";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,86 +24,175 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: "Platform", href: "#platform" },
-    { name: "Licensing", href: "#licensing" },
-    { name: "Developers", href: "#developers" },
-    { name: "Use Cases", href: "#use-cases" },
+  const primaryNavLinks = [
+    { name: "Platform", href: "#platform", hasDropdown: true, dropdownItems: [
+      { name: "Features", href: "/platform/features" },
+      { name: "IP Registration", href: "/platform/ip-registration" },
+      { name: "Licensing Engine", href: "/platform/licensing" },
+      { name: "API & SDK", href: "/platform/api" },
+    ]},
+    { name: "Wallet", href: "/wallet", hasDropdown: false },
+    { name: "Use Cases", href: "/use-cases", hasDropdown: false },
+    { name: "Blog", href: "/blog", hasDropdown: false },
+    { name: "Help", href: "#help", hasDropdown: true, dropdownItems: [
+      { name: "Documentation", href: "/docs" },
+      { name: "API Reference", href: "/docs/api" },
+      { name: "Help Center", href: "/help" },
+    ]},
+    { name: "Partners", href: "/partners", hasDropdown: false },
   ];
 
   return (
-    <nav
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-white bg-opacity-80 backdrop-blur-md shadow-sm"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex-shrink-0 flex items-center">
-            <span className="text-xl md:text-2xl font-bold gradient-text">Incipit Global</span>
-          </div>
-          
-          {/* Desktop menu */}
-          <div className="hidden md:flex items-center space-x-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className={`px-3 py-2 rounded-md text-sm font-medium ${
-                  isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-gray-800 hover:text-igl-purple"
-                }`}
+    <>
+      <nav
+        className={`fixed w-full z-50 transition-all duration-300 ${
+          isScrolled
+            ? "bg-white bg-opacity-90 backdrop-blur-md shadow-sm"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex-shrink-0 flex items-center">
+              <Link to="/" className="text-xl md:text-2xl font-bold gradient-text">
+                Incipit Global
+              </Link>
+            </div>
+            
+            {/* Desktop menu */}
+            <div className="hidden md:flex items-center space-x-1">
+              {primaryNavLinks.map((link) => (
+                <div key={link.name} className="relative group">
+                  {link.hasDropdown ? (
+                    <button className={`px-3 py-2 rounded-md text-sm font-medium inline-flex items-center ${
+                      isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-gray-800 hover:text-igl-purple"
+                    }`}>
+                      {link.name}
+                      <ChevronDown className="ml-1 h-4 w-4" />
+                    </button>
+                  ) : (
+                    <Link
+                      to={link.href}
+                      className={`px-3 py-2 rounded-md text-sm font-medium ${
+                        isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-gray-800 hover:text-igl-purple"
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  )}
+                  
+                  {link.hasDropdown && (
+                    <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg overflow-hidden z-20 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                      <div className="py-1">
+                        {link.dropdownItems?.map((item) => (
+                          <Link
+                            key={item.name}
+                            to={item.href}
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          >
+                            {item.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              
+              <div className="flex items-center space-x-2">
+                <LanguageSwitcher />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
+                  onClick={() => setAuthModalOpen(true)}
+                >
+                  Sign In
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
+                  onClick={() => {
+                    setAuthModalOpen(true);
+                  }}
+                >
+                  Sign Up
+                </Button>
+              </div>
+            </div>
+            
+            {/* Mobile menu button */}
+            <div className="md:hidden flex items-center gap-2">
+              <LanguageSwitcher />
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-md focus:outline-none"
               >
-                {link.name}
-              </a>
-            ))}
-            <LanguageSwitcher />
-            <Button
-              variant="default"
-              className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
-            >
-              Sign Up
-            </Button>
-          </div>
-          
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-2">
-            <LanguageSwitcher />
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-md focus:outline-none"
-            >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.name}
-              </a>
-            ))}
-            <Button
-              variant="default"
-              className="w-full mt-2 bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
-            >
-              Sign Up
-            </Button>
+        {/* Mobile menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white shadow-lg">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+              {primaryNavLinks.map((link) => (
+                <React.Fragment key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                  
+                  {link.hasDropdown && link.dropdownItems?.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.href}
+                      className="block px-3 py-2 pl-6 rounded-md text-sm text-gray-600 hover:bg-gray-100"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      - {item.name}
+                    </Link>
+                  ))}
+                </React.Fragment>
+              ))}
+              
+              <div className="pt-4 pb-2 border-t border-gray-200">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full mb-2 border-igl-purple text-igl-purple"
+                  onClick={() => {
+                    setAuthModalOpen(true);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  Sign In
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
+                  onClick={() => {
+                    setAuthModalOpen(true);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  Sign Up
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
-    </nav>
+        )}
+      </nav>
+      
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+    </>
   );
 };
 

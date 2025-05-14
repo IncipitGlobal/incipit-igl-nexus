@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
@@ -5,6 +6,7 @@ import IglEcosystem from "@/components/IglEcosystem";
 import WhatIsIgl from "@/components/WhatIsIgl";
 import WalletOverview from "@/components/WalletOverview";
 import PlatformFeatures from "@/components/PlatformFeatures";
+import BlogSection from "@/components/BlogSection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -43,6 +45,7 @@ const Index = () => {
         <WhatIsIgl />
         <WalletOverview />
         <PlatformFeatures />
+        <BlogSection />
       </main>
       
       <Footer />
