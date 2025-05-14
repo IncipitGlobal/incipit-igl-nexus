@@ -14,6 +14,18 @@ import Features from "./pages/Features";
 import AboutUs from "./pages/AboutUs";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
+import LiveIPs from "./pages/LiveIPs";
+import AffiliateProgram from "./pages/AffiliateProgram";
+import Partnership from "./pages/Partnership";
+import Licensing from "./pages/Licensing";
+import ApiReference from "./pages/ApiReference";
+import SuccessStories from "./pages/SuccessStories";
+import Press from "./pages/Press";
+import Security from "./pages/Security";
+import LicensingTools from "./pages/LicensingTools";
+import UseCases from "./pages/UseCases";
+import Wallet from "./pages/Wallet";
+import Partners from "./pages/Partners";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +45,18 @@ const App = () => (
           <Route path="/about" element={<AboutUs />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsConditions />} />
+          <Route path="/live-ips" element={<LiveIPs />} />
+          <Route path="/affiliate-program" element={<AffiliateProgram />} />
+          <Route path="/partnership" element={<Partnership />} />
+          <Route path="/licensing" element={<Licensing />} />
+          <Route path="/api-reference" element={<ApiReference />} />
+          <Route path="/success-stories" element={<SuccessStories />} />
+          <Route path="/press" element={<Press />} />
+          <Route path="/security" element={<Security />} />
+          <Route path="/licensing-tools" element={<LicensingTools />} />
+          <Route path="/use-cases" element={<UseCases />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/partners" element={<Partners />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

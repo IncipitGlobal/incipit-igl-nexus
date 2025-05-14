@@ -26,17 +26,18 @@ const Navbar = () => {
 
   const primaryNavLinks = [
     { name: "Platform", href: "#platform", hasDropdown: true, dropdownItems: [
-      { name: "Features", href: "/platform/features" },
+      { name: "Features", href: "/features" },
       { name: "IP Registration", href: "/platform/ip-registration" },
-      { name: "Licensing Engine", href: "/platform/licensing" },
-      { name: "API & SDK", href: "/platform/api" },
+      { name: "Licensing Tools", href: "/licensing-tools" },
+      { name: "API & SDK", href: "/api-reference" },
     ]},
     { name: "Wallet", href: "/wallet", hasDropdown: false },
+    { name: "Live IPs", href: "/live-ips", hasDropdown: false },
     { name: "Use Cases", href: "/use-cases", hasDropdown: false },
     { name: "Blog", href: "/blog", hasDropdown: false },
     { name: "Help", href: "#help", hasDropdown: true, dropdownItems: [
       { name: "Documentation", href: "/docs" },
-      { name: "API Reference", href: "/docs/api" },
+      { name: "API Reference", href: "/api-reference" },
       { name: "Help Center", href: "/help" },
     ]},
     { name: "Partners", href: "/partners", hasDropdown: false },

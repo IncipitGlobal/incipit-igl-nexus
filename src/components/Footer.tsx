@@ -15,14 +15,15 @@ const Footer = () => {
   const footerLinks = {
     Platform: [
       { label: "Features", href: "/features" },
-      { label: "Licensing Tools", href: "/licensing" },
-      { label: "Wallet", href: "#wallet" },
+      { label: "Licensing Tools", href: "/licensing-tools" },
+      { label: "Wallet", href: "/wallet" },
       { label: "Security", href: "/security" },
+      { label: "Live IPs", href: "/live-ips" },
     ],
     Resources: [
       { label: "Documentation", href: "/docs" },
-      { label: "API Reference", href: "/docs/api" },
-      { label: "Success Stories", href: "/stories" },
+      { label: "API Reference", href: "/api-reference" },
+      { label: "Success Stories", href: "/success-stories" },
       { label: "Help Center", href: "/help" },
     ],
     Company: [
@@ -30,12 +31,14 @@ const Footer = () => {
       { label: "Careers", href: "/careers" },
       { label: "Press", href: "/press" },
       { label: "Contact", href: "/contact" },
+      { label: "Partners", href: "/partners" },
     ],
     Legal: [
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
       { label: "Cookies", href: "/cookies" },
       { label: "Licensing", href: "/licensing-terms" },
+      { label: "Affiliate Program", href: "/affiliate-program" },
     ]
   };
 

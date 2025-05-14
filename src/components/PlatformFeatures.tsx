@@ -133,8 +133,8 @@ const PlatformFeatures = () => {
               className="btn-primary inline-flex items-center gap-2"
               asChild
             >
-              <Link to="/features">
-                Explore All Features <ArrowRight size={18} />
+              <Link to="/live-ips">
+                Explore Live IPs <ArrowRight size={18} />
               </Link>
             </Button>
           </div>
