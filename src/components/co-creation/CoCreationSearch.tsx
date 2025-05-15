@@ -88,7 +88,7 @@ const CoCreationSearch: React.FC<CoCreationSearchProps> = ({
               <SelectValue placeholder="Type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all">All Types</SelectItem>
               <SelectItem value="co-branding">Co-branding</SelectItem>
               <SelectItem value="tender">Tender</SelectItem>
               <SelectItem value="event">Event</SelectItem>
@@ -103,7 +103,7 @@ const CoCreationSearch: React.FC<CoCreationSearchProps> = ({
               <SelectValue placeholder="Country" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Countries</SelectItem>
+              <SelectItem value="all">All Countries</SelectItem>
               <SelectItem value="us">United States</SelectItem>
               <SelectItem value="uk">United Kingdom</SelectItem>
               <SelectItem value="ca">Canada</SelectItem>
@@ -123,7 +123,7 @@ const CoCreationSearch: React.FC<CoCreationSearchProps> = ({
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               <SelectItem value="art">Art & Design</SelectItem>
               <SelectItem value="automotive">Automotive</SelectItem>
               <SelectItem value="celebrity">Celebrities & Sports</SelectItem>
@@ -145,7 +145,7 @@ const CoCreationSearch: React.FC<CoCreationSearchProps> = ({
               <SelectValue placeholder="Prize Range" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Any Prize</SelectItem>
+              <SelectItem value="all">Any Prize</SelectItem>
               <SelectItem value="under5k">Under 5,000 IGL</SelectItem>
               <SelectItem value="5k-25k">5,000 - 25,000 IGL</SelectItem>
               <SelectItem value="25k-100k">25,000 - 100,000 IGL</SelectItem>
