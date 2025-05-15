@@ -61,7 +61,6 @@ const App = () => (
           <Route path="/partners" element={<Partners />} />
           <Route path="/co-creation" element={<CoCreation />} />
           <Route path="/co-creation/:id" element={<TenderDetail />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

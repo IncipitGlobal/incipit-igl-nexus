@@ -15,7 +15,7 @@ const TICKER_ITEMS = [
   },
   {
     id: "2",
-    title: "Digital Art NFT Competition",
+    title: "Digital Art Competition",
     type: "competition",
     deadline: "2025-07-15",
     isNew: true
@@ -61,7 +61,7 @@ const CoCreationTicker = () => {
   );
 
   return (
-    <div className="bg-gray-100 border-b py-2 sticky top-0 z-40">
+    <div className="bg-gray-100 border-b py-2 w-full mt-16">
       <div className="container mx-auto px-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 text-igl-purple">

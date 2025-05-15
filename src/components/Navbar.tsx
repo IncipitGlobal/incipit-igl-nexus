@@ -67,7 +67,7 @@ const Navbar = () => {
                 <div key={link.name} className="relative group">
                   {link.hasDropdown ? (
                     <button className={`px-3 py-2 rounded-md text-sm font-medium inline-flex items-center ${
-                      isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-gray-800 hover:text-igl-purple"
+                      isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-white hover:text-igl-purple"
                     }`}>
                       {link.name}
                       <ChevronDown className="ml-1 h-4 w-4" />
@@ -76,7 +76,7 @@ const Navbar = () => {
                     <Link
                       to={link.href}
                       className={`px-3 py-2 rounded-md text-sm font-medium ${
-                        isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-gray-800 hover:text-igl-purple"
+                        isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-white hover:text-igl-purple"
                       }`}
                     >
                       {link.name}
