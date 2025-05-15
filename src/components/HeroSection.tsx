@@ -62,8 +62,8 @@ const HeroSection = () => {
               </Button>
               
               <Button 
-                variant="outline"
-                className="btn-secondary text-base"
+                variant="default"
+                className="bg-igl-purple text-white hover:bg-igl-purple-dark text-base"
                 size="lg"
                 onClick={() => window.location.href = "/live-ips"}
               >

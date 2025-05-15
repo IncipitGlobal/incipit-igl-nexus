@@ -26,6 +26,7 @@ import Wallet from "./pages/Wallet";
 import Partners from "./pages/Partners";
 import Contact from "./pages/Contact";
 import Pricing from "./pages/Pricing";
+import Services from "./pages/Services";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -71,6 +72,7 @@ const App = () => (
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/partners" element={<Partners />} />
           <Route path="/wallet" element={<Wallet />} />
+          <Route path="/services" element={<Services />} />
           
           {/* Lazy loaded routes */}
           <Route path="/live-ips" element={

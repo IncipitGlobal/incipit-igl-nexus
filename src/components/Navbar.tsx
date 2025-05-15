@@ -31,11 +31,13 @@ const Navbar = () => {
       { name: "Licensing Tools", href: "/licensing-tools" },
       { name: "API & SDK", href: "/api-reference" },
     ]},
+    { name: "Services", href: "/services", hasDropdown: false },
     { name: "Wallet", href: "/wallet", hasDropdown: false },
     { name: "Live IPs", href: "/live-ips", hasDropdown: false },
     { name: "Co-Creation", href: "/co-creation", hasDropdown: false },
     { name: "Use Cases", href: "/use-cases", hasDropdown: false },
     { name: "Blog", href: "/blog", hasDropdown: false },
+    { name: "Pricing", href: "/pricing", hasDropdown: false },
     { name: "Help", href: "#help", hasDropdown: true, dropdownItems: [
       { name: "Documentation", href: "/docs" },
       { name: "API Reference", href: "/api-reference" },

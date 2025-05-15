@@ -28,6 +28,8 @@ const Footer = () => {
     ],
     Company: [
       { label: "About Us", href: "/about" },
+      { label: "Services", href: "/services" },
+      { label: "Pricing", href: "/pricing" },
       { label: "Careers", href: "/careers" },
       { label: "Press", href: "/press" },
       { label: "Contact", href: "/contact" },
