@@ -1,6 +1,7 @@
 
 import React, { useEffect } from "react";
 import Navbar from "@/components/Navbar";
+import CoCreationTicker from "@/components/CoCreationTicker";
 import HeroSection from "@/components/HeroSection";
 import IglEcosystem from "@/components/IglEcosystem";
 import WhatIsIgl from "@/components/WhatIsIgl";
@@ -38,6 +39,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      <CoCreationTicker />
       
       <main className="flex-grow">
         <HeroSection />

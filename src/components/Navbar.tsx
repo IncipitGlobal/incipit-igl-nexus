@@ -33,6 +33,7 @@ const Navbar = () => {
     ]},
     { name: "Wallet", href: "/wallet", hasDropdown: false },
     { name: "Live IPs", href: "/live-ips", hasDropdown: false },
+    { name: "Co-Creation", href: "/co-creation", hasDropdown: false },
     { name: "Use Cases", href: "/use-cases", hasDropdown: false },
     { name: "Blog", href: "/blog", hasDropdown: false },
     { name: "Help", href: "#help", hasDropdown: true, dropdownItems: [
