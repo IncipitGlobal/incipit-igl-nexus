@@ -1,9 +1,36 @@
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const HeroSection = () => {
+  const dashboardRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    // Animation for the dashboard card
+    const element = dashboardRef.current;
+    if (!element) return;
+    
+    const animateDashboard = () => {
+      let position = 0;
+      
+      const animate = () => {
+        position += 0.05;
+        const yOffset = Math.sin(position) * 8; // Gentle floating effect
+        
+        if (element) {
+          element.style.transform = `translateY(${yOffset}px)`;
+        }
+        
+        requestAnimationFrame(animate);
+      };
+      
+      animate();
+    };
+    
+    animateDashboard();
+  }, []);
+
   return (
     <section className="hero-gradient relative min-h-screen flex items-center pt-16">
       {/* Background elements */}
@@ -38,8 +65,9 @@ const HeroSection = () => {
                 variant="outline"
                 className="btn-secondary text-base"
                 size="lg"
+                onClick={() => window.location.href = "/live-ips"}
               >
-                Explore the Ecosystem
+                Explore Live IPs
               </Button>
             </div>
             
@@ -63,12 +91,15 @@ const HeroSection = () => {
           </div>
           
           <div className="relative opacity-0 animate-fade-in delay-2">
-            <div className="glass-card p-6 md:p-10 relative overflow-hidden">
+            <div ref={dashboardRef} className="glass-card p-6 md:p-10 relative overflow-hidden transition-all duration-500">
               <div className="absolute top-0 right-0 bg-gradient-to-bl from-igl-purple/20 to-transparent w-40 h-40 rounded-bl-full"></div>
               
-              <h3 className="text-2xl font-bold mb-4">Your IP Monetization Dashboard</h3>
+              {/* Pulsing glow effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-igl-purple/5 to-igl-blue/5 animate-pulse opacity-70 rounded-lg"></div>
               
-              <div className="space-y-4">
+              <h3 className="text-2xl font-bold mb-4 relative">Your IP Monetization Dashboard</h3>
+              
+              <div className="space-y-4 relative">
                 <div className="bg-white bg-opacity-50 p-4 rounded-lg">
                   <div className="flex justify-between items-center">
                     <span className="font-medium">Current IGL Balance</span>

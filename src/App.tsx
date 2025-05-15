@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -14,20 +15,34 @@ import Features from "./pages/Features";
 import AboutUs from "./pages/AboutUs";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
-import LiveIPs from "./pages/LiveIPs";
-import AffiliateProgram from "./pages/AffiliateProgram";
 import Partnership from "./pages/Partnership";
-import Licensing from "./pages/Licensing";
-import ApiReference from "./pages/ApiReference";
 import SuccessStories from "./pages/SuccessStories";
 import Press from "./pages/Press";
 import Security from "./pages/Security";
+import ApiReference from "./pages/ApiReference";
 import LicensingTools from "./pages/LicensingTools";
 import UseCases from "./pages/UseCases";
 import Wallet from "./pages/Wallet";
 import Partners from "./pages/Partners";
-import CoCreation from "./pages/CoCreation";
-import TenderDetail from "./pages/TenderDetail";
+import Contact from "./pages/Contact";
+import Pricing from "./pages/Pricing";
+
+// Lazy loaded components
+const LiveIPs = lazy(() => import("./pages/LiveIPs"));
+const CoCreation = lazy(() => import("./pages/CoCreation"));
+const TenderDetail = lazy(() => import("./pages/TenderDetail"));
+const AffiliateProgram = lazy(() => import("./pages/AffiliateProgram"));
+const Licensing = lazy(() => import("./pages/Licensing"));
+
+// Loading fallback
+const LoadingFallback = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="text-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-igl-purple mx-auto"></div>
+      <p className="mt-4 text-gray-600">Loading...</p>
+    </div>
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -47,20 +62,45 @@ const App = () => (
           <Route path="/about" element={<AboutUs />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsConditions />} />
-          <Route path="/live-ips" element={<LiveIPs />} />
-          <Route path="/affiliate-program" element={<AffiliateProgram />} />
-          <Route path="/partnership" element={<Partnership />} />
-          <Route path="/licensing" element={<Licensing />} />
-          <Route path="/api-reference" element={<ApiReference />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/success-stories" element={<SuccessStories />} />
           <Route path="/press" element={<Press />} />
           <Route path="/security" element={<Security />} />
+          <Route path="/api-reference" element={<ApiReference />} />
+          <Route path="/partnership" element={<Partnership />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/wallet" element={<Wallet />} />
+          
+          {/* Lazy loaded routes */}
+          <Route path="/live-ips" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <LiveIPs />
+            </Suspense>
+          } />
+          <Route path="/co-creation" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <CoCreation />
+            </Suspense>
+          } />
+          <Route path="/co-creation/:id" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <TenderDetail />
+            </Suspense>
+          } />
+          <Route path="/affiliate-program" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <AffiliateProgram />
+            </Suspense>
+          } />
+          <Route path="/licensing" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <Licensing />
+            </Suspense>
+          } />
           <Route path="/licensing-tools" element={<LicensingTools />} />
           <Route path="/use-cases" element={<UseCases />} />
-          <Route path="/wallet" element={<Wallet />} />
-          <Route path="/partners" element={<Partners />} />
-          <Route path="/co-creation" element={<CoCreation />} />
-          <Route path="/co-creation/:id" element={<TenderDetail />} />
+          
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

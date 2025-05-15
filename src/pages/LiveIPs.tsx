@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { ArrowRight, Search, Filter, MapPin, Briefcase, Image, Star, MoreHorizontal, Verified } from "lucide-react";
+import { ArrowRight, Search, Filter, MapPin, Briefcase, Image, Star, MoreHorizontal, Verified, Share2, BookmarkPlus, ThumbsUp } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -12,11 +12,21 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { 
+  HoverCard, 
+  HoverCardContent, 
+  HoverCardTrigger 
+} from "@/components/ui/hover-card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import RequestPartnershipModal from "@/components/RequestPartnershipModal";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "@/hooks/use-toast";
 
 // Sample data - would come from an API in a real app
 const ipsData = [
@@ -31,6 +41,8 @@ const ipsData = [
     subCategory: "Tech",
     marketValue: "$1.2M",
     description: "Leading technology company specializing in AI-driven solutions.",
+    bookmarks: 42,
+    shares: 28
   },
   {
     id: "ip-002",
@@ -43,6 +55,8 @@ const ipsData = [
     subCategory: "Gaming",
     marketValue: "$3.7M",
     description: "Revolutionary gaming IP with cross-platform capabilities.",
+    bookmarks: 128,
+    shares: 97
   },
   {
     id: "ip-003",
@@ -55,6 +69,8 @@ const ipsData = [
     subCategory: "Fashion",
     marketValue: "$850K",
     description: "Cutting-edge fashion design studio with multiple award-winning collections.",
+    bookmarks: 64,
+    shares: 41
   },
   {
     id: "ip-004",
@@ -67,6 +83,8 @@ const ipsData = [
     subCategory: "Wellness",
     marketValue: "$2.5M",
     description: "Holistic wellness brand with global recognition and franchising opportunities.",
+    bookmarks: 75,
+    shares: 52
   },
   {
     id: "ip-005",
@@ -79,6 +97,8 @@ const ipsData = [
     subCategory: "Celebrities & Sports Stars",
     marketValue: "$7.2M",
     description: "Celebrity-endorsed product line with international distribution.",
+    bookmarks: 203,
+    shares: 187
   },
   {
     id: "ip-006",
@@ -91,6 +111,8 @@ const ipsData = [
     subCategory: "Automotive",
     marketValue: "$5.4M",
     description: "Award-winning automotive design studio specializing in concept vehicles.",
+    bookmarks: 91,
+    shares: 68
   },
 ];
 
@@ -125,6 +147,8 @@ const LiveIPs = () => {
   const [partnershipModalOpen, setPartnershipModalOpen] = useState(false);
   const [selectedIP, setSelectedIP] = useState<any>(null);
   const [displayedIPs, setDisplayedIPs] = useState(ipsData);
+  const [bookmarkedIPs, setBookmarkedIPs] = useState<string[]>([]);
+  const [sharedIPs, setSharedIPs] = useState<string[]>([]);
 
   // Apply filters
   React.useEffect(() => {
@@ -161,14 +185,54 @@ const LiveIPs = () => {
   const handleRequestPartnership = (ip: any) => {
     setSelectedIP(ip);
     setPartnershipModalOpen(true);
-    // In a real app, you would check if user is logged in here
-    // and redirect to login if needed
   };
 
   const handleBookmark = (ip: any) => {
+    if (!bookmarkedIPs.includes(ip.id)) {
+      setBookmarkedIPs([...bookmarkedIPs, ip.id]);
+      // Update the displayed IP with +1 bookmark
+      setDisplayedIPs(prev =>
+        prev.map(displayedIp => 
+          displayedIp.id === ip.id 
+            ? { ...displayedIp, bookmarks: displayedIp.bookmarks + 1 } 
+            : displayedIp
+        )
+      );
+      // Show reward notification
+      toast({
+        title: "IP Bookmarked",
+        description: `You earned 30 IGL tokens for bookmarking ${ip.name}.`,
+      });
+    } else {
+      setBookmarkedIPs(bookmarkedIPs.filter(id => id !== ip.id));
+      // Update the displayed IP with -1 bookmark
+      setDisplayedIPs(prev =>
+        prev.map(displayedIp => 
+          displayedIp.id === ip.id 
+            ? { ...displayedIp, bookmarks: displayedIp.bookmarks - 1 } 
+            : displayedIp
+        )
+      );
+    }
+  };
+
+  const handleShare = (ip: any, platform: string) => {
+    if (!sharedIPs.includes(ip.id)) {
+      setSharedIPs([...sharedIPs, ip.id]);
+      // Update the displayed IP with +1 share
+      setDisplayedIPs(prev =>
+        prev.map(displayedIp => 
+          displayedIp.id === ip.id 
+            ? { ...displayedIp, shares: displayedIp.shares + 1 } 
+            : displayedIp
+        )
+      );
+    }
+    
+    // Show reward notification
     toast({
-      title: "IP Bookmarked",
-      description: `${ip.name} has been added to your bookmarks.`,
+      title: `Shared on ${platform}!`,
+      description: `You earned 50 IGL tokens for sharing ${ip.name} on ${platform}.`,
     });
   };
 
@@ -352,13 +416,6 @@ const LiveIPs = () => {
                             >
                               Download Certificate
                             </Button>
-                            <Button 
-                              variant="ghost" 
-                              className="w-full justify-start text-sm"
-                              onClick={() => handleBookmark(ip)}
-                            >
-                              Bookmark IP
-                            </Button>
                           </div>
                         </HoverCardContent>
                       </HoverCard>
@@ -366,13 +423,78 @@ const LiveIPs = () => {
                     
                     <p className="text-sm text-gray-600 mb-4">{ip.description}</p>
                     
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center mb-3">
                       <Badge variant="secondary" className="bg-igl-purple/10 text-igl-purple">
                         {ip.subCategory}
                       </Badge>
+                    </div>
+
+                    {/* Social engagement section */}
+                    <div className="flex justify-between items-center border-t pt-3">
+                      <div className="flex space-x-1">
+                        {/* Bookmark button with count */}
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={`flex items-center gap-1 px-2 ${bookmarkedIPs.includes(ip.id) ? 'text-igl-purple' : ''}`}
+                                onClick={() => handleBookmark(ip)}
+                              >
+                                <BookmarkPlus size={18} className={bookmarkedIPs.includes(ip.id) ? 'fill-igl-purple' : ''} />
+                                <span>{ip.bookmarks}</span>
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Bookmark this IP</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+
+                        {/* Share dropdown with count */}
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    className="flex items-center gap-1 px-2"
+                                  >
+                                    <Share2 size={18} />
+                                    <span>{ip.shares}</span>
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "LinkedIn")}>
+                                    LinkedIn
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "X / Twitter")}>
+                                    X / Twitter
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "WeChat")}>
+                                    WeChat
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "Instagram")}>
+                                    Instagram
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "TikTok")}>
+                                    TikTok
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleShare(ip, "WhatsApp")}>
+                                    WhatsApp
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TooltipTrigger>
+                            <TooltipContent>Share this IP</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      
                       <Button 
                         size="sm" 
-                        className="bg-igl-purple text-white hover:bg-igl-purple-dark"
+                        className="bg-igl-purple text-white hover:bg-igl-purple/90"
                         onClick={() => handleRequestPartnership(ip)}
                       >
                         Request Partnership
