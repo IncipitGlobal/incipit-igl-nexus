@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { ArrowRight, Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -16,7 +15,7 @@ const Footer = () => {
     Platform: [
       { label: "Features", href: "/features" },
       { label: "Licensing Tools", href: "/licensing-tools" },
-      { label: "Wallet", href: "/wallet" },
+      { label: "Services", href: "/services" },
       { label: "Security", href: "/security" },
       { label: "Live IPs", href: "/live-ips" },
     ],
@@ -28,7 +27,6 @@ const Footer = () => {
     ],
     Company: [
       { label: "About Us", href: "/about" },
-      { label: "Services", href: "/services" },
       { label: "Pricing", href: "/pricing" },
       { label: "Careers", href: "/careers" },
       { label: "Press", href: "/press" },

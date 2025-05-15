@@ -22,7 +22,6 @@ import Security from "./pages/Security";
 import ApiReference from "./pages/ApiReference";
 import LicensingTools from "./pages/LicensingTools";
 import UseCases from "./pages/UseCases";
-import Wallet from "./pages/Wallet";
 import Partners from "./pages/Partners";
 import Contact from "./pages/Contact";
 import Pricing from "./pages/Pricing";
@@ -71,7 +70,6 @@ const App = () => (
           <Route path="/api-reference" element={<ApiReference />} />
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/partners" element={<Partners />} />
-          <Route path="/wallet" element={<Wallet />} />
           <Route path="/services" element={<Services />} />
           
           {/* Lazy loaded routes */}

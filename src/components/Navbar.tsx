@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,9 +29,8 @@ const Navbar = () => {
       { name: "IP Registration", href: "/platform/ip-registration" },
       { name: "Licensing Tools", href: "/licensing-tools" },
       { name: "API & SDK", href: "/api-reference" },
+      { name: "Services", href: "/services" },
     ]},
-    { name: "Services", href: "/services", hasDropdown: false },
-    { name: "Wallet", href: "/wallet", hasDropdown: false },
     { name: "Live IPs", href: "/live-ips", hasDropdown: false },
     { name: "Co-Creation", href: "/co-creation", hasDropdown: false },
     { name: "Use Cases", href: "/use-cases", hasDropdown: false },
