@@ -106,28 +106,28 @@ const Dashboard = () => {
     
     // Moving within the same column
     if (source.droppableId === destination.droppableId) {
-      const column = [...columns[source.droppableId as keyof typeof columns]];
+      const column = [...columns[Number(source.droppableId) as keyof typeof columns]];
       column.splice(source.index, 1);
       column.splice(destination.index, 0, draggableId);
       
       setColumns({
         ...columns,
-        [source.droppableId]: column,
+        [Number(source.droppableId)]: column,
       });
       return;
     }
     
     // Moving to another column
-    const sourceColumn = [...columns[source.droppableId as keyof typeof columns]];
-    const destColumn = [...columns[destination.droppableId as keyof typeof columns]];
+    const sourceColumn = [...columns[Number(source.droppableId) as keyof typeof columns]];
+    const destColumn = [...columns[Number(destination.droppableId) as keyof typeof columns]];
     
     sourceColumn.splice(source.index, 1);
     destColumn.splice(destination.index, 0, draggableId);
     
     setColumns({
       ...columns,
-      [source.droppableId]: sourceColumn,
-      [destination.droppableId]: destColumn,
+      [Number(source.droppableId)]: sourceColumn,
+      [Number(destination.droppableId)]: destColumn,
     });
   };
 
