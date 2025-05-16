@@ -1,9 +1,8 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
@@ -23,30 +22,25 @@ const DocumentationTooltip = ({
   className = "", 
   maxWidth = "max-w-xs" 
 }: DocumentationTooltipProps) => {
-  const [isOpen, setIsOpen] = useState(false);
-
   return (
-    <TooltipProvider>
-      <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-        <TooltipTrigger asChild>
-          <button 
-            className={`inline-flex items-center justify-center rounded-full focus:outline-none ${className}`} 
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {icon || <HelpCircle className="h-4 w-4 text-igl-purple opacity-80" />}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent 
-          side="top" 
-          className={`p-4 ${maxWidth} bg-white shadow-lg rounded-lg border border-gray-100`}
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button 
+          className={`inline-flex items-center justify-center rounded-full focus:outline-none ${className}`}
         >
-          {title && <h5 className="text-sm font-semibold mb-1">{title}</h5>}
-          <div className="text-xs text-gray-600">
-            {children}
-          </div>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+          {icon || <HelpCircle className="h-4 w-4 text-igl-purple opacity-80" />}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent 
+        side="top" 
+        className={`p-4 ${maxWidth} bg-white shadow-lg rounded-lg border border-gray-100`}
+      >
+        {title && <h5 className="text-sm font-semibold mb-1">{title}</h5>}
+        <div className="text-xs text-gray-600">
+          {children}
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
