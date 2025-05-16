@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -79,6 +80,7 @@ const App = () => (
           <Route path="/services" element={<Services />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/use-cases" element={<UseCases />} />
           
           {/* Lazy loaded public routes */}
           <Route path="/live-ips" element={
@@ -107,13 +109,16 @@ const App = () => (
             </Suspense>
           } />
           <Route path="/licensing-tools" element={<LicensingTools />} />
-          <Route path="/use-cases" element={<UseCases />} />
           
           {/* Dashboard Routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="ip-management" element={<div>IP Management</div>} />
             <Route path="licensing" element={<div>Licensing</div>} />
+            <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />
+            <Route path="licensing/contracts" element={<div>Contracts Repository</div>} />
+            <Route path="licensing/templates" element={<div>Templates</div>} />
+            <Route path="licensing/signatures" element={<div>Signature Requests</div>} />
             <Route path="ip-catalog" element={<div>IP Catalog</div>} />
             <Route path="ip-monetization" element={<div>IP Monetization</div>} />
             <Route path="service-catalog" element={<div>Service Catalog</div>} />
