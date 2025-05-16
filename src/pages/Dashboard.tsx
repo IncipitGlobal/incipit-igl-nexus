@@ -1,11 +1,22 @@
 
 import React, { useState } from "react";
 import {
-  DragDropContext,
-  Draggable,
-  Droppable,
-  DropResult,
-} from "react-beautiful-dnd";
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { 
   BarChart3, 
   ChevronDown, 
@@ -78,6 +89,77 @@ const initialWidgets = [
   },
 ];
 
+// SortableWidget component to replace Draggable
+const SortableWidget = ({ id, index }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id });
+
+  const widget = initialWidgets.find(w => w.id === id);
+  if (!widget) return null;
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="mb-6">
+      <Card className="shadow-sm">
+        <CardHeader 
+          className="p-4 flex flex-row items-center justify-between space-y-0 pb-2"
+          {...attributes}
+          {...listeners}
+        >
+          <CardTitle className="text-md font-medium">{widget.title}</CardTitle>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">Menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Refresh</DropdownMenuItem>
+              <DropdownMenuItem>Configure</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-red-600">Remove</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardHeader>
+        <CardContent>
+          {widget.type === "stats" && <StatsWidget />}
+          {widget.type === "tasks" && <TasksWidget />}
+          {widget.type === "activity" && <ActivityWidget />}
+          {widget.type === "projects" && <ProjectsWidget />}
+          {widget.type === "chart" && <ChartWidget />}
+          {widget.type === "status" && <StatusWidget />}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Column component for organizing widgets
+const Column = ({ id, items }) => {
+  return (
+    <SortableContext 
+      items={items}
+      strategy={verticalListSortingStrategy}
+    >
+      <div className="space-y-4">
+        {items.map((widgetId, index) => (
+          <SortableWidget key={widgetId} id={widgetId} index={index} />
+        ))}
+      </div>
+    </SortableContext>
+  );
+};
+
 const Dashboard = () => {
   const [columns, setColumns] = useState({
     0: initialWidgets.filter((w) => w.column === 0).map((w) => w.id),
@@ -85,98 +167,52 @@ const Dashboard = () => {
     2: initialWidgets.filter((w) => w.column === 2).map((w) => w.id),
   });
   
-  const [widgets] = useState(
-    initialWidgets.reduce((acc, widget) => {
-      acc[widget.id] = widget;
-      return acc;
-    }, {} as Record<string, typeof initialWidgets[0]>)
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
   );
 
-  const handleDragEnd = (result: DropResult) => {
-    const { destination, source, draggableId } = result;
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
     
-    if (!destination) return;
+    if (!over) return;
     
-    if (
-      destination.droppableId === source.droppableId &&
-      destination.index === source.index
-    ) {
-      return;
-    }
+    const activeId = active.id as string;
+    const overId = over.id as string;
     
-    // Moving within the same column
-    if (source.droppableId === destination.droppableId) {
-      const column = [...columns[Number(source.droppableId) as keyof typeof columns]];
-      column.splice(source.index, 1);
-      column.splice(destination.index, 0, draggableId);
-      
-      setColumns({
-        ...columns,
-        [Number(source.droppableId)]: column,
-      });
-      return;
-    }
+    if (activeId === overId) return;
     
-    // Moving to another column
-    const sourceColumn = [...columns[Number(source.droppableId) as keyof typeof columns]];
-    const destColumn = [...columns[Number(destination.droppableId) as keyof typeof columns]];
+    // Find which column the widget is in
+    let sourceColumnId: number | null = null;
+    let sourceIndex: number | null = null;
     
-    sourceColumn.splice(source.index, 1);
-    destColumn.splice(destination.index, 0, draggableId);
+    Object.entries(columns).forEach(([colId, widgetIds]) => {
+      const colIndex = widgetIds.indexOf(activeId);
+      if (colIndex !== -1) {
+        sourceColumnId = Number(colId);
+        sourceIndex = colIndex;
+      }
+    });
     
+    if (sourceColumnId === null || sourceIndex === null) return;
+    
+    // For now, we're only handling reordering within the same column
+    const newColumns = { ...columns };
+    const updatedColumn = [...newColumns[sourceColumnId]];
+    
+    // Find the destination index
+    const destinationIndex = updatedColumn.indexOf(overId);
+    
+    // Reorder
+    const reordered = arrayMove(updatedColumn, sourceIndex, destinationIndex);
+    
+    // Update columns
     setColumns({
       ...columns,
-      [Number(source.droppableId)]: sourceColumn,
-      [Number(destination.droppableId)]: destColumn,
+      [sourceColumnId]: reordered,
     });
-  };
-
-  const renderWidget = (widgetId: string, index: number) => {
-    const widget = widgets[widgetId];
-    
-    if (!widget) return null;
-    
-    return (
-      <Draggable draggableId={widgetId} index={index} key={widgetId}>
-        {(provided) => (
-          <div
-            ref={provided.innerRef}
-            {...provided.draggableProps}
-            className="mb-6"
-          >
-            <Card className="shadow-sm">
-              <CardHeader className="p-4 flex flex-row items-center justify-between space-y-0 pb-2"
-                {...provided.dragHandleProps}
-              >
-                <CardTitle className="text-md font-medium">{widget.title}</CardTitle>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
-                      <MoreHorizontal className="h-4 w-4" />
-                      <span className="sr-only">Menu</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>Refresh</DropdownMenuItem>
-                    <DropdownMenuItem>Configure</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-red-600">Remove</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardHeader>
-              <CardContent>
-                {widget.type === "stats" && <StatsWidget />}
-                {widget.type === "tasks" && <TasksWidget />}
-                {widget.type === "activity" && <ActivityWidget />}
-                {widget.type === "projects" && <ProjectsWidget />}
-                {widget.type === "chart" && <ChartWidget />}
-                {widget.type === "status" && <StatusWidget />}
-              </CardContent>
-            </Card>
-          </div>
-        )}
-      </Draggable>
-    );
   };
 
   return (
@@ -200,26 +236,21 @@ const Dashboard = () => {
         </TabsList>
         
         <TabsContent value="all" className="m-0">
-          <DragDropContext onDragEnd={handleDragEnd}>
+          <DndContext 
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[0, 1, 2].map((columnId) => (
-                <Droppable droppableId={String(columnId)} key={columnId}>
-                  {(provided) => (
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className="space-y-4"
-                    >
-                      {columns[columnId as keyof typeof columns].map((widgetId, index) => 
-                        renderWidget(widgetId, index)
-                      )}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
+                <Column 
+                  key={columnId}
+                  id={columnId}
+                  items={columns[columnId]} 
+                />
               ))}
             </div>
-          </DragDropContext>
+          </DndContext>
         </TabsContent>
         
         <TabsContent value="projects" className="m-0">
