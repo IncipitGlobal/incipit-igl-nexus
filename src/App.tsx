@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
+import { UserProvider } from "@/contexts/UserContext";
 
 // Layouts
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -34,6 +35,7 @@ import Services from "./pages/Services";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import IPCatalog from "./pages/IPCatalog";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -56,85 +58,87 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
-      <TooltipProvider>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Index />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/docs" element={<Documentation />} />
-          <Route path="/help" element={<HelpCenter />} />
-          <Route path="/features" element={<Features />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsConditions />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/success-stories" element={<SuccessStories />} />
-          <Route path="/press" element={<Press />} />
-          <Route path="/security" element={<Security />} />
-          <Route path="/api-reference" element={<ApiReference />} />
-          <Route path="/partnership" element={<Partnership />} />
-          <Route path="/partners" element={<Partners />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/use-cases" element={<UseCases />} />
-          
-          {/* Lazy loaded public routes */}
-          <Route path="/live-ips" element={
-            <Suspense fallback={<LoadingFallback />}>
-              <LiveIPs />
-            </Suspense>
-          } />
-          <Route path="/co-creation" element={
-            <Suspense fallback={<LoadingFallback />}>
-              <CoCreation />
-            </Suspense>
-          } />
-          <Route path="/co-creation/:id" element={
-            <Suspense fallback={<LoadingFallback />}>
-              <TenderDetail />
-            </Suspense>
-          } />
-          <Route path="/affiliate-program" element={
-            <Suspense fallback={<LoadingFallback />}>
-              <AffiliateProgram />
-            </Suspense>
-          } />
-          <Route path="/licensing" element={
-            <Suspense fallback={<LoadingFallback />}>
-              <Licensing />
-            </Suspense>
-          } />
-          <Route path="/licensing-tools" element={<LicensingTools />} />
-          
-          {/* Dashboard Routes */}
-          <Route path="/dashboard" element={<DashboardLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="ip-management" element={<div>IP Management</div>} />
-            <Route path="licensing" element={<div>Licensing</div>} />
-            <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />
-            <Route path="licensing/contracts" element={<div>Contracts Repository</div>} />
-            <Route path="licensing/templates" element={<div>Templates</div>} />
-            <Route path="licensing/signatures" element={<div>Signature Requests</div>} />
-            <Route path="ip-catalog" element={<div>IP Catalog</div>} />
-            <Route path="ip-monetization" element={<div>IP Monetization</div>} />
-            <Route path="service-catalog" element={<div>Service Catalog</div>} />
-            <Route path="compliance" element={<div>Compliance</div>} />
-            <Route path="projects" element={<div>Projects</div>} />
-            <Route path="accounting" element={<div>Accounting</div>} />
-            <Route path="settings" element={<div>Settings</div>} />
-            <Route path="profile" element={<div>Profile</div>} />
-          </Route>
-          
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Toaster />
-        <Sonner />
-      </TooltipProvider>
-    </BrowserRouter>
+    <UserProvider>
+      <BrowserRouter>
+        <TooltipProvider>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<Index />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/docs" element={<Documentation />} />
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsConditions />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/success-stories" element={<SuccessStories />} />
+            <Route path="/press" element={<Press />} />
+            <Route path="/security" element={<Security />} />
+            <Route path="/api-reference" element={<ApiReference />} />
+            <Route path="/partnership" element={<Partnership />} />
+            <Route path="/partners" element={<Partners />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/use-cases" element={<UseCases />} />
+            
+            {/* Lazy loaded public routes */}
+            <Route path="/live-ips" element={
+              <Suspense fallback={<LoadingFallback />}>
+                <LiveIPs />
+              </Suspense>
+            } />
+            <Route path="/co-creation" element={
+              <Suspense fallback={<LoadingFallback />}>
+                <CoCreation />
+              </Suspense>
+            } />
+            <Route path="/co-creation/:id" element={
+              <Suspense fallback={<LoadingFallback />}>
+                <TenderDetail />
+              </Suspense>
+            } />
+            <Route path="/affiliate-program" element={
+              <Suspense fallback={<LoadingFallback />}>
+                <AffiliateProgram />
+              </Suspense>
+            } />
+            <Route path="/licensing" element={
+              <Suspense fallback={<LoadingFallback />}>
+                <Licensing />
+              </Suspense>
+            } />
+            <Route path="/licensing-tools" element={<LicensingTools />} />
+            
+            {/* Dashboard Routes */}
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="ip-management" element={<div>IP Management</div>} />
+              <Route path="licensing" element={<div>Licensing</div>} />
+              <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />
+              <Route path="licensing/contracts" element={<div>Contracts Repository</div>} />
+              <Route path="licensing/templates" element={<div>Templates</div>} />
+              <Route path="licensing/signatures" element={<div>Signature Requests</div>} />
+              <Route path="ip-catalog" element={<IPCatalog />} />
+              <Route path="ip-monetization" element={<div>IP Monetization</div>} />
+              <Route path="service-catalog" element={<div>Service Catalog</div>} />
+              <Route path="compliance" element={<div>Compliance</div>} />
+              <Route path="projects" element={<div>Projects</div>} />
+              <Route path="accounting" element={<div>Accounting</div>} />
+              <Route path="settings" element={<div>Settings</div>} />
+              <Route path="profile" element={<div>Profile</div>} />
+            </Route>
+            
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <Toaster />
+          <Sonner />
+        </TooltipProvider>
+      </BrowserRouter>
+    </UserProvider>
   </QueryClientProvider>
 );
 

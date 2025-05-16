@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { Bell, Moon, Search, Settings, Sun, User } from "lucide-react";
+import { Bell, Moon, Search, Settings, Sun, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,9 +14,12 @@ import {
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useUser } from "@/contexts/UserContext";
+import { Link } from "react-router-dom";
 
 const DashboardTopNav = () => {
   const [darkMode, setDarkMode] = useState(false);
+  const { user, logout } = useUser();
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -52,12 +55,18 @@ const DashboardTopNav = () => {
           <span className="sr-only">Toggle dark mode</span>
         </Button>
         
-        <Button variant="ghost" size="icon" className="text-gray-700 dark:text-gray-300">
+        <Button variant="ghost" size="icon" className="text-gray-700 dark:text-gray-300 relative">
           <Bell className="h-[1.2rem] w-[1.2rem]" />
+          <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"></span>
           <span className="sr-only">Notifications</span>
         </Button>
         
         <LanguageSwitcher />
+        
+        <div className="hidden md:flex items-center text-sm font-medium px-3 py-1.5 rounded-full bg-igl-purple/10 text-igl-purple">
+          <span className="mr-1">💰</span>
+          <span>{user?.iglBalance.toLocaleString() || "0"} IGL</span>
+        </div>
         
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -67,25 +76,41 @@ const DashboardTopNav = () => {
               aria-label="User menu"
             >
               <Avatar>
-                <AvatarImage src="/placeholder.svg" alt="User" />
-                <AvatarFallback>CN</AvatarFallback>
+                <AvatarImage src={user?.avatar || "/placeholder.svg"} alt={user?.name || "User"} />
+                <AvatarFallback>
+                  {user?.name ? user.name.substring(0, 2).toUpperCase() : "UN"}
+                </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel>
+              <div className="flex flex-col">
+                <span className="font-semibold">{user?.name || "Guest User"}</span>
+                <span className="text-xs text-gray-500">{user?.email || "guest@example.com"}</span>
+                <div className="md:hidden flex items-center mt-1 text-sm">
+                  <span className="mr-1">💰</span>
+                  <span>{user?.iglBalance.toLocaleString() || "0"} IGL</span>
+                </div>
+              </div>
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+            <DropdownMenuItem asChild>
+              <Link to="/dashboard/profile" className="flex items-center">
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+              </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
+            <DropdownMenuItem asChild>
+              <Link to="/dashboard/settings" className="flex items-center">
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Settings</span>
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              Log out
+            <DropdownMenuItem onClick={logout} className="flex items-center text-red-500 focus:bg-red-50 focus:text-red-500">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Log out</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

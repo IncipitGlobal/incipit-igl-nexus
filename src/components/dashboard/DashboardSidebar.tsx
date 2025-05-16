@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
   BarChart3, 
-  Home, 
   FileText, 
   LayoutDashboard, 
   Settings, 
@@ -18,7 +17,8 @@ import {
   Copy,
   FileLock,
   FileCheck,
-  PenTool
+  PenTool,
+  Image
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -35,7 +35,7 @@ import {
   SidebarTrigger
 } from "@/components/ui/sidebar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 const DashboardSidebar = () => {
   const location = useLocation();
@@ -63,6 +63,13 @@ const DashboardSidebar = () => {
       href: "/dashboard/ip-management",
       exact: false,
     },
+    {
+      title: "IP Catalog",
+      icon: Image,
+      href: "/dashboard/ip-catalog",
+      exact: false,
+      new: true,
+    },
   ];
 
   const licensingItems = [
@@ -85,12 +92,6 @@ const DashboardSidebar = () => {
   ];
 
   const additionalMenuItems = [
-    {
-      title: "IP Catalog",
-      icon: Database,
-      href: "/dashboard/ip-catalog",
-      exact: false,
-    },
     {
       title: "IP Monetization",
       icon: DollarSign,
@@ -156,13 +157,18 @@ const DashboardSidebar = () => {
                     isActive={isActive(item.href, item.exact)}
                     tooltip={item.title}
                     className={cn(
-                      "w-full font-medium",
+                      "w-full font-medium relative",
                       isActive(item.href, item.exact) && "bg-igl-purple/10 rounded-md text-igl-purple"
                     )}
                   >
                     <Link to={item.href} className="w-full">
                       <item.icon className="size-5" />
                       <span>{item.title}</span>
+                      {item.new && (
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 bg-green-100 text-green-800 rounded-full">
+                          New
+                        </span>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

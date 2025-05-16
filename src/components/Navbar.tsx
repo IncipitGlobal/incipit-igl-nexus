@@ -5,11 +5,23 @@ import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import AuthModal from "./auth/AuthModal";
 import { Link } from "react-router-dom";
+import { useUser, useDemoLogin } from "@/contexts/UserContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { user, logout } = useUser();
+  const demoLogin = useDemoLogin();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,6 +56,91 @@ const Navbar = () => {
     ]},
     { name: "Partners", href: "/partners", hasDropdown: false },
   ];
+
+  // Handle login/signup buttons or user menu
+  const renderAuthSection = () => {
+    if (user) {
+      return (
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center text-sm font-medium px-2 py-1 rounded-full bg-igl-purple/10 text-igl-purple">
+            <span className="mr-1">💰</span>
+            <span>{user.iglBalance.toLocaleString()} IGL</span>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="relative h-8 w-8 rounded-full"
+                aria-label="User menu"
+              >
+                <Avatar>
+                  <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
+                  <AvatarFallback>{user.name ? user.name.substring(0, 2).toUpperCase() : "UN"}</AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div className="flex flex-col">
+                  <span>{user.name}</span>
+                  <span className="text-xs text-gray-500">{user.email}</span>
+                  <div className="md:hidden flex items-center mt-1 text-sm">
+                    <span className="mr-1">💰</span>
+                    <span>{user.iglBalance.toLocaleString()} IGL</span>
+                  </div>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard">Dashboard</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard/profile">Profile</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard/settings">Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={logout}>
+                Log out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-center space-x-2">
+        <LanguageSwitcher />
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
+          onClick={() => setAuthModalOpen(true)}
+        >
+          Sign In
+        </Button>
+        <Button
+          variant="default"
+          size="sm"
+          className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
+          onClick={() => setAuthModalOpen(true)}
+        >
+          Sign Up
+        </Button>
+        {/* For development only - remove in production */}
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={demoLogin}
+          className="hidden lg:flex"
+        >
+          Demo Login
+        </Button>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -102,31 +199,22 @@ const Navbar = () => {
                 </div>
               ))}
               
-              <div className="flex items-center space-x-2">
-                <LanguageSwitcher />
-                <Link to="/login">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
-                  >
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button
-                    variant="default"
-                    size="sm"
-                    className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
-                  >
-                    Sign Up
-                  </Button>
-                </Link>
-              </div>
+              {renderAuthSection()}
             </div>
             
             {/* Mobile menu button */}
             <div className="md:hidden flex items-center gap-2">
+              {user && (
+                <div className="flex items-center gap-2 mr-2">
+                  <div className="text-xs font-medium px-2 py-1 rounded-full bg-igl-purple/10 text-igl-purple">
+                    <span>💰 {user.iglBalance.toLocaleString()}</span>
+                  </div>
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
+                    <AvatarFallback>{user.name ? user.name.substring(0, 2).toUpperCase() : "UN"}</AvatarFallback>
+                  </Avatar>
+                </div>
+              )}
               <LanguageSwitcher />
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -165,26 +253,65 @@ const Navbar = () => {
                 </React.Fragment>
               ))}
               
-              <div className="pt-4 pb-2 border-t border-gray-200">
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+              {!user && (
+                <div className="pt-4 pb-2 border-t border-gray-200">
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full mb-2 border-igl-purple text-igl-purple"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAuthModalOpen(true);
+                    }}
                   >
                     Sign In
                   </Button>
-                </Link>
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
                   <Button
                     variant="default"
                     size="sm"
                     className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAuthModalOpen(true);
+                    }}
                   >
                     Sign Up
                   </Button>
-                </Link>
-              </div>
+                  {/* For development only - remove in production */}
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="w-full mt-2" 
+                    onClick={() => {
+                      demoLogin();
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    Demo Login
+                  </Button>
+                </div>
+              )}
+              
+              {user && (
+                <div className="pt-4 pb-2 border-t border-gray-200">
+                  <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="outline" size="sm" className="w-full mb-2">
+                      Dashboard
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      logout();
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    Log Out
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}
