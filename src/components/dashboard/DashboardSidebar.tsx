@@ -68,6 +68,13 @@ const DashboardSidebar = () => {
       icon: Image,
       href: "/dashboard/ip-catalog",
       exact: false,
+      new: false,
+    },
+    {
+      title: "Services",
+      icon: Store,
+      href: "/dashboard/services",
+      exact: false,
       new: true,
     },
   ];
@@ -136,17 +143,17 @@ const DashboardSidebar = () => {
   };
 
   return (
-    <Sidebar>
-      <SidebarHeader className="flex items-center justify-center h-16 px-4 border-b border-gray-200 dark:border-gray-800">
+    <Sidebar className="bg-gradient-to-b from-gray-900 to-gray-800">
+      <SidebarHeader className="flex items-center justify-center h-16 px-4 border-b border-gray-700">
         <Link to="/" className="flex items-center gap-2">
-          <span className="text-xl md:text-2xl font-bold gradient-text">
+          <span className="text-xl md:text-2xl font-bold text-white">
             Incipit
           </span>
         </Link>
-        <SidebarTrigger className="ml-auto md:hidden" />
+        <SidebarTrigger className="ml-auto md:hidden text-white" />
       </SidebarHeader>
       
-      <SidebarContent className="px-2 py-2">
+      <SidebarContent className="px-3 py-3">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -157,15 +164,17 @@ const DashboardSidebar = () => {
                     isActive={isActive(item.href, item.exact)}
                     tooltip={item.title}
                     className={cn(
-                      "w-full font-medium relative",
-                      isActive(item.href, item.exact) && "bg-igl-purple/10 rounded-md text-igl-purple"
+                      "w-full font-medium relative transition-colors",
+                      isActive(item.href, item.exact) 
+                        ? "bg-igl-purple text-white rounded-md" 
+                        : "text-gray-300 hover:text-white hover:bg-gray-700/50"
                     )}
                   >
                     <Link to={item.href} className="w-full">
                       <item.icon className="size-5" />
                       <span>{item.title}</span>
                       {item.new && (
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 bg-green-100 text-green-800 rounded-full">
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 bg-green-500/20 text-green-300 rounded-full">
                           New
                         </span>
                       )}
@@ -178,7 +187,9 @@ const DashboardSidebar = () => {
               <SidebarMenuItem className="flex-col items-start">
                 <div className={cn(
                   "w-full rounded-md", 
-                  (isActive("/dashboard/licensing") || openSections.includes('licensing')) && "bg-igl-purple/10"
+                  (isActive("/dashboard/licensing") || openSections.includes('licensing')) 
+                    ? "bg-gray-800 border-l-2 border-igl-purple" 
+                    : ""
                 )}>
                   <Accordion
                     type="multiple"
@@ -190,7 +201,9 @@ const DashboardSidebar = () => {
                         <AccordionTrigger
                           className={cn(
                             "flex w-full py-2 px-3 justify-between text-sm hover:no-underline",
-                            isActive("/dashboard/licensing") && "text-igl-purple font-medium",
+                            isActive("/dashboard/licensing") 
+                              ? "text-white font-medium" 
+                              : "text-gray-300 hover:text-white"
                           )}
                           onClick={() => toggleSection('licensing')}
                         >
@@ -207,8 +220,10 @@ const DashboardSidebar = () => {
                             key={subItem.title}
                             to={subItem.href}
                             className={cn(
-                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-igl-purple/5 transition-colors",
-                              isSubActive(subItem.href) ? "text-igl-purple font-medium" : "text-gray-700 dark:text-gray-300"
+                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-gray-700/50 transition-colors",
+                              isSubActive(subItem.href) 
+                                ? "text-igl-purple font-medium" 
+                                : "text-gray-400 hover:text-gray-200"
                             )}
                           >
                             {subItem.title}
@@ -228,8 +243,10 @@ const DashboardSidebar = () => {
                     isActive={isActive(item.href, item.exact)}
                     tooltip={item.title}
                     className={cn(
-                      "w-full font-medium",
-                      isActive(item.href, item.exact) && "bg-igl-purple/10 rounded-md text-igl-purple"
+                      "w-full font-medium transition-colors",
+                      isActive(item.href, item.exact) 
+                        ? "bg-igl-purple text-white rounded-md" 
+                        : "text-gray-300 hover:text-white hover:bg-gray-700/50"
                     )}
                   >
                     <Link to={item.href} className="w-full">
@@ -244,15 +261,17 @@ const DashboardSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
       
-      <SidebarFooter className="p-4 border-t border-gray-200 dark:border-gray-800">
+      <SidebarFooter className="p-4 border-t border-gray-700">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
               asChild 
               tooltip="Settings"
               className={cn(
-                "w-full font-medium",
-                isActive("/dashboard/settings") && "bg-igl-purple/10 rounded-md text-igl-purple"
+                "w-full font-medium transition-colors",
+                isActive("/dashboard/settings") 
+                  ? "bg-igl-purple text-white rounded-md" 
+                  : "text-gray-300 hover:text-white hover:bg-gray-700/50"
               )}
             >
               <Link to="/dashboard/settings">
@@ -267,8 +286,10 @@ const DashboardSidebar = () => {
               asChild 
               tooltip="Profile"
               className={cn(
-                "w-full font-medium",
-                isActive("/dashboard/profile") && "bg-igl-purple/10 rounded-md text-igl-purple"
+                "w-full font-medium transition-colors",
+                isActive("/dashboard/profile") 
+                  ? "bg-igl-purple text-white rounded-md" 
+                  : "text-gray-300 hover:text-white hover:bg-gray-700/50"
               )}
             >
               <Link to="/dashboard/profile">
