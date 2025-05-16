@@ -5,6 +5,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
+
+// Layouts
+import DashboardLayout from "./layouts/DashboardLayout";
+
+// Pages
 import Index from "./pages/Index";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -26,6 +31,9 @@ import Partners from "./pages/Partners";
 import Contact from "./pages/Contact";
 import Pricing from "./pages/Pricing";
 import Services from "./pages/Services";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -53,6 +61,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Index />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
@@ -71,8 +80,10 @@ const App = () => (
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/partners" element={<Partners />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           
-          {/* Lazy loaded routes */}
+          {/* Lazy loaded public routes */}
           <Route path="/live-ips" element={
             <Suspense fallback={<LoadingFallback />}>
               <LiveIPs />
@@ -100,6 +111,21 @@ const App = () => (
           } />
           <Route path="/licensing-tools" element={<LicensingTools />} />
           <Route path="/use-cases" element={<UseCases />} />
+          
+          {/* Dashboard Routes */}
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="ip-management" element={<div>IP Management</div>} />
+            <Route path="licensing" element={<div>Licensing</div>} />
+            <Route path="ip-catalog" element={<div>IP Catalog</div>} />
+            <Route path="ip-monetization" element={<div>IP Monetization</div>} />
+            <Route path="service-catalog" element={<div>Service Catalog</div>} />
+            <Route path="compliance" element={<div>Compliance</div>} />
+            <Route path="projects" element={<div>Projects</div>} />
+            <Route path="accounting" element={<div>Accounting</div>} />
+            <Route path="settings" element={<div>Settings</div>} />
+            <Route path="profile" element={<div>Profile</div>} />
+          </Route>
           
           <Route path="*" element={<NotFound />} />
         </Routes>

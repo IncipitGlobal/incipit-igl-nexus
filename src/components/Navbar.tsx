@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -103,24 +104,24 @@ const Navbar = () => {
               
               <div className="flex items-center space-x-2">
                 <LanguageSwitcher />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
-                  onClick={() => setAuthModalOpen(true)}
-                >
-                  Sign In
-                </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
-                  onClick={() => {
-                    setAuthModalOpen(true);
-                  }}
-                >
-                  Sign Up
-                </Button>
+                <Link to="/login">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
+                  >
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
             </div>
             
@@ -165,28 +166,24 @@ const Navbar = () => {
               ))}
               
               <div className="pt-4 pb-2 border-t border-gray-200">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full mb-2 border-igl-purple text-igl-purple"
-                  onClick={() => {
-                    setAuthModalOpen(true);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Sign In
-                </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
-                  onClick={() => {
-                    setAuthModalOpen(true);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Sign Up
-                </Button>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full mb-2 border-igl-purple text-igl-purple"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
+                  >
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
