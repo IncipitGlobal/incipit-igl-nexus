@@ -59,10 +59,11 @@ const DashboardSidebar = () => {
       exact: true,
     },
     {
-      title: "IP Management",
+      title: "IP Asset Management",
       icon: Shield,
       href: "/dashboard/ip-management",
       exact: false,
+      new: true,
     },
     {
       title: "IP Catalog",
@@ -174,12 +175,15 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium relative transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-[#1d2430] text-white rounded-md" 
-                        : "text-gray-300 hover:text-white hover:bg-gray-700/50"
+                        ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
+                        : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
                     )}
                   >
                     <Link to={item.href} className="w-full">
-                      <item.icon className="size-5" />
+                      <item.icon className={cn(
+                        "size-5",
+                        isActive(item.href, item.exact) ? "text-indigo-300" : "text-gray-400"
+                      )} />
                       <span>{item.title}</span>
                       {item.new && (
                         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 bg-green-500/20 text-green-300 rounded-full">
@@ -196,7 +200,7 @@ const DashboardSidebar = () => {
                 <div className={cn(
                   "w-full rounded-md", 
                   (isActive("/dashboard/licensing") || openSections.includes('licensing')) 
-                    ? "bg-[#1d2430] border-l-2 border-igl-purple" 
+                    ? "bg-indigo-900/60 border-l-2 border-indigo-500" 
                     : ""
                 )}>
                   <Accordion
@@ -210,13 +214,16 @@ const DashboardSidebar = () => {
                           className={cn(
                             "flex w-full py-2 px-3 justify-between text-sm hover:no-underline",
                             isActive("/dashboard/licensing") 
-                              ? "text-white font-medium" 
+                              ? "text-indigo-200 font-medium" 
                               : "text-gray-300 hover:text-white"
                           )}
                           onClick={() => toggleSection('licensing')}
                         >
                           <div className="flex items-center gap-3">
-                            <FileText className="size-5 flex-shrink-0" />
+                            <FileText className={cn(
+                              "size-5 flex-shrink-0",
+                              isActive("/dashboard/licensing") ? "text-indigo-300" : "text-gray-400"
+                            )} />
                             <span className="text-sm">Licensing</span>
                           </div>
                         </AccordionTrigger>
@@ -228,9 +235,9 @@ const DashboardSidebar = () => {
                             key={subItem.title}
                             to={subItem.href}
                             className={cn(
-                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-gray-700/50 transition-colors",
+                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-indigo-800/20 transition-colors",
                               isSubActive(subItem.href) 
-                                ? "text-igl-purple font-medium" 
+                                ? "text-indigo-400 font-medium" 
                                 : "text-gray-400 hover:text-gray-200"
                             )}
                           >
@@ -253,12 +260,15 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-[#1d2430] text-white rounded-md" 
-                        : "text-gray-300 hover:text-white hover:bg-gray-700/50"
+                        ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
+                        : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
                     )}
                   >
                     <Link to={item.href} className="w-full">
-                      <item.icon className="size-5" />
+                      <item.icon className={cn(
+                        "size-5",
+                        isActive(item.href, item.exact) ? "text-indigo-300" : "text-gray-400"
+                      )} />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -278,12 +288,15 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/settings") 
-                  ? "bg-[#1d2430] text-white rounded-md" 
-                  : "text-gray-300 hover:text-white hover:bg-gray-700/50"
+                  ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
+                  : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
               )}
             >
               <Link to="/dashboard/settings">
-                <Settings className="size-5" />
+                <Settings className={cn(
+                  "size-5",
+                  isActive("/dashboard/settings") ? "text-indigo-300" : "text-gray-400"
+                )} />
                 <span>Settings</span>
               </Link>
             </SidebarMenuButton>
@@ -296,12 +309,15 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/profile") 
-                  ? "bg-[#1d2430] text-white rounded-md" 
-                  : "text-gray-300 hover:text-white hover:bg-gray-700/50"
+                  ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
+                  : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
               )}
             >
               <Link to="/dashboard/profile">
-                <Users className="size-5" />
+                <Users className={cn(
+                  "size-5",
+                  isActive("/dashboard/profile") ? "text-indigo-300" : "text-gray-400"
+                )} />
                 <span>Profile</span>
               </Link>
             </SidebarMenuButton>
