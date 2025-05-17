@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { 
@@ -38,8 +37,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useContext } from "react";
-import { UserContext } from "@/contexts/UserContext";
+import { useUser } from "@/contexts/UserContext";
 
 // Mock data for IP assets
 const mockIPs = [
@@ -106,7 +104,7 @@ const IPAssetManagement = () => {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useContext(UserContext);
+  const { user } = useUser();
 
   const handleManageIP = (ipId: number) => {
     toast({

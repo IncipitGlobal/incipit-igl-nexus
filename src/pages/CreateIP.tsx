@@ -1,5 +1,4 @@
-
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FileText,
@@ -15,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
-import { UserContext } from "@/contexts/UserContext";
+import { useUser } from "@/contexts/UserContext";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -118,7 +117,7 @@ const CreateIP = () => {
   const [documentFiles, setDocumentFiles] = useState<File[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, updateIglBalance } = useContext(UserContext);
+  const { user, updateIglBalance } = useUser();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
