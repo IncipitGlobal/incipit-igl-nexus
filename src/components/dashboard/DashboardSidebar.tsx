@@ -18,7 +18,8 @@ import {
   FileLock,
   FileCheck,
   PenTool,
-  Image
+  Image,
+  Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -74,6 +75,13 @@ const DashboardSidebar = () => {
       title: "Services",
       icon: Store,
       href: "/dashboard/services",
+      exact: false,
+      new: true,
+    },
+    {
+      title: "Co-Creation",
+      icon: Zap,
+      href: "/dashboard/co-creation",
       exact: false,
       new: true,
     },
@@ -166,7 +174,7 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium relative transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-igl-purple text-white rounded-md" 
+                        ? "bg-[#1d2430] text-white rounded-md" 
                         : "text-gray-300 hover:text-white hover:bg-gray-700/50"
                     )}
                   >
@@ -188,7 +196,7 @@ const DashboardSidebar = () => {
                 <div className={cn(
                   "w-full rounded-md", 
                   (isActive("/dashboard/licensing") || openSections.includes('licensing')) 
-                    ? "bg-gray-800 border-l-2 border-igl-purple" 
+                    ? "bg-[#1d2430] border-l-2 border-igl-purple" 
                     : ""
                 )}>
                   <Accordion
@@ -245,7 +253,7 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-igl-purple text-white rounded-md" 
+                        ? "bg-[#1d2430] text-white rounded-md" 
                         : "text-gray-300 hover:text-white hover:bg-gray-700/50"
                     )}
                   >
@@ -270,7 +278,7 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/settings") 
-                  ? "bg-igl-purple text-white rounded-md" 
+                  ? "bg-[#1d2430] text-white rounded-md" 
                   : "text-gray-300 hover:text-white hover:bg-gray-700/50"
               )}
             >
@@ -288,7 +296,7 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/profile") 
-                  ? "bg-igl-purple text-white rounded-md" 
+                  ? "bg-[#1d2430] text-white rounded-md" 
                   : "text-gray-300 hover:text-white hover:bg-gray-700/50"
               )}
             >
