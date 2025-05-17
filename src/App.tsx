@@ -39,6 +39,7 @@ import IPCatalog from "./pages/IPCatalog";
 import ServicesDashboard from "./pages/ServicesDashboard";
 import CoCreationDashboard from "./pages/CoCreationDashboard";
 import IPAssetManagement from "./pages/IPAssetManagement";
+import IPAssets from "./pages/IPAssets";
 import CreateIP from "./pages/CreateIP";
 
 // Lazy loaded components
@@ -121,6 +122,7 @@ const App = () => (
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="ip-management" element={<IPAssetManagement />} />
+              <Route path="ip-assets" element={<IPAssets />} />
               <Route path="ip-management/create" element={<CreateIP />} />
               <Route path="licensing" element={<div>Licensing</div>} />
               <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />

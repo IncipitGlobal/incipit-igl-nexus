@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
@@ -60,7 +61,7 @@ const DashboardSidebar = () => {
     {
       title: "IP Assets",
       icon: Shield,
-      href: "/dashboard/ip-management",
+      href: "/dashboard/ip-assets",
       exact: false,
       new: true,
     },
