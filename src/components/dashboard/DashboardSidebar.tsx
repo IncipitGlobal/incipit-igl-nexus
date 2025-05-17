@@ -59,7 +59,7 @@ const DashboardSidebar = () => {
       exact: true,
     },
     {
-      title: "IP Asset Management",
+      title: "IP Assets",
       icon: Shield,
       href: "/dashboard/ip-management",
       exact: false,
@@ -151,15 +151,20 @@ const DashboardSidebar = () => {
     return location.pathname === path;
   };
 
+  // Custom gradient classes
+  const activeGradientClass = "bg-gradient-to-r from-[#a259ff]/10 to-[#3bbdf4]/10 text-[#1d1f33] border-l-[3px] border-[#3bbdf4]";
+  const hoverGradientClass = "hover:bg-[#e8ddfb] hover:text-[#1d1f33]";
+  const badgeGradientClass = "bg-gradient-to-r from-[#f9b7c3] to-[#a259ff] text-white";
+
   return (
-    <Sidebar className="bg-gradient-to-b from-gray-900 to-gray-800">
-      <SidebarHeader className="flex items-center justify-center h-16 px-4 border-b border-gray-700">
+    <Sidebar className="bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700">
+      <SidebarHeader className="flex items-center justify-center h-16 px-4 border-b border-gray-200 dark:border-gray-700">
         <Link to="/" className="flex items-center gap-2">
-          <span className="text-xl md:text-2xl font-bold text-white">
+          <span className="text-xl md:text-2xl font-bold text-[#1d1f33] dark:text-white">
             Incipit
           </span>
         </Link>
-        <SidebarTrigger className="ml-auto md:hidden text-white" />
+        <SidebarTrigger className="ml-auto md:hidden text-[#1d1f33] dark:text-white" />
       </SidebarHeader>
       
       <SidebarContent className="px-3 py-3">
@@ -175,18 +180,18 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium relative transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
-                        : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
+                        ? activeGradientClass 
+                        : `text-[#888da9] ${hoverGradientClass}`
                     )}
                   >
                     <Link to={item.href} className="w-full">
                       <item.icon className={cn(
                         "size-5",
-                        isActive(item.href, item.exact) ? "text-indigo-300" : "text-gray-400"
+                        isActive(item.href, item.exact) ? "text-[#3bbdf4]" : "text-[#888da9]"
                       )} />
                       <span>{item.title}</span>
                       {item.new && (
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 bg-green-500/20 text-green-300 rounded-full">
+                        <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 rounded-full ${badgeGradientClass}`}>
                           New
                         </span>
                       )}
@@ -200,7 +205,7 @@ const DashboardSidebar = () => {
                 <div className={cn(
                   "w-full rounded-md", 
                   (isActive("/dashboard/licensing") || openSections.includes('licensing')) 
-                    ? "bg-indigo-900/60 border-l-2 border-indigo-500" 
+                    ? activeGradientClass
                     : ""
                 )}>
                   <Accordion
@@ -214,15 +219,15 @@ const DashboardSidebar = () => {
                           className={cn(
                             "flex w-full py-2 px-3 justify-between text-sm hover:no-underline",
                             isActive("/dashboard/licensing") 
-                              ? "text-indigo-200 font-medium" 
-                              : "text-gray-300 hover:text-white"
+                              ? "text-[#1d1f33] font-medium" 
+                              : `text-[#888da9] ${hoverGradientClass}`
                           )}
                           onClick={() => toggleSection('licensing')}
                         >
                           <div className="flex items-center gap-3">
                             <FileText className={cn(
                               "size-5 flex-shrink-0",
-                              isActive("/dashboard/licensing") ? "text-indigo-300" : "text-gray-400"
+                              isActive("/dashboard/licensing") ? "text-[#3bbdf4]" : "text-[#888da9]"
                             )} />
                             <span className="text-sm">Licensing</span>
                           </div>
@@ -235,10 +240,10 @@ const DashboardSidebar = () => {
                             key={subItem.title}
                             to={subItem.href}
                             className={cn(
-                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-indigo-800/20 transition-colors",
+                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-[#e8ddfb] transition-colors",
                               isSubActive(subItem.href) 
-                                ? "text-indigo-400 font-medium" 
-                                : "text-gray-400 hover:text-gray-200"
+                                ? "text-[#3bbdf4] font-medium" 
+                                : "text-[#888da9] hover:text-[#1d1f33]"
                             )}
                           >
                             {subItem.title}
@@ -260,14 +265,14 @@ const DashboardSidebar = () => {
                     className={cn(
                       "w-full font-medium transition-colors",
                       isActive(item.href, item.exact) 
-                        ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
-                        : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
+                        ? activeGradientClass
+                        : `text-[#888da9] ${hoverGradientClass}`
                     )}
                   >
                     <Link to={item.href} className="w-full">
                       <item.icon className={cn(
                         "size-5",
-                        isActive(item.href, item.exact) ? "text-indigo-300" : "text-gray-400"
+                        isActive(item.href, item.exact) ? "text-[#3bbdf4]" : "text-[#888da9]"
                       )} />
                       <span>{item.title}</span>
                     </Link>
@@ -279,7 +284,7 @@ const DashboardSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
       
-      <SidebarFooter className="p-4 border-t border-gray-700">
+      <SidebarFooter className="p-4 border-t border-gray-200 dark:border-gray-700">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
@@ -288,14 +293,14 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/settings") 
-                  ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
-                  : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
+                  ? activeGradientClass
+                  : `text-[#888da9] ${hoverGradientClass}`
               )}
             >
               <Link to="/dashboard/settings">
                 <Settings className={cn(
                   "size-5",
-                  isActive("/dashboard/settings") ? "text-indigo-300" : "text-gray-400"
+                  isActive("/dashboard/settings") ? "text-[#3bbdf4]" : "text-[#888da9]"
                 )} />
                 <span>Settings</span>
               </Link>
@@ -309,14 +314,14 @@ const DashboardSidebar = () => {
               className={cn(
                 "w-full font-medium transition-colors",
                 isActive("/dashboard/profile") 
-                  ? "bg-indigo-900/60 text-indigo-200 rounded-md border-l-2 border-indigo-500" 
-                  : "text-gray-300 hover:text-white hover:bg-indigo-800/20"
+                  ? activeGradientClass
+                  : `text-[#888da9] ${hoverGradientClass}`
               )}
             >
               <Link to="/dashboard/profile">
                 <Users className={cn(
                   "size-5",
-                  isActive("/dashboard/profile") ? "text-indigo-300" : "text-gray-400"
+                  isActive("/dashboard/profile") ? "text-[#3bbdf4]" : "text-[#888da9]"
                 )} />
                 <span>Profile</span>
               </Link>
