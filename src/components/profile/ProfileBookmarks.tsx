@@ -1,11 +1,15 @@
+
 import React, { useState } from "react";
 import { Bookmark, X, Tag, Filter, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate } from "react-router-dom";
+
 const ProfileBookmarks: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortOrder, setSortOrder] = useState<string>("newest");
+  const navigate = useNavigate();
 
   // Sample bookmarked items
   const bookmarks = [{
@@ -91,6 +95,18 @@ const ProfileBookmarks: React.FC = () => {
         return 'bg-gray-100 text-gray-800';
     }
   };
+
+  // Handle view details click
+  const handleViewDetails = (bookmark: any) => {
+    if (bookmark.type === 'ip') {
+      navigate(`/dashboard/ip-profile/${bookmark.id}`);
+    } else if (bookmark.type === 'tender') {
+      navigate(`/dashboard/co-creation/${bookmark.id}`);
+    } else {
+      navigate(`/dashboard/opportunities/${bookmark.id}`);
+    }
+  };
+
   return <div className="space-y-6">
       <div className="flex items-center">
         <h2 className="text-xl font-semibold flex items-center gap-2">
@@ -167,7 +183,12 @@ const ProfileBookmarks: React.FC = () => {
               </div>
               
               <div className="mt-3 pt-3 border-t border-gray-200">
-                <Button variant="outline" size="sm" className="w-full text-sm">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full text-sm"
+                  onClick={() => handleViewDetails(bookmark)}
+                >
                   View Details
                 </Button>
               </div>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { ArrowRight, Search, Filter, MapPin, Briefcase, Image, MoreHorizontal, Verified, Share2, BookmarkPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +24,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
+import { useNavigate } from "react-router-dom";
 
 // Sample data - same as LiveIPs but we're reusing it in the dashboard
 const ipsData = [
@@ -147,6 +147,7 @@ const IPCatalog = () => {
   const [sharedIPs, setSharedIPs] = useState<string[]>([]);
   const { toast } = useToast();
   const { user, updateIglBalance } = useUser();
+  const navigate = useNavigate();
 
   // Apply filters
   useEffect(() => {
@@ -266,6 +267,10 @@ const IPCatalog = () => {
       title: "Downloading Certificate",
       description: `The certificate for ${ip.name} is being downloaded.`,
     });
+  };
+
+  const handleViewIPProfile = (ip: any) => {
+    navigate(`/dashboard/ip-profile/${ip.id}`);
   };
 
   return (
@@ -412,10 +417,7 @@ const IPCatalog = () => {
                           <Button 
                             variant="ghost" 
                             className="w-full justify-start text-sm"
-                            onClick={() => toast({
-                              title: "View Profile",
-                              description: `Viewing profile for ${ip.name}`,
-                            })}
+                            onClick={() => handleViewIPProfile(ip)}
                           >
                             View Profile
                           </Button>

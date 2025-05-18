@@ -43,6 +43,8 @@ import IPAssetManagement from "./pages/IPAssetManagement";
 import IPAssets from "./pages/IPAssets";
 import CreateIP from "./pages/CreateIP";
 import Profile from "./pages/Profile";
+import IPProfile from "./pages/IPProfile";
+import IPAIIntelligence from "./pages/IPAIIntelligence";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -128,6 +130,7 @@ const App = () => (
               <Route path="ip-management" element={<IPAssetManagement />} />
               <Route path="ip-assets" element={<IPAssets />} />
               <Route path="ip-management/create" element={<CreateIP />} />
+              <Route path="ip-profile/:id" element={<IPProfile />} />
               <Route path="licensing" element={<div>Licensing</div>} />
               <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />
               <Route path="licensing/contracts" element={<div>Contracts Repository</div>} />

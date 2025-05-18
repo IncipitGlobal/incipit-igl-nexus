@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { ArrowRight, Search, Filter, MapPin, Briefcase, Image, Star, MoreHorizontal, Verified, Share2, BookmarkPlus, ThumbsUp } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -27,6 +26,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import RequestPartnershipModal from "@/components/RequestPartnershipModal";
 import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 // Sample data - would come from an API in a real app
 const ipsData = [
@@ -149,6 +149,7 @@ const LiveIPs = () => {
   const [displayedIPs, setDisplayedIPs] = useState(ipsData);
   const [bookmarkedIPs, setBookmarkedIPs] = useState<string[]>([]);
   const [sharedIPs, setSharedIPs] = useState<string[]>([]);
+  const navigate = useNavigate();
 
   // Apply filters
   React.useEffect(() => {
@@ -241,6 +242,10 @@ const LiveIPs = () => {
       title: "Downloading Certificate",
       description: `The certificate for ${ip.name} is being downloaded.`,
     });
+  };
+
+  const handleViewIPProfile = (ip: any) => {
+    navigate(`/dashboard/ip-profile/${ip.id}`);
   };
 
   return (
@@ -392,10 +397,7 @@ const LiveIPs = () => {
                             <Button 
                               variant="ghost" 
                               className="w-full justify-start text-sm"
-                              onClick={() => toast({
-                                title: "View Profile",
-                                description: `Viewing profile for ${ip.name}`,
-                              })}
+                              onClick={() => handleViewIPProfile(ip)}
                             >
                               View Profile
                             </Button>
