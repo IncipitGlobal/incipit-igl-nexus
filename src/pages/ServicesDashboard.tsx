@@ -1,4 +1,6 @@
+
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Factory, PenTool, Package, Truck, Gavel, Code, Megaphone, Store, Film, Bookmark, Share2 } from "lucide-react";
@@ -362,16 +364,21 @@ const ServicesDashboard = () => {
                             variant="outline" 
                             size="sm" 
                             className="flex-1"
+                            asChild
                           >
-                            View Profile
+                            <Link to={`/services/provider/${provider.id}`}>
+                              View Profile
+                            </Link>
                           </Button>
                           <Button 
                             variant="default"
                             size="sm"
                             className="flex-1 bg-igl-purple hover:bg-igl-purple-dark"
-                            onClick={() => handleContactClick(provider)}
+                            asChild
                           >
-                            Contact
+                            <Link to={`/services/provider/${provider.id}`}>
+                              Contact
+                            </Link>
                           </Button>
                         </div>
                       </div>
@@ -406,7 +413,7 @@ const ServicesDashboard = () => {
         )}
       </div>
       
-      {/* Contact Dialog */}
+      {/* Contact Dialog - We can remove this since we now have the provider profile page */}
       <Dialog open={contactDialogOpen} onOpenChange={setContactDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>

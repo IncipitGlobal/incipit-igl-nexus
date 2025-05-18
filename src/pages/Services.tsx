@@ -1,4 +1,6 @@
+
 import React, { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -380,16 +382,21 @@ const Services = () => {
                                 variant="outline" 
                                 size="sm" 
                                 className="flex-1"
+                                asChild
                               >
-                                View Profile
+                                <Link to={`/services/provider/${provider.id}`}>
+                                  View Profile
+                                </Link>
                               </Button>
                               <Button 
                                 variant="default"
                                 size="sm"
                                 className="flex-1 bg-igl-purple hover:bg-igl-purple-dark"
-                                onClick={() => handleContactClick(provider)}
+                                asChild
                               >
-                                Contact
+                                <Link to={`/services/provider/${provider.id}`}>
+                                  Contact
+                                </Link>
                               </Button>
                             </div>
                           </div>
@@ -517,7 +524,7 @@ const Services = () => {
         </section>
       </main>
       
-      {/* Contact Dialog */}
+      {/* Contact Dialog - We can remove this since we now have the profile page */}
       <Dialog open={contactDialogOpen} onOpenChange={setContactDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>

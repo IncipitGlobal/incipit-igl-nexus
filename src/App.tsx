@@ -32,6 +32,7 @@ import Partners from "./pages/Partners";
 import Contact from "./pages/Contact";
 import Pricing from "./pages/Pricing";
 import Services from "./pages/Services";
+import ServiceProviderProfile from "./pages/ServiceProviderProfile"; // Add this import
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -86,6 +87,7 @@ const App = () => (
             <Route path="/partnership" element={<Partnership />} />
             <Route path="/partners" element={<Partners />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/services/provider/:id" element={<ServiceProviderProfile />} /> {/* Add this route */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/use-cases" element={<UseCases />} />
