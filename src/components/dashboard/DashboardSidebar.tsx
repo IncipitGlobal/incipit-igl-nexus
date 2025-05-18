@@ -19,7 +19,8 @@ import {
   FileCheck,
   PenTool,
   Image,
-  Zap
+  Zap,
+  User
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -289,6 +290,27 @@ const DashboardSidebar = () => {
           <SidebarMenuItem>
             <SidebarMenuButton 
               asChild 
+              tooltip="Profile"
+              className={cn(
+                "w-full font-medium transition-colors",
+                isActive("/dashboard/profile") 
+                  ? activeGradientClass
+                  : `text-[#888da9] ${hoverGradientClass}`
+              )}
+            >
+              <Link to="/dashboard/profile">
+                <User className={cn(
+                  "size-5",
+                  isActive("/dashboard/profile") ? "text-[#3bbdf4]" : "text-[#888da9]"
+                )} />
+                <span>Profile</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              asChild 
               tooltip="Settings"
               className={cn(
                 "w-full font-medium transition-colors",
@@ -303,27 +325,6 @@ const DashboardSidebar = () => {
                   isActive("/dashboard/settings") ? "text-[#3bbdf4]" : "text-[#888da9]"
                 )} />
                 <span>Settings</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              asChild 
-              tooltip="Profile"
-              className={cn(
-                "w-full font-medium transition-colors",
-                isActive("/dashboard/profile") 
-                  ? activeGradientClass
-                  : `text-[#888da9] ${hoverGradientClass}`
-              )}
-            >
-              <Link to="/dashboard/profile">
-                <Users className={cn(
-                  "size-5",
-                  isActive("/dashboard/profile") ? "text-[#3bbdf4]" : "text-[#888da9]"
-                )} />
-                <span>Profile</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -42,6 +42,7 @@ import CoCreationDashboard from "./pages/CoCreationDashboard";
 import IPAssetManagement from "./pages/IPAssetManagement";
 import IPAssets from "./pages/IPAssets";
 import CreateIP from "./pages/CreateIP";
+import Profile from "./pages/Profile";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -123,6 +124,7 @@ const App = () => (
             {/* Dashboard Routes */}
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Dashboard />} />
+              <Route path="profile" element={<Profile />} />
               <Route path="ip-management" element={<IPAssetManagement />} />
               <Route path="ip-assets" element={<IPAssets />} />
               <Route path="ip-management/create" element={<CreateIP />} />
@@ -140,7 +142,6 @@ const App = () => (
               <Route path="projects" element={<div>Projects</div>} />
               <Route path="accounting" element={<div>Accounting</div>} />
               <Route path="settings" element={<div>Settings</div>} />
-              <Route path="profile" element={<div>Profile</div>} />
             </Route>
             
             <Route path="*" element={<NotFound />} />
