@@ -213,7 +213,7 @@ const IPAssets = () => {
               <SelectValue placeholder="IP Type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all">All Types</SelectItem>
               <SelectItem value="Business IP">Business IP</SelectItem>
               <SelectItem value="Creative Asset IP">Creative Asset IP</SelectItem>
             </SelectContent>
@@ -224,7 +224,7 @@ const IPAssets = () => {
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Statuses</SelectItem>
+              <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="Approved">Approved</SelectItem>
               <SelectItem value="Pending Review">Pending Review</SelectItem>
               <SelectItem value="Rejected">Rejected</SelectItem>
