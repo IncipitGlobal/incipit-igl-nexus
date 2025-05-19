@@ -1,9 +1,10 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,8 @@ interface PartnershipSectionProps {
 }
 
 const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateData }) => {
+  const [customPartner, setCustomPartner] = useState("");
+  
   const partners = [
     "Acme Corporation", 
     "Global Brands", 
@@ -34,8 +37,15 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
   ];
   
   const addPartner = (partner: string) => {
-    if (!data.cobrands.includes(partner)) {
+    if (!data.cobrands.includes(partner) && partner && data.cobrands.length < 4) {
       updateData({ cobrands: [...data.cobrands, partner] });
+    }
+  };
+
+  const addCustomPartner = () => {
+    if (customPartner && !data.cobrands.includes(customPartner) && data.cobrands.length < 4) {
+      addPartner(customPartner);
+      setCustomPartner("");
     }
   };
   
@@ -107,7 +117,7 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
         {data.isCobranded && (
           <>
             <div className="space-y-2">
-              <Label>Co-Brand Partners</Label>
+              <Label>Co-Brand Partners <span className="text-sm text-gray-500">(Maximum 4 partners)</span></Label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {data.cobrands.map((partner: string) => (
                   <Badge key={partner} variant="secondary" className="flex items-center gap-1">
@@ -119,20 +129,45 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
                   </Badge>
                 ))}
               </div>
-              <Select onValueChange={addPartner}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Add co-brand partner" />
-                </SelectTrigger>
-                <SelectContent>
-                  {partners
-                    .filter(partner => !data.cobrands.includes(partner))
-                    .map(partner => (
-                      <SelectItem key={partner} value={partner}>
-                        {partner}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div>
+                  <Select onValueChange={addPartner} disabled={data.cobrands.length >= 4}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Add co-brand partner" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {partners
+                        .filter(partner => !data.cobrands.includes(partner))
+                        .map(partner => (
+                          <SelectItem key={partner} value={partner}>
+                            {partner}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="Or enter custom partner name" 
+                    value={customPartner}
+                    onChange={(e) => setCustomPartner(e.target.value)}
+                    disabled={data.cobrands.length >= 4}
+                  />
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    onClick={addCustomPartner}
+                    disabled={data.cobrands.length >= 4 || !customPartner}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {data.cobrands.length} of 4 partner slots used
+              </p>
             </div>
             
             <div className="space-y-2">

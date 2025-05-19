@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertTriangle, Plus } from "lucide-react";
+import { AlertTriangle, Plus, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface TokenAllocationSectionProps {
   data: any;
@@ -25,6 +27,7 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
 }) => {
   const [totalAllocation, setTotalAllocation] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
+  const [totalRoyalty, setTotalRoyalty] = useState(0);
   
   const payoutTriggers = [
     { value: "manual", label: "Manual" },
@@ -36,9 +39,13 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
   const revenueStreamTypes = [
     { id: "licensing", label: "Licensing" },
     { id: "product_sales", label: "Product Sales" },
+    { id: "direct_sales", label: "Direct Sales" },
     { id: "token_resale", label: "Token Resale" },
     { id: "subscriptions", label: "Subscriptions" },
-    { id: "nft_sales", label: "NFT Sales" }
+    { id: "advertising", label: "Advertising" },
+    { id: "nft_sales", label: "NFT Sales" },
+    { id: "digital_merch", label: "Digital Merchandise" },
+    { id: "brand_collab", label: "Brand Collaboration" }
   ];
   
   const taxHandlingEntities = [
@@ -46,11 +53,30 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
     ...partners
   ];
   
+  const revenueTrackingSources = [
+    { value: "manual", label: "Manual Entry" },
+    { value: "shopify", label: "Shopify" },
+    { value: "woocommerce", label: "WooCommerce" },
+    { value: "amazon", label: "Amazon" },
+    { value: "etsy", label: "Etsy" },
+    { value: "other", label: "Other" }
+  ];
+  
+  const monetizationMethods = [
+    { value: "licensing", label: "Licensing" },
+    { value: "direct_sales", label: "Direct Sales" },
+    { value: "advertising", label: "Advertising" },
+    { value: "subscription", label: "Subscription" },
+    { value: "freemium", label: "Freemium" },
+    { value: "other", label: "Other" }
+  ];
+  
   // Initialize brand allocations with primary owner and partners
   useEffect(() => {
     if (data.brandAllocations.length === 0 && primaryOwner) {
       const initialAllocations = [];
       const initialRevenueShares = [];
+      const initialRoyaltySplit = [];
       
       // Add primary owner
       if (primaryOwner) {
@@ -62,6 +88,12 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
         initialRevenueShares.push({
           brand: primaryOwner,
           percentage: partners.length > 0 ? 50 : 100
+        });
+        
+        initialRoyaltySplit.push({
+          brand: primaryOwner,
+          primarySales: partners.length > 0 ? 50 : 100,
+          secondarySales: partners.length > 0 ? 50 : 100
         });
       }
       
@@ -78,12 +110,23 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
             brand: partner,
             percentage: partnerPercentage
           });
+          
+          initialRoyaltySplit.push({
+            brand: partner,
+            primarySales: partnerPercentage,
+            secondarySales: partnerPercentage
+          });
         });
       }
       
       updateData({ 
         brandAllocations: initialAllocations,
-        revenueShares: initialRevenueShares
+        revenueShares: initialRevenueShares,
+        royaltySplit: initialRoyaltySplit,
+        monetizationMethod: "licensing",
+        royaltyToTokenHolders: "5",
+        royaltyPaymentSchedule: "monthly",
+        revenueTrackingSource: "manual"
       });
     }
   }, [primaryOwner, partners]);
@@ -92,6 +135,7 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
   useEffect(() => {
     let allocationTotal = 0;
     let revenueTotal = 0;
+    let royaltyPrimaryTotal = 0;
     
     data.brandAllocations.forEach((allocation: any) => {
       allocationTotal += parseFloat(allocation.percentage) || 0;
@@ -101,9 +145,16 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
       revenueTotal += parseFloat(revenue.percentage) || 0;
     });
     
+    if (data.royaltySplit) {
+      data.royaltySplit.forEach((royalty: any) => {
+        royaltyPrimaryTotal += parseFloat(royalty.primarySales) || 0;
+      });
+    }
+    
     setTotalAllocation(allocationTotal);
     setTotalRevenue(revenueTotal);
-  }, [data.brandAllocations, data.revenueShares]);
+    setTotalRoyalty(royaltyPrimaryTotal);
+  }, [data.brandAllocations, data.revenueShares, data.royaltySplit]);
   
   const updateAllocation = (index: number, value: string) => {
     const updatedAllocations = [...data.brandAllocations];
@@ -115,6 +166,12 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
     const updatedRevenue = [...data.revenueShares];
     updatedRevenue[index].percentage = value;
     updateData({ revenueShares: updatedRevenue });
+  };
+  
+  const updateRoyaltySplit = (index: number, field: string, value: string) => {
+    const updatedRoyalty = [...data.royaltySplit];
+    updatedRoyalty[index][field] = value;
+    updateData({ royaltySplit: updatedRoyalty });
   };
   
   const toggleRevenueStreamType = (type: string) => {
@@ -131,7 +188,7 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
   
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold">Token Allocation Rules</h3>
+      <h3 className="text-lg font-semibold">Token Allocation & Revenue Rules</h3>
       <p className="text-sm text-gray-500">
         Define how tokens and revenue are distributed among stakeholders.
       </p>
@@ -221,14 +278,108 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
               </AlertDescription>
             </Alert>
           )}
-          {totalAllocation !== totalRevenue && (
-            <Alert className="mt-2 border-amber-500">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+        </div>
+        
+        <div className="space-y-2">
+          <Label>Royalty Split</Label>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Brand/Entity</TableHead>
+                <TableHead>Primary Sales %</TableHead>
+                <TableHead>Secondary Sales %</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.royaltySplit && data.royaltySplit.map((royalty: any, index: number) => (
+                <TableRow key={`roy-${index}`}>
+                  <TableCell>{royalty.brand}</TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={royalty.primarySales}
+                      onChange={(e) => updateRoyaltySplit(index, "primarySales", e.target.value)}
+                      className="w-20"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={royalty.secondarySales}
+                      onChange={(e) => updateRoyaltySplit(index, "secondarySales", e.target.value)}
+                      className="w-20"
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+              <TableRow>
+                <TableCell className="font-medium">Total</TableCell>
+                <TableCell className={totalRoyalty !== 100 ? "font-bold text-red-500" : "font-bold"}>
+                  {totalRoyalty}%
+                </TableCell>
+                <TableCell>-</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+          {totalRoyalty !== 100 && (
+            <Alert variant="destructive" className="mt-2">
+              <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                Token allocation and revenue share percentages are different. This is allowed but may require additional legal consideration.
+                Primary sales royalty split must total exactly 100%.
               </AlertDescription>
             </Alert>
           )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Monetization Method</Label>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-1">
+                    <Label>Monetization Method</Label>
+                    <Info className="h-3 w-3 text-gray-400" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="w-60">The primary method for generating revenue from this tokenized IP</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <Select 
+              value={data.monetizationMethod}
+              onValueChange={(value) => updateData({ monetizationMethod: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select monetization method" />
+              </SelectTrigger>
+              <SelectContent>
+                {monetizationMethods.map(method => (
+                  <SelectItem key={method.value} value={method.value}>
+                    {method.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Royalty % to Token Holders</Label>
+            <Input 
+              type="number" 
+              min="0" 
+              max="100"
+              value={data.royaltyToTokenHolders} 
+              onChange={(e) => updateData({ royaltyToTokenHolders: e.target.value })}
+              className="w-full"
+              placeholder="e.g., 5%"
+            />
+          </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -270,9 +421,46 @@ const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({
             </Select>
           </div>
         </div>
+
+        <div className="space-y-2">
+          <Label>Royalty Payment Schedule</Label>
+          <RadioGroup 
+            value={data.royaltyPaymentSchedule} 
+            onValueChange={(value) => updateData({ royaltyPaymentSchedule: value })}
+            className="flex flex-row space-x-4"
+          >
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="monthly" id="monthly" />
+              <Label htmlFor="monthly">Monthly</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="quarterly" id="quarterly" />
+              <Label htmlFor="quarterly">Quarterly</Label>
+            </div>
+          </RadioGroup>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Revenue Tracking Source</Label>
+          <Select 
+            value={data.revenueTrackingSource}
+            onValueChange={(value) => updateData({ revenueTrackingSource: value })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select revenue tracking source" />
+            </SelectTrigger>
+            <SelectContent>
+              {revenueTrackingSources.map(source => (
+                <SelectItem key={source.value} value={source.value}>
+                  {source.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         
         <div className="space-y-2">
-          <Label>Revenue Stream Types</Label>
+          <Label>Expected Revenue Streams</Label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {revenueStreamTypes.map(type => (
               <div key={type.id} className="flex items-center space-x-2">
