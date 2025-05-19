@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
-import { CreditCard, Wallet, CoinIcon } from "lucide-react";
+import { CreditCard, Wallet, Coins } from "lucide-react";
 
 interface TopUpModalProps {
   isOpen: boolean;
@@ -58,7 +58,7 @@ const TopUpModal: React.FC<TopUpModalProps> = ({ isOpen, onClose, onTopUp }) => 
               <span>Card</span>
             </TabsTrigger>
             <TabsTrigger value="crypto" className="flex items-center gap-2">
-              <CoinIcon className="h-4 w-4" />
+              <Coins className="h-4 w-4" />
               <span>Crypto</span>
             </TabsTrigger>
           </TabsList>
