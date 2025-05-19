@@ -3,12 +3,14 @@ import React from "react";
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ChevronLeft, Clock, ArrowUpRightSquare, BookOpen, HeartIcon, CheckCircle, XCircle, HelpCircle } from "lucide-react";
+import { ChevronLeft, Clock, ArrowUpRightSquare, BookOpen, HeartIcon, CheckCircle, XCircle, HelpCircle, Calendar, User, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
 
 const KnowledgeArticle = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { toast } = useToast();
   
   // Mock article data based on slug
   // In a real application, this would come from an API
@@ -76,9 +78,19 @@ const KnowledgeArticle = () => {
     ]
   };
 
+  const handleVote = (helpful: boolean) => {
+    toast({
+      title: "Thank you for your feedback!",
+      description: helpful ? 
+        "We're glad you found this article helpful." : 
+        "We'll use your feedback to improve our documentation.",
+      duration: 3000
+    });
+  };
+
   return (
-    <div className="container py-8 max-w-4xl mx-auto">
-      <div className="mb-6">
+    <div className="container py-8 max-w-5xl mx-auto">
+      <div className="mb-8">
         <Button variant="ghost" size="sm" asChild className="mb-4">
           <Link to="/dashboard/knowledge-base" className="flex items-center">
             <ChevronLeft className="mr-2 h-4 w-4" />
@@ -86,89 +98,128 @@ const KnowledgeArticle = () => {
           </Link>
         </Button>
         
-        <h1 className="text-3xl font-semibold text-gray-900 mb-4">{article.title}</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mb-4">{article.title}</h1>
         
-        <div className="flex flex-wrap items-center text-sm text-gray-500 gap-4">
+        <div className="flex flex-wrap items-center gap-4 mb-4">
+          <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+            {article.category}
+          </Badge>
+          {article.tags.map(tag => (
+            <Badge key={tag} variant="outline" className="bg-gray-50">
+              {tag}
+            </Badge>
+          ))}
+        </div>
+        
+        <div className="flex flex-wrap items-center text-sm text-gray-600 gap-x-6 gap-y-2">
           <div className="flex items-center">
-            <Clock className="mr-2 h-4 w-4" />
+            <User className="mr-2 h-4 w-4 text-gray-400" />
+            <span>{article.author}</span>
+          </div>
+          <div className="flex items-center">
+            <Calendar className="mr-2 h-4 w-4 text-gray-400" />
+            <span>{article.publishDate}</span>
+          </div>
+          <div className="flex items-center">
+            <Clock className="mr-2 h-4 w-4 text-gray-400" />
             <span>{article.readTime} min read</span>
           </div>
-          <div>Published on {article.publishDate}</div>
-          <div>By {article.author}</div>
-          <Badge variant="outline">{article.category}</Badge>
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2">
-          <Card>
-            <CardContent className="prose prose-slate max-w-none py-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <Card className="overflow-hidden border-0 shadow-md">
+            <CardContent className="prose prose-slate max-w-none p-8">
               <div dangerouslySetInnerHTML={{ __html: article.content }} />
             </CardContent>
           </Card>
           
-          <div className="mt-8 space-y-4">
-            <h3 className="text-lg font-medium">Was this article helpful?</h3>
+          <div className="mt-8 bg-purple-50 rounded-lg p-6 border border-purple-100">
+            <h3 className="text-lg font-medium mb-4">Was this article helpful?</h3>
             <div className="flex gap-3">
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="flex items-center gap-2 bg-white hover:bg-green-50 hover:text-green-700"
+                onClick={() => handleVote(true)}
+              >
                 <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Yes ({article.helpfulCount})</span>
+                <span>Yes, it was helpful ({article.helpfulCount})</span>
               </Button>
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="flex items-center gap-2 bg-white hover:bg-red-50 hover:text-red-700"
+                onClick={() => handleVote(false)}
+              >
                 <XCircle className="h-4 w-4 text-red-500" />
-                <span>No</span>
+                <span>No, I need more information</span>
               </Button>
             </div>
           </div>
         </div>
         
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-medium mb-3">Tags</h3>
-            <div className="flex flex-wrap gap-2">
-              {article.tags.map((tag) => (
-                <Badge key={tag} variant="secondary">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          </div>
+        <div className="space-y-8">
+          <Card className="overflow-hidden border-0 shadow-md">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-medium mb-4">Related Articles</h3>
+              <div className="space-y-3">
+                {article.relatedArticles.map((related) => (
+                  <Link 
+                    key={related.id} 
+                    to={`/dashboard/knowledge-base/${related.slug}`}
+                    className="flex items-center p-3 rounded-md border bg-gray-50 hover:bg-gray-100 transition-colors"
+                  >
+                    <BookOpen className="h-4 w-4 mr-3 text-purple-600" />
+                    <span className="text-gray-800">{related.title}</span>
+                  </Link>
+                ))}
+              </div>
+              
+              <Separator className="my-6" />
+              
+              <h3 className="text-lg font-medium mb-4">Need More Help?</h3>
+              <div className="space-y-3">
+                <Button variant="outline" className="w-full justify-start" asChild>
+                  <Link to="/dashboard/profile?tab=tickets" className="flex items-center">
+                    <HelpCircle className="h-4 w-4 mr-2 text-purple-600" />
+                    <span>Open a Support Ticket</span>
+                  </Link>
+                </Button>
+                <Button variant="outline" className="w-full justify-start">
+                  <ArrowUpRightSquare className="h-4 w-4 mr-2 text-purple-600" />
+                  <span>Join Community Forum</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
           
-          <Separator />
-          
-          <div>
-            <h3 className="text-lg font-medium mb-3">Related Articles</h3>
-            <div className="space-y-3">
-              {article.relatedArticles.map((related) => (
-                <Link 
-                  key={related.id} 
-                  to={`/dashboard/knowledge-base/${related.slug}`}
-                  className="flex items-center p-3 rounded-md border hover:bg-gray-50 transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 mr-3 text-gray-500" />
-                  <span>{related.title}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-          
-          <Separator />
-          
-          <div>
-            <h3 className="text-lg font-medium mb-3">Need More Help?</h3>
-            <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start" asChild>
-                <Link to="/dashboard/profile?tab=tickets" className="flex items-center">
-                  <HelpCircle className="h-4 w-4 mr-2" />
-                  <span>Open a Support Ticket</span>
-                </Link>
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <ArrowUpRightSquare className="h-4 w-4 mr-2" />
-                <span>Join Community Forum</span>
-              </Button>
-            </div>
-          </div>
+          <Card className="bg-gradient-to-br from-purple-100 to-blue-50 border-0 shadow-md">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-medium mb-3">Quick Links</h3>
+              <ul className="space-y-2">
+                <li>
+                  <Link to="/dashboard/agreement-builder" className="text-purple-700 hover:text-purple-900 flex items-center">
+                    <ArrowUpRightSquare className="h-4 w-4 mr-2" />
+                    Try the Agreement Builder
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dashboard/wallet" className="text-purple-700 hover:text-purple-900 flex items-center">
+                    <ArrowUpRightSquare className="h-4 w-4 mr-2" />
+                    Manage Wallet & Tokens
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dashboard/knowledge-base" className="text-purple-700 hover:text-purple-900 flex items-center">
+                    <ArrowUpRightSquare className="h-4 w-4 mr-2" />
+                    Browse All Documentation
+                  </Link>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

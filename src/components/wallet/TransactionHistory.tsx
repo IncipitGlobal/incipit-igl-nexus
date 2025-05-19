@@ -3,8 +3,6 @@ import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpRight, ArrowDownLeft, RefreshCcw, Plus, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
@@ -200,9 +198,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
               </div>
               
               <div className="pt-4 border-t">
-                <Button variant="outline" className="w-full" onClick={() => setSelectedTransaction(null)}>
+                <button 
+                  className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium"
+                  onClick={() => setSelectedTransaction(null)}
+                >
                   Close
-                </Button>
+                </button>
               </div>
             </div>
           )}
