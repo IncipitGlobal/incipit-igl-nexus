@@ -46,6 +46,8 @@ import Profile from "./pages/Profile";
 import IPProfile from "./pages/IPProfile";
 import IPAIIntelligence from "./pages/IPAIIntelligence";
 import AgreementBuilder from "./pages/AgreementBuilder";
+import KnowledgeBase from "./pages/KnowledgeBase";
+import KnowledgeArticle from "./pages/KnowledgeArticle";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -139,6 +141,8 @@ const App = () => (
               <Route path="licensing/signatures" element={<div>Signature Requests</div>} />
               <Route path="ip-catalog" element={<IPCatalog />} />
               <Route path="agreement-builder" element={<AgreementBuilder />} />
+              <Route path="knowledge-base" element={<KnowledgeBase />} />
+              <Route path="knowledge-base/:slug" element={<KnowledgeArticle />} />
               <Route path="ip-monetization" element={<div>IP Monetization</div>} />
               <Route path="services" element={<ServicesDashboard />} />
               <Route path="co-creation" element={<CoCreationDashboard />} />

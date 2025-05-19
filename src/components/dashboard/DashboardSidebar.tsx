@@ -20,7 +20,8 @@ import {
   PenTool,
   Image,
   Zap,
-  User
+  User,
+  BookOpen
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -84,6 +85,13 @@ const DashboardSidebar = () => {
       title: "Co-Creation",
       icon: Zap,
       href: "/dashboard/co-creation",
+      exact: false,
+      new: true,
+    },
+    {
+      title: "Knowledge Base",
+      icon: BookOpen,
+      href: "/dashboard/knowledge-base",
       exact: false,
       new: true,
     },
