@@ -166,7 +166,7 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
                   onClick={suggestDescription}
                   disabled={data.contributionTypes.length === 0 || data.cobrands.length === 0}
                 >
-                  <Bot className="mr-1 h-3 w-3" />
+                  <BotIcon className="mr-1 h-3 w-3" />
                   AI Suggest
                 </Button>
               </div>
@@ -185,9 +185,28 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
   );
 };
 
-// Import the Bot icon
-const Bot = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-bot"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+// Import the Bot icon as a proper React component with className support
+const BotIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    width="24" 
+    height="24" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round" 
+    className="lucide lucide-bot"
+    {...props}
+  >
+    <path d="M12 8V4H8"/>
+    <rect width="16" height="12" x="4" y="8" rx="2"/>
+    <path d="M2 14h2"/>
+    <path d="M20 14h2"/>
+    <path d="M15 13v2"/>
+    <path d="M9 13v2"/>
+  </svg>
 );
 
 export default PartnershipSection;
