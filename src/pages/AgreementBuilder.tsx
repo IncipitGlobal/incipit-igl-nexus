@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast";
-import { ChevronRight, ChevronLeft, Settings, Contract, Bot } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { ChevronRight, ChevronLeft, Settings, FileText, Bot } from "lucide-react";
 import GeneralSection from "@/components/agreement-builder/GeneralSection";
 import PartnershipSection from "@/components/agreement-builder/PartnershipSection";
 import TokenAllocationSection from "@/components/agreement-builder/TokenAllocationSection";
@@ -198,7 +198,7 @@ const AgreementBuilder = () => {
               </Button>
             ) : (
               <Button onClick={handleGenerateAgreement} className="bg-purple-600 hover:bg-purple-700">
-                <Contract className="mr-2 h-4 w-4" /> Generate Agreement
+                <FileText className="mr-2 h-4 w-4" /> Generate Agreement
               </Button>
             )}
           </div>

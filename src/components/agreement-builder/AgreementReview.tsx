@@ -2,7 +2,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Contract, Download, Copy, Printer } from "lucide-react";
+import { Download, Copy, Printer, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -74,7 +74,7 @@ const AgreementReview: React.FC<AgreementReviewProps> = ({ formData, onGenerate 
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b">
                   <span className="text-gray-500">Terms Accepted</span>
-                  <Badge variant={formData.reporting.termsAccepted ? "success" : "destructive"}>
+                  <Badge variant={formData.reporting.termsAccepted ? "default" : "destructive"}>
                     {formData.reporting.termsAccepted ? "Yes" : "No"}
                   </Badge>
                 </div>
@@ -84,7 +84,7 @@ const AgreementReview: React.FC<AgreementReviewProps> = ({ formData, onGenerate 
           
           <div className="flex flex-col sm:flex-row gap-2">
             <Button onClick={onGenerate} className="bg-purple-600 hover:bg-purple-700 flex-1">
-              <Contract className="mr-2 h-4 w-4" /> Generate Agreement
+              <FileText className="mr-2 h-4 w-4" /> Generate Agreement
             </Button>
             
             <div className="flex gap-2 sm:flex-row">
