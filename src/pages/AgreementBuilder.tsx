@@ -56,7 +56,8 @@ const AgreementBuilder = () => {
       revenueStreamTypes: [],
       taxHandlingEntity: "",
       canTokensBeResold: false,
-      transferConditions: ""
+      transferConditions: "",
+      partners: []
     },
     rights: {
       tokenRightsManager: "",

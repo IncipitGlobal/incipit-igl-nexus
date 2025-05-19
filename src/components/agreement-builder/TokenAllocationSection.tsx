@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,10 +7,22 @@ import { Slider } from "@/components/ui/slider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Trash2 } from "lucide-react";
 
-const TokenAllocationSection = ({ formData, updateFormData }) => {
-  const [customPartners, setCustomPartners] = useState(formData.partners || []);
+interface TokenAllocationSectionProps {
+  data: any;
+  updateData: (data: any) => void;
+  partners?: any[];
+  primaryOwner?: string;
+}
+
+const TokenAllocationSection: React.FC<TokenAllocationSectionProps> = ({ 
+  data, 
+  updateData, 
+  partners = [],
+  primaryOwner = ""
+}) => {
+  const [customPartners, setCustomPartners] = useState(data.partners || []);
   const [remainingPercentage, setRemainingPercentage] = useState(
-    100 - (formData.partners || []).reduce((sum, partner) => sum + partner.percentage, 0)
+    100 - (data.partners || []).reduce((sum, partner) => sum + partner.percentage, 0)
   );
 
   const updatePartner = (index, field, value) => {
@@ -21,7 +34,7 @@ const TokenAllocationSection = ({ formData, updateFormData }) => {
     setRemainingPercentage(100 - totalAllocated);
     
     setCustomPartners(updatedPartners);
-    updateFormData({ ...formData, partners: updatedPartners });
+    updateData({ partners: updatedPartners });
   };
 
   const addPartner = () => {
@@ -34,7 +47,7 @@ const TokenAllocationSection = ({ formData, updateFormData }) => {
       };
       
       setCustomPartners([...customPartners, newPartner]);
-      updateFormData({ ...formData, partners: [...customPartners, newPartner] });
+      updateData({ partners: [...customPartners, newPartner] });
     }
   };
 
@@ -46,7 +59,7 @@ const TokenAllocationSection = ({ formData, updateFormData }) => {
     setRemainingPercentage(100 - totalAllocated);
     
     setCustomPartners(updatedPartners);
-    updateFormData({ ...formData, partners: updatedPartners });
+    updateData({ partners: updatedPartners });
   };
 
   return (
@@ -117,7 +130,7 @@ const TokenAllocationSection = ({ formData, updateFormData }) => {
         <Button 
           type="button"
           variant="outline"
-          className="text-green-600 border-green-600 hover:bg-green-50"
+          className="text-green-600 hover:bg-green-50"
           onClick={addPartner}
           disabled={customPartners.length >= 4}
         >
