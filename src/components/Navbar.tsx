@@ -1,6 +1,5 @@
-
 import React, { useEffect, useState } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, Book, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import AuthModal from "./auth/AuthModal";
@@ -96,6 +95,18 @@ const Navbar = () => {
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/dashboard/profile">Profile</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard/wallet" className="flex items-center">
+                  <Wallet className="mr-2 h-4 w-4" />
+                  <span>Wallet</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard/knowledge-base" className="flex items-center">
+                  <Book className="mr-2 h-4 w-4" />
+                  <span>Knowledge Base</span>
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/dashboard/settings">Settings</Link>
@@ -297,6 +308,18 @@ const Navbar = () => {
                   <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="outline" size="sm" className="w-full mb-2">
                       Dashboard
+                    </Button>
+                  </Link>
+                  <Link to="/dashboard/wallet" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="outline" size="sm" className="w-full mb-2 flex items-center justify-center">
+                      <Wallet className="mr-2 h-4 w-4" />
+                      Wallet
+                    </Button>
+                  </Link>
+                  <Link to="/dashboard/knowledge-base" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="outline" size="sm" className="w-full mb-2 flex items-center justify-center">
+                      <Book className="mr-2 h-4 w-4" />
+                      Knowledge Base
                     </Button>
                   </Link>
                   <Button

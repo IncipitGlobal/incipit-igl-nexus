@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { Bell, Moon, Search, Settings, Sun, User, LogOut } from "lucide-react";
+import { Bell, Moon, Search, Settings, Sun, User, LogOut, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -99,6 +99,12 @@ const DashboardTopNav = () => {
               <Link to="/dashboard/profile" className="flex items-center">
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/dashboard/wallet" className="flex items-center">
+                <Wallet className="mr-2 h-4 w-4" />
+                <span>Wallet</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>

@@ -1,28 +1,298 @@
 
-import React from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/contexts/UserContext";
+import WalletBalance from "@/components/wallet/WalletBalance";
+import TokenTransfer from "@/components/wallet/TokenTransfer";
+import TransactionHistory from "@/components/wallet/TransactionHistory";
+import TopUpModal from "@/components/wallet/TopUpModal";
+import TokenExchange from "@/components/wallet/TokenExchange";
 
 const Wallet = () => {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      
-      <main className="flex-grow pt-24">
-        <div className="container mx-auto px-4 md:px-6 py-12">
-          <h1 className="text-3xl md:text-4xl font-bold mb-8">IGL Wallet</h1>
-          <p className="text-lg text-gray-600 mb-8">
-            Manage your IGL tokens, track royalties, and facilitate IP transactions with our secure wallet system.
-          </p>
+  const { toast } = useToast();
+  const { user, updateIglBalance } = useUser();
+  const [activeTab, setActiveTab] = useState("balance");
+  const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
+  const [brmTokens, setBrmTokens] = useState<any[]>([
+    { id: "brm-1", name: "Golden Dragon", symbol: "GDR", balance: 250, icon: "🐉" },
+    { id: "brm-2", name: "Silver Phoenix", symbol: "SPX", balance: 500, icon: "🦅" },
+    { id: "brm-3", name: "Bronze Tiger", symbol: "BTG", balance: 100, icon: "🐯" }
+  ]);
+  
+  const [transactions, setTransactions] = useState<any[]>([
+    { 
+      id: "tx-1", 
+      type: "receive", 
+      amount: 500, 
+      token: "IGL", 
+      from: "System", 
+      to: user?.name || "You", 
+      timestamp: new Date(Date.now() - 86400000).toISOString(),
+      status: "completed"
+    },
+    { 
+      id: "tx-2", 
+      type: "send", 
+      amount: 150, 
+      token: "IGL", 
+      from: user?.name || "You", 
+      to: "Creative Studios", 
+      timestamp: new Date(Date.now() - 172800000).toISOString(),
+      status: "completed"
+    },
+    { 
+      id: "tx-3", 
+      type: "exchange", 
+      amount: 50, 
+      token: "GDR", 
+      tokenAmount: 50,
+      iglAmount: 250,
+      timestamp: new Date(Date.now() - 259200000).toISOString(),
+      status: "completed"
+    }
+  ]);
+
+  const handleTokenTransfer = (data: any) => {
+    // In a real application, this would call an API to perform the transfer
+    if (data.token === "IGL") {
+      if (user && data.amount <= user.iglBalance) {
+        // Update the user's IGL balance
+        updateIglBalance(user.iglBalance - data.amount);
+        
+        // Create a new transaction record
+        const newTransaction = {
+          id: `tx-${transactions.length + 1}`,
+          type: data.type,
+          amount: data.amount,
+          token: "IGL",
+          from: user.name,
+          to: data.recipient,
+          timestamp: new Date().toISOString(),
+          status: "completed"
+        };
+        
+        setTransactions([newTransaction, ...transactions]);
+        
+        toast({
+          title: "Transfer Successful",
+          description: `${data.amount} IGL has been ${data.type === 'send' ? 'sent to' : 'donated to'} ${data.recipient}.`,
+        });
+      } else {
+        toast({
+          title: "Transfer Failed",
+          description: "Insufficient IGL balance for this transfer.",
+          variant: "destructive"
+        });
+      }
+    } else {
+      // Handle BRM token transfers
+      const tokenIndex = brmTokens.findIndex(t => t.symbol === data.token);
+      if (tokenIndex >= 0 && brmTokens[tokenIndex].balance >= data.amount) {
+        // Update the BRM token balance
+        const updatedTokens = [...brmTokens];
+        updatedTokens[tokenIndex] = {
+          ...updatedTokens[tokenIndex],
+          balance: updatedTokens[tokenIndex].balance - data.amount
+        };
+        setBrmTokens(updatedTokens);
+        
+        // Create a new transaction record
+        const newTransaction = {
+          id: `tx-${transactions.length + 1}`,
+          type: data.type,
+          amount: data.amount,
+          token: data.token,
+          from: user?.name || "You",
+          to: data.recipient,
+          timestamp: new Date().toISOString(),
+          status: "completed"
+        };
+        
+        setTransactions([newTransaction, ...transactions]);
+        
+        toast({
+          title: "Transfer Successful",
+          description: `${data.amount} ${data.token} has been ${data.type === 'send' ? 'sent to' : 'donated to'} ${data.recipient}.`,
+        });
+      } else {
+        toast({
+          title: "Transfer Failed",
+          description: `Insufficient ${data.token} balance for this transfer.`,
+          variant: "destructive"
+        });
+      }
+    }
+  };
+
+  const handleExchangeTokens = (data: any) => {
+    const { fromToken, toToken, fromAmount, exchangeRate } = data;
+    const toAmount = fromAmount * exchangeRate;
+    
+    // Update BRM token balance
+    if (fromToken !== "IGL") {
+      const tokenIndex = brmTokens.findIndex(t => t.symbol === fromToken);
+      if (tokenIndex >= 0 && brmTokens[tokenIndex].balance >= fromAmount) {
+        // Decrease BRM token balance
+        const updatedTokens = [...brmTokens];
+        updatedTokens[tokenIndex] = {
+          ...updatedTokens[tokenIndex],
+          balance: updatedTokens[tokenIndex].balance - fromAmount
+        };
+        setBrmTokens(updatedTokens);
+        
+        // Increase IGL balance
+        if (user) {
+          updateIglBalance(user.iglBalance + toAmount);
+        }
+        
+        // Create new transaction record
+        const newTransaction = {
+          id: `tx-${transactions.length + 1}`,
+          type: "exchange",
+          amount: fromAmount,
+          token: fromToken,
+          tokenAmount: fromAmount,
+          iglAmount: toAmount,
+          timestamp: new Date().toISOString(),
+          status: "completed"
+        };
+        
+        setTransactions([newTransaction, ...transactions]);
+        
+        toast({
+          title: "Exchange Successful",
+          description: `${fromAmount} ${fromToken} has been exchanged for ${toAmount} IGL.`,
+        });
+      } else {
+        toast({
+          title: "Exchange Failed",
+          description: `Insufficient ${fromToken} balance for this exchange.`,
+          variant: "destructive"
+        });
+      }
+    } else {
+      // IGL to BRM exchange (in a real app, this might be restricted)
+      if (user && user.iglBalance >= fromAmount) {
+        // Decrease IGL balance
+        updateIglBalance(user.iglBalance - fromAmount);
+        
+        // Increase BRM token balance
+        const tokenIndex = brmTokens.findIndex(t => t.symbol === toToken);
+        if (tokenIndex >= 0) {
+          const updatedTokens = [...brmTokens];
+          updatedTokens[tokenIndex] = {
+            ...updatedTokens[tokenIndex],
+            balance: updatedTokens[tokenIndex].balance + toAmount
+          };
+          setBrmTokens(updatedTokens);
           
-          {/* Placeholder for wallet content */}
-          <div className="py-8 opacity-50 text-center">
-            <p>Wallet content coming soon...</p>
-          </div>
-        </div>
-      </main>
+          // Create new transaction record
+          const newTransaction = {
+            id: `tx-${transactions.length + 1}`,
+            type: "exchange",
+            amount: toAmount,
+            token: toToken,
+            tokenAmount: toAmount,
+            iglAmount: fromAmount,
+            timestamp: new Date().toISOString(),
+            status: "completed"
+          };
+          
+          setTransactions([newTransaction, ...transactions]);
+          
+          toast({
+            title: "Exchange Successful",
+            description: `${fromAmount} IGL has been exchanged for ${toAmount} ${toToken}.`,
+          });
+        }
+      } else {
+        toast({
+          title: "Exchange Failed",
+          description: "Insufficient IGL balance for this exchange.",
+          variant: "destructive"
+        });
+      }
+    }
+  };
+  
+  const handleTopUp = (amount: number) => {
+    // This would integrate with Stripe or another payment processor in a real app
+    if (user) {
+      updateIglBalance(user.iglBalance + amount);
       
-      <Footer />
+      // Create new transaction record
+      const newTransaction = {
+        id: `tx-${transactions.length + 1}`,
+        type: "topup",
+        amount: amount,
+        token: "IGL",
+        from: "Payment System",
+        to: user.name,
+        timestamp: new Date().toISOString(),
+        status: "completed"
+      };
+      
+      setTransactions([newTransaction, ...transactions]);
+      
+      toast({
+        title: "Top Up Successful",
+        description: `${amount} IGL has been added to your wallet.`,
+      });
+      
+      setIsTopUpModalOpen(false);
+    }
+  };
+
+  return (
+    <div className="container mx-auto py-8 space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-semibold">Digital Wallet</h1>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid grid-cols-4 md:w-[400px]">
+          <TabsTrigger value="balance">Balance</TabsTrigger>
+          <TabsTrigger value="transfer">Transfer</TabsTrigger>
+          <TabsTrigger value="exchange">Exchange</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="balance" className="space-y-4">
+          <WalletBalance 
+            iglBalance={user?.iglBalance || 0} 
+            brmTokens={brmTokens} 
+            onTopUp={() => setIsTopUpModalOpen(true)} 
+          />
+        </TabsContent>
+
+        <TabsContent value="transfer" className="space-y-4">
+          <TokenTransfer 
+            iglBalance={user?.iglBalance || 0}
+            brmTokens={brmTokens}
+            onTransfer={handleTokenTransfer}
+          />
+        </TabsContent>
+        
+        <TabsContent value="exchange" className="space-y-4">
+          <TokenExchange
+            iglBalance={user?.iglBalance || 0}
+            brmTokens={brmTokens}
+            onExchange={handleExchangeTokens}
+          />
+        </TabsContent>
+
+        <TabsContent value="history" className="space-y-4">
+          <TransactionHistory transactions={transactions} />
+        </TabsContent>
+      </Tabs>
+      
+      <TopUpModal 
+        isOpen={isTopUpModalOpen} 
+        onClose={() => setIsTopUpModalOpen(false)} 
+        onTopUp={handleTopUp}
+      />
     </div>
   );
 };

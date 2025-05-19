@@ -8,7 +8,31 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, X, Bot } from "lucide-react";
+import { Plus, X } from "lucide-react";
+
+// Custom BotIcon component that accepts className prop
+const BotIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <path d="M12 8V4H8" />
+    <rect width="16" height="12" x="4" y="8" rx="2" />
+    <path d="M2 14h2" />
+    <path d="M20 14h2" />
+    <path d="M15 13v2" />
+    <path d="M9 13v2" />
+  </svg>
+);
 
 interface PartnershipSectionProps {
   data: any;
@@ -201,7 +225,7 @@ const PartnershipSection: React.FC<PartnershipSectionProps> = ({ data, updateDat
                   onClick={suggestDescription}
                   disabled={data.contributionTypes.length === 0 || data.cobrands.length === 0}
                 >
-                  <Bot className="mr-1 h-3 w-3" />
+                  <BotIcon className="mr-1 h-3 w-3" />
                   AI Suggest
                 </Button>
               </div>

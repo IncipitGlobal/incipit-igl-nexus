@@ -48,6 +48,7 @@ import IPAIIntelligence from "./pages/IPAIIntelligence";
 import AgreementBuilder from "./pages/AgreementBuilder";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import KnowledgeArticle from "./pages/KnowledgeArticle";
+import Wallet from "./pages/Wallet";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -151,6 +152,7 @@ const App = () => (
               <Route path="projects" element={<div>Projects</div>} />
               <Route path="accounting" element={<div>Accounting</div>} />
               <Route path="settings" element={<div>Settings</div>} />
+              <Route path="wallet" element={<Wallet />} />
             </Route>
             
             <Route path="*" element={<NotFound />} />
