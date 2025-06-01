@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 
@@ -59,7 +60,7 @@ const LicensingDetailsSection: React.FC<LicensingDetailsSectionProps> = ({ data,
               </SelectTrigger>
               <SelectContent>
                 {licenseeTypes.map((type) => (
-                  <SelectItem key={type} value={type.toLowerCase()}>
+                  <SelectItem key={type} value={type.toLowerCase().replace(/\s+/g, '-')}>
                     {type}
                   </SelectItem>
                 ))}
@@ -78,7 +79,7 @@ const LicensingDetailsSection: React.FC<LicensingDetailsSectionProps> = ({ data,
               </SelectTrigger>
               <SelectContent>
                 {usageRegions.map((region) => (
-                  <SelectItem key={region} value={region}>
+                  <SelectItem key={region} value={region.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '')}>
                     {region}
                   </SelectItem>
                 ))}
@@ -86,7 +87,7 @@ const LicensingDetailsSection: React.FC<LicensingDetailsSectionProps> = ({ data,
             </Select>
           </div>
           
-          {data.usageRegion === "Custom (Specify)" && (
+          {data.usageRegion === "custom-specify" && (
             <div className="space-y-2 col-span-2">
               <Label htmlFor="custom-region">Custom Region Details</Label>
               <Input
