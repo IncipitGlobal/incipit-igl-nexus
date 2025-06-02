@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/hooks/use-toast';
+import SmartInput from '@/components/ui/smart-input';
 import { 
   Upload, 
   FileText, 
@@ -24,7 +25,10 @@ import {
   X,
   Info,
   Sparkles,
-  Heart
+  Heart,
+  Copyright,
+  Trademark,
+  Palette
 } from 'lucide-react';
 
 const MultiStepRegistrationForm: React.FC = () => {
@@ -58,9 +62,9 @@ const MultiStepRegistrationForm: React.FC = () => {
   });
 
   const ipTypes = [
-    { value: 'copyright', label: 'Copyright' },
-    { value: 'creative-assets', label: 'Creative Assets' },
-    { value: 'trademark', label: 'Trademark' }
+    { value: 'copyright', label: 'Copyright', icon: Copyright, color: 'bg-blue-50 border-blue-200' },
+    { value: 'trademark', label: 'Trademark', icon: Trademark, color: 'bg-green-50 border-green-200' },
+    { value: 'creative-asset', label: 'Creative Asset', icon: Palette, color: 'bg-purple-50 border-purple-200' }
   ];
 
   const countries = [
@@ -191,7 +195,7 @@ const MultiStepRegistrationForm: React.FC = () => {
       if (!formData.ipImage) newErrors.ipImage = 'IP Image is required';
       
       // Creative Assets specific validation
-      if (formData.type === 'creative-assets') {
+      if (formData.type === 'creative-asset') {
         if (!formData.socialMediaPlatform) {
           newErrors.socialMediaPlatform = 'Social Media Platform is required for Creative Assets';
         }
@@ -440,7 +444,7 @@ const MultiStepRegistrationForm: React.FC = () => {
         ))}
       </div>
 
-      {/* Warning Notice */}
+      {/* Notice Cards */}
       <Card className="border-orange-200 bg-orange-50">
         <CardContent className="p-4">
           <div className="flex items-start space-x-3">
@@ -457,7 +461,6 @@ const MultiStepRegistrationForm: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Supporting Documentation Notice */}
       <Card className="border-blue-200 bg-blue-50">
         <CardContent className="p-4">
           <div className="flex items-start space-x-3">
@@ -506,12 +509,13 @@ const MultiStepRegistrationForm: React.FC = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="title">IP Title *</Label>
-                  <Input
-                    id="title"
+                  <SmartInput
+                    fieldName="title"
                     value={formData.title}
-                    onChange={(e) => handleInputChange('title', e.target.value)}
+                    onChange={(value) => handleInputChange('title', value)}
                     placeholder="Enter the title of your intellectual property"
+                    label="IP Title *"
+                    required={true}
                     className={errors.title ? 'border-red-500' : ''}
                   />
                   {errors.title && (
@@ -524,18 +528,34 @@ const MultiStepRegistrationForm: React.FC = () => {
                 
                 <div className="space-y-2">
                   <Label htmlFor="type">IP Type *</Label>
-                  <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
-                    <SelectTrigger className={errors.type ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="Select IP type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ipTypes.map((type) => (
-                        <SelectItem key={type.value} value={type.value}>
-                          {type.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="grid grid-cols-1 gap-3">
+                    {ipTypes.map((type) => {
+                      const IconComponent = type.icon;
+                      return (
+                        <div
+                          key={type.value}
+                          onClick={() => handleInputChange('type', type.value)}
+                          className={`cursor-pointer p-4 border-2 rounded-lg transition-all ${
+                            formData.type === type.value
+                              ? `${type.color} border-current`
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <IconComponent className="h-5 w-5" />
+                            <div>
+                              <h4 className="font-medium">{type.label}</h4>
+                              <p className="text-sm text-gray-600">
+                                {type.value === 'copyright' && 'Protect original creative works'}
+                                {type.value === 'trademark' && 'Protect brand names and logos'}
+                                {type.value === 'creative-asset' && 'Protect digital creative content'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                   {errors.type && (
                     <div className="flex items-center text-red-600 text-sm">
                       <AlertCircle className="h-4 w-4 mr-1" />
@@ -546,16 +566,17 @@ const MultiStepRegistrationForm: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="ipOwner">IP Owner *</Label>
-                <Input
-                  id="ipOwner"
+                <SmartInput
+                  fieldName="ipOwner"
                   value={formData.ipOwner}
-                  onChange={(e) => handleInputChange('ipOwner', e.target.value)}
+                  onChange={(value) => handleInputChange('ipOwner', value)}
                   placeholder="Enter the name of the IP owner"
+                  label="IP Owner *"
+                  required={true}
                   className={errors.ipOwner ? 'border-red-500' : ''}
                 />
                 <p className="text-sm text-gray-500">
-                  {formData.type === 'creative-assets' 
+                  {formData.type === 'creative-asset' 
                     ? "Enter your first name and last name"
                     : "Use registered names from USPTO/EUIPO for trademarks when applicable"
                   }
@@ -583,7 +604,7 @@ const MultiStepRegistrationForm: React.FC = () => {
                 </div>
               )}
 
-              {formData.type === 'creative-assets' && (
+              {formData.type === 'creative-asset' && (
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="socialMediaPlatform">Social Media Platform *</Label>
@@ -611,12 +632,13 @@ const MultiStepRegistrationForm: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="socialMediaUrl">Social Media URL *</Label>
-                    <Input
-                      id="socialMediaUrl"
+                    <SmartInput
+                      fieldName="socialMediaUrl"
                       value={formData.socialMediaUrl}
-                      onChange={(e) => handleInputChange('socialMediaUrl', e.target.value)}
+                      onChange={(value) => handleInputChange('socialMediaUrl', value)}
                       placeholder="Enter your social media profile URL"
+                      label="Social Media URL *"
+                      required={true}
                       className={errors.socialMediaUrl ? 'border-red-500' : ''}
                     />
                     <p className="text-sm text-gray-500">
@@ -633,12 +655,14 @@ const MultiStepRegistrationForm: React.FC = () => {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
-                <Textarea
-                  id="description"
+                <SmartInput
+                  fieldName="description"
                   value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
+                  onChange={(value) => handleInputChange('description', value)}
                   placeholder="Provide details about your IP, its purpose, and unique features"
+                  label="Description *"
+                  type="textarea"
+                  required={true}
                   className={`min-h-[120px] ${errors.description ? 'border-red-500' : ''}`}
                 />
                 <p className="text-sm text-gray-500">
@@ -1059,7 +1083,7 @@ const MultiStepRegistrationForm: React.FC = () => {
                   </div>
                 )}
 
-                {formData.type === 'creative-assets' && (
+                {formData.type === 'creative-asset' && (
                   <div className="p-4 border rounded-lg bg-gray-50">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
@@ -1113,15 +1137,6 @@ const MultiStepRegistrationForm: React.FC = () => {
                     </div>
                   </div>
                 )}
-
-                <div className="p-4 border rounded-lg bg-gray-50">
-                  <span className="font-medium text-gray-700">Uploaded Files:</span>
-                  <div className="mt-2 space-y-1">
-                    {formData.ipImage && <p className="text-sm">✓ IP Image: {formData.ipImage.name}</p>}
-                    {formData.supportingDocs.length > 0 && <p className="text-sm">✓ Supporting Documents: {formData.supportingDocs.length} files</p>}
-                    {formData.usageExampleImages.length > 0 && <p className="text-sm">✓ Usage Example Images: {formData.usageExampleImages.length} files</p>}
-                  </div>
-                </div>
 
                 <div className="p-4 border rounded-lg bg-blue-50">
                   <h4 className="font-medium text-blue-900 mb-2">Certificate Filing Statement</h4>

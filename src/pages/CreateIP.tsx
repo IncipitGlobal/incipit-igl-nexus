@@ -1,5 +1,6 @@
+
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FileText,
   User,
@@ -9,17 +10,18 @@ import {
   Info,
   Image as ImageIcon,
   ArrowLeft,
+  Copyright,
+  Trademark,
+  Palette
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/contexts/UserContext";
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -43,21 +45,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import SmartInput from "@/components/ui/smart-input";
 
 // Form schema
 const formSchema = z.object({
@@ -80,6 +76,8 @@ const formSchema = z.object({
   }),
   documents: z.array(z.any()).optional(),
   image: z.any().optional(),
+  socialMediaPlatform: z.string().optional(),
+  socialMediaUrl: z.string().optional(),
 });
 
 // Trademark classes
@@ -110,14 +108,24 @@ const searchCategories = [
   { value: "education", label: "Education" },
 ];
 
+// Social Media platforms for Creative Assets
+const socialMediaPlatforms = [
+  'TikTok',
+  'Facebook',
+  'Instagram',
+  'Threads',
+  'X'
+];
+
 const CreateIP = () => {
-  const [activeTab, setActiveTab] = useState("business");
+  const [searchParams] = useSearchParams();
+  const initialType = searchParams.get('type') || 'copyright';
+  const [activeTab, setActiveTab] = useState(initialType);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [documentFiles, setDocumentFiles] = useState<File[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, updateIglBalance } = useUser();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -131,6 +139,8 @@ const CreateIP = () => {
       description: "",
       documents: [],
       image: null,
+      socialMediaPlatform: "",
+      socialMediaUrl: "",
     },
   });
 
@@ -167,25 +177,17 @@ const CreateIP = () => {
   };
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    // Open confirmation modal instead of submitting directly
     setConfirmationOpen(true);
   };
 
   const handleConfirmSubmission = () => {
     setConfirmationOpen(false);
     
-    // Deduct IGL balance
-    if (updateIglBalance) {
-      updateIglBalance(-50);
-    }
-    
-    // Show success message
     toast({
       title: "IP claim submitted",
       description: "Review process may take up to 3 working days.",
     });
     
-    // Navigate back to IP management
     navigate("/dashboard/ip-management");
   };
 
@@ -204,17 +206,30 @@ const CreateIP = () => {
       </div>
       
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="business">Business IP</TabsTrigger>
-          <TabsTrigger value="creative">Creative Asset IP</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="copyright" className="flex items-center gap-2">
+            <Copyright className="h-4 w-4" />
+            Copyright
+          </TabsTrigger>
+          <TabsTrigger value="trademark" className="flex items-center gap-2">
+            <Trademark className="h-4 w-4" />
+            Trademark
+          </TabsTrigger>
+          <TabsTrigger value="creative-asset" className="flex items-center gap-2">
+            <Palette className="h-4 w-4" />
+            Creative Asset
+          </TabsTrigger>
         </TabsList>
         
-        <TabsContent value="business" className="mt-6">
+        <TabsContent value="copyright" className="mt-6">
           <Card>
             <CardHeader>
-              <CardTitle>Register a Business Intellectual Property</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Copyright className="h-5 w-5" />
+                Register a Copyright
+              </CardTitle>
               <CardDescription>
-                Protect your business assets, trademarks, patents, and other intellectual property.
+                Protect your original creative works including writings, artwork, music, software, and other creative expressions.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -226,17 +241,21 @@ const CreateIP = () => {
                 handleDocumentChange={handleDocumentChange}
                 documentFiles={documentFiles}
                 removeDocument={removeDocument}
+                ipType="copyright"
               />
             </CardContent>
           </Card>
         </TabsContent>
         
-        <TabsContent value="creative" className="mt-6">
+        <TabsContent value="trademark" className="mt-6">
           <Card>
             <CardHeader>
-              <CardTitle>Register a Creative Asset</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Trademark className="h-5 w-5" />
+                Register a Trademark
+              </CardTitle>
               <CardDescription>
-                Protect your designs, artwork, music, videos, and other creative works.
+                Protect your brand names, logos, slogans, and other distinctive marks used in commerce.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -248,6 +267,33 @@ const CreateIP = () => {
                 handleDocumentChange={handleDocumentChange}
                 documentFiles={documentFiles}
                 removeDocument={removeDocument}
+                ipType="trademark"
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="creative-asset" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Palette className="h-5 w-5" />
+                Register a Creative Asset
+              </CardTitle>
+              <CardDescription>
+                Protect your digital creative content including social media assets, designs, videos, and other digital works.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <IPForm 
+                form={form} 
+                onSubmit={onSubmit}
+                handleImageChange={handleImageChange}
+                imagePreview={imagePreview}
+                handleDocumentChange={handleDocumentChange}
+                documentFiles={documentFiles}
+                removeDocument={removeDocument}
+                ipType="creative-asset"
               />
             </CardContent>
           </Card>
@@ -260,24 +306,9 @@ const CreateIP = () => {
           <DialogHeader>
             <DialogTitle>Confirm IP Claim Submission</DialogTitle>
             <DialogDescription>
-              Claiming this IP costs 50 IGL. This amount will be deducted from your account balance upon confirmation.
+              Are you ready to submit your IP claim for review?
             </DialogDescription>
           </DialogHeader>
-          
-          <div className="py-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-medium">Current IGL Balance:</span>
-              <span className="font-bold">{user?.iglBalance || 0} IGL</span>
-            </div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-medium">Cost:</span>
-              <span className="font-bold text-red-600">- 50 IGL</span>
-            </div>
-            <div className="flex items-center justify-between pt-2 border-t">
-              <span className="font-medium">New Balance:</span>
-              <span className="font-bold">{(user?.iglBalance || 0) - 50} IGL</span>
-            </div>
-          </div>
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmationOpen(false)}>
@@ -304,6 +335,7 @@ interface IPFormProps {
   handleDocumentChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   documentFiles: File[];
   removeDocument: (index: number) => void;
+  ipType: string;
 }
 
 const IPForm = ({ 
@@ -313,7 +345,8 @@ const IPForm = ({
   imagePreview,
   handleDocumentChange,
   documentFiles,
-  removeDocument
+  removeDocument,
+  ipType
 }: IPFormProps) => {
   return (
     <Form {...form}>
@@ -325,22 +358,15 @@ const IPForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
-                  IP Name*
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Name registered with a national IP registry office or a custom name of your choice.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </FormLabel>
+                <FormLabel>IP Name*</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter IP name" {...field} />
+                  <SmartInput
+                    fieldName="title"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Enter IP name"
+                    required={true}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -353,137 +379,145 @@ const IPForm = ({
             name="owner"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  IP Owner*
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Use name as registered with an official IP or trademark authority, or a name of choice.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </FormLabel>
+                <FormLabel>IP Owner*</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter IP owner" {...field} />
+                  <SmartInput
+                    fieldName="ipOwner"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Enter IP owner"
+                    required={true}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          {/* Trademark Registration Number */}
-          <FormField
-            control={form.control}
-            name="registrationNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
-                  Trademark Registration Number
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Used for AI-powered scan across WIPO, USPTO, EUIPO for authenticity check.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter registration number (optional)" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Trademark Classes */}
-          <FormField
-            control={form.control}
-            name="trademarkClasses"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <List className="h-4 w-4" />
-                  Trademark Classes
-                </FormLabel>
-                <Select
-                  onValueChange={(value) => {
-                    const currentValues = field.value || [];
-                    if (currentValues.includes(value)) {
-                      field.onChange(currentValues.filter(item => item !== value));
-                    } else {
-                      field.onChange([...currentValues, value]);
-                    }
-                  }}
-                >
+          {/* Trademark Registration Number (only for trademark) */}
+          {ipType === 'trademark' && (
+            <FormField
+              control={form.control}
+              name="registrationNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Trademark Registration Number</FormLabel>
                   <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select trademark classes" />
-                    </SelectTrigger>
+                    <Input placeholder="Enter registration number (optional)" {...field} />
                   </FormControl>
-                  <SelectContent>
-                    {trademarkClasses.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {(field.value || []).map((value) => {
-                    const classInfo = trademarkClasses.find(c => c.value === value);
-                    return (
-                      <Badge 
-                        key={value} 
-                        variant="secondary"
-                        className="px-3 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400"
-                      >
-                        {classInfo?.label || value}
-                        <button 
-                          type="button" 
-                          className="ml-2 text-indigo-700 dark:text-indigo-400"
-                          onClick={() => {
-                            field.onChange(field.value?.filter(item => item !== value));
-                          }}
-                        >
-                          ×
-                        </button>
-                      </Badge>
-                    );
-                  })}
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          {/* Social Media Platform (only for creative assets) */}
+          {ipType === 'creative-asset' && (
+            <>
+              <FormField
+                control={form.control}
+                name="socialMediaPlatform"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Social Media Platform</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select platform" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {socialMediaPlatforms.map((platform) => (
+                          <SelectItem key={platform} value={platform}>
+                            {platform}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="socialMediaUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Social Media URL</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your social media profile URL" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
+
+          {/* Trademark Classes (only for trademark) */}
+          {ipType === 'trademark' && (
+            <FormField
+              control={form.control}
+              name="trademarkClasses"
+              render={({ field }) => (
+                <FormItem className="col-span-1 md:col-span-2">
+                  <FormLabel>Trademark Classes</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      const currentValues = field.value || [];
+                      if (currentValues.includes(value)) {
+                        field.onChange(currentValues.filter(item => item !== value));
+                      } else {
+                        field.onChange([...currentValues, value]);
+                      }
+                    }}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select trademark classes" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {trademarkClasses.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {(field.value || []).map((value) => {
+                      const classInfo = trademarkClasses.find(c => c.value === value);
+                      return (
+                        <Badge key={value} variant="secondary">
+                          {classInfo?.label || value}
+                          <button 
+                            type="button" 
+                            className="ml-2"
+                            onClick={() => {
+                              field.onChange(field.value?.filter(item => item !== value));
+                            }}
+                          >
+                            ×
+                          </button>
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           {/* Search Categories */}
           <FormField
             control={form.control}
             name="searchCategories"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <Search className="h-4 w-4" />
-                  Search Categories
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        AI-driven analysis will help categorize your IP.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </FormLabel>
+              <FormItem className="col-span-1 md:col-span-2">
+                <FormLabel>Search Categories</FormLabel>
                 <Select
                   onValueChange={(value) => {
                     const currentValues = field.value || [];
@@ -511,15 +545,11 @@ const IPForm = ({
                   {(field.value || []).map((value) => {
                     const categoryInfo = searchCategories.find(c => c.value === value);
                     return (
-                      <Badge 
-                        key={value} 
-                        variant="secondary"
-                        className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      >
+                      <Badge key={value} variant="secondary">
                         {categoryInfo?.label || value}
                         <button 
                           type="button" 
-                          className="ml-2 text-green-700 dark:text-green-400"
+                          className="ml-2"
                           onClick={() => {
                             field.onChange(field.value?.filter(item => item !== value));
                           }}
@@ -543,10 +573,14 @@ const IPForm = ({
               <FormItem className="col-span-1 md:col-span-2">
                 <FormLabel>Brief Description</FormLabel>
                 <FormControl>
-                  <Textarea 
-                    placeholder="Provide a brief description of your intellectual property" 
-                    className="h-24 resize-none"
-                    {...field} 
+                  <SmartInput
+                    fieldName="description"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Provide a brief description of your intellectual property"
+                    type="textarea"
+                    maxLength={500}
+                    required={true}
                   />
                 </FormControl>
                 <FormMessage />
