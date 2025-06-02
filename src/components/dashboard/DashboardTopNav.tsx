@@ -19,7 +19,19 @@ import { Link } from "react-router-dom";
 
 const DashboardTopNav = () => {
   const [darkMode, setDarkMode] = useState(false);
-  const { user, logout } = useUser();
+  
+  // Add error boundary for useUser hook
+  let user, logout;
+  try {
+    const userContext = useUser();
+    user = userContext.user;
+    logout = userContext.logout;
+  } catch (error) {
+    console.error('UserContext error:', error);
+    // Fallback values
+    user = null;
+    logout = () => {};
+  }
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -65,7 +77,7 @@ const DashboardTopNav = () => {
         
         <div className="hidden md:flex items-center text-sm font-medium px-3 py-1.5 rounded-full bg-igl-purple/10 text-igl-purple">
           <span className="mr-1">💰</span>
-          <span>{user?.iglBalance.toLocaleString() || "0"} IGL</span>
+          <span>{user?.iglBalance?.toLocaleString() || "0"} IGL</span>
         </div>
         
         <DropdownMenu>
@@ -90,7 +102,7 @@ const DashboardTopNav = () => {
                 <span className="text-xs text-gray-500">{user?.email || "guest@example.com"}</span>
                 <div className="md:hidden flex items-center mt-1 text-sm">
                   <span className="mr-1">💰</span>
-                  <span>{user?.iglBalance.toLocaleString() || "0"} IGL</span>
+                  <span>{user?.iglBalance?.toLocaleString() || "0"} IGL</span>
                 </div>
               </div>
             </DropdownMenuLabel>
