@@ -31,6 +31,8 @@ import {
   Download
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import CertificateVerificationModal from '@/components/verification/CertificateVerificationModal';
+import RegistryCertificateModal from '@/components/registry/RegistryCertificateModal';
 
 interface IPRegistryContentProps {
   isDashboard: boolean;
@@ -46,6 +48,13 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isHashVerifying, setIsHashVerifying] = useState(false);
   const [hashVerificationResult, setHashVerificationResult] = useState<any>(null);
+  
+  // Modal states
+  const [selectedCertificate, setSelectedCertificate] = useState<any>(null);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const [verificationCertificateId, setVerificationCertificateId] = useState('');
+  const [verificationCertificateTitle, setVerificationCertificateTitle] = useState('');
 
   // Mock registry data
   const publicCertificates = [
@@ -144,7 +153,23 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
   };
 
   const handleViewDetails = (certificate: any) => {
-    console.log('Viewing certificate:', certificate);
+    setSelectedCertificate(certificate);
+    setShowCertificateModal(true);
+  };
+
+  const handleVerifyCertificate = (certificate: any) => {
+    setVerificationCertificateId(certificate.certificateNumber);
+    setVerificationCertificateTitle(certificate.title);
+    setShowVerificationModal(true);
+  };
+
+  const handleVerifyFromModal = (certificate: any) => {
+    setShowCertificateModal(false);
+    setTimeout(() => {
+      setVerificationCertificateId(certificate.certificateNumber);
+      setVerificationCertificateTitle(certificate.title);
+      setShowVerificationModal(true);
+    }, 200);
   };
 
   const getTypeIcon = (type: string) => {
@@ -242,6 +267,7 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                 <Button 
                   size="sm" 
                   variant="outline" 
+                  onClick={() => handleVerifyCertificate(certificate)}
                   className="flex-1 transition-all duration-200 hover:scale-105"
                 >
                   <Shield className="h-3 w-3 mr-1" />
@@ -341,6 +367,7 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                 <Button 
                   variant="outline" 
                   size="sm"
+                  onClick={() => handleVerifyCertificate(certificate)}
                   className="transition-all duration-200 hover:scale-105"
                 >
                   <Shield className="h-4 w-4 mr-1" />
@@ -640,6 +667,21 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
           </Card>
         )}
       </div>
+
+      {/* Modals */}
+      <RegistryCertificateModal
+        isOpen={showCertificateModal}
+        onClose={() => setShowCertificateModal(false)}
+        certificate={selectedCertificate}
+        onVerify={handleVerifyFromModal}
+      />
+
+      <CertificateVerificationModal
+        isOpen={showVerificationModal}
+        onClose={() => setShowVerificationModal(false)}
+        certificateId={verificationCertificateId}
+        certificateTitle={verificationCertificateTitle}
+      />
     </div>
   );
 };

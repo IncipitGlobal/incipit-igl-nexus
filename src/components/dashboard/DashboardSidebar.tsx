@@ -53,8 +53,10 @@ const DashboardSidebar = () => {
   const location = useLocation();
 
   const isActiveLink = (path: string) => {
-    return location.pathname === path || 
-           (path !== '/dashboard' && location.pathname.startsWith(path));
+    if (path === '/dashboard') {
+      return location.pathname === '/dashboard';
+    }
+    return location.pathname.startsWith(path);
   };
 
   const menuGroups = [
