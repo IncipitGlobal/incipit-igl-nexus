@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -9,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import SmartInput from '@/components/ui/smart-input';
 import { 
   Upload, 
@@ -34,6 +33,7 @@ import {
 
 const MultiStepRegistrationForm: React.FC = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -43,21 +43,21 @@ const MultiStepRegistrationForm: React.FC = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    type: '',
+    type: 'copyright', // Default to copyright
     ipOwner: '',
     trademarkNumber: '',
     country: '',
     socialMediaPlatform: '',
-    socialMediaUrl: '', // New field for Creative Assets
+    socialMediaUrl: '',
     trademarkClasses: [] as string[],
     searchCategories: [] as string[],
     ipImage: null as File | null,
-    ipImagePreview: '' as string, // For displaying preview
+    ipImagePreview: '' as string,
     supportingDocs: [] as File[],
-    brandGuidelines: '', // Convert to text
-    usageExamples: '', // Convert to text
-    usageExampleImages: [] as File[], // New field for usage example images
-    licensingConditions: '', // Convert to text
+    brandGuidelines: '',
+    usageExamples: '',
+    usageExampleImages: [] as File[],
+    licensingConditions: '',
     creationDate: '',
     additionalInfo: ''
   });
@@ -360,39 +360,37 @@ const MultiStepRegistrationForm: React.FC = () => {
 
   if (showConfirmation) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
-        <Card className="max-w-md w-full mx-4 text-center animate-scale-in">
-          <CardContent className="p-8">
-            <div className="animate-bounce mb-6">
-              <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
+      <Card className="max-w-md mx-auto text-center">
+        <CardContent className="p-8">
+          <div className="animate-bounce mb-6">
+            <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            Application Submitted Successfully!
+          </h2>
+          <div className="space-y-4">
+            <div className="bg-green-100 border border-green-200 rounded-lg p-4">
+              <p className="text-green-800 font-medium">Certificate Number:</p>
+              <p className="text-green-900 font-mono text-lg">{certificateNumber}</p>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Application Submitted Successfully!
-            </h2>
-            <div className="space-y-4">
-              <div className="bg-green-100 border border-green-200 rounded-lg p-4">
-                <p className="text-green-800 font-medium">Certificate Number:</p>
-                <p className="text-green-900 font-mono text-lg">{certificateNumber}</p>
-              </div>
-              <p className="text-gray-600">
-                Your IP registration has been submitted for review. You'll receive updates via email.
-              </p>
-              <div className="flex items-center justify-center space-x-2 text-sm text-gray-500">
-                <Sparkles className="h-4 w-4" />
-                <span>Review process typically takes 3-5 business days</span>
-              </div>
+            <p className="text-gray-600">
+              Your IP registration has been submitted for review. You'll receive updates via email.
+            </p>
+            <div className="flex items-center justify-center space-x-2 text-sm text-gray-500">
+              <Sparkles className="h-4 w-4" />
+              <span>Review process typically takes 3-5 business days</span>
             </div>
-            <div className="flex space-x-3 mt-6">
-              <Button onClick={() => navigate('/my-certificates')} className="flex-1">
-                View My Certificates
-              </Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="flex-1">
-                Back to Home
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+          <div className="flex space-x-3 mt-6">
+            <Button onClick={() => navigate('/dashboard/ip-management')} className="flex-1">
+              View My IPs
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/dashboard')} className="flex-1">
+              Back to Dashboard
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -404,15 +402,7 @@ const MultiStepRegistrationForm: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Register Intellectual Property</h1>
-        <p className="text-lg text-gray-600">
-          Protect your creative work with a secure, verified certificate
-        </p>
-      </div>
-
+    <div className="space-y-6">
       {/* Progress Steps */}
       <div className="flex justify-between items-center">
         {steps.map((step, index) => (
@@ -508,6 +498,43 @@ const MultiStepRegistrationForm: React.FC = () => {
                 <CardTitle>Basic Information</CardTitle>
               </CardHeader>
               
+              {/* IP Type Selection */}
+              <div className="space-y-4">
+                <Label>IP Type *</Label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {ipTypes.map((type) => {
+                    const IconComponent = type.icon;
+                    return (
+                      <div
+                        key={type.value}
+                        onClick={() => handleInputChange('type', type.value)}
+                        className={`cursor-pointer p-4 border-2 rounded-lg transition-all ${
+                          formData.type === type.value
+                            ? `${type.color} border-current`
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="text-center space-y-2">
+                          <IconComponent className="h-8 w-8 mx-auto" />
+                          <h4 className="font-medium">{type.label}</h4>
+                          <p className="text-sm text-gray-600">
+                            {type.value === 'copyright' && 'Protect original creative works'}
+                            {type.value === 'trademark' && 'Protect brand names and logos'}
+                            {type.value === 'creative-asset' && 'Protect digital creative content'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {errors.type && (
+                  <div className="flex items-center text-red-600 text-sm">
+                    <AlertCircle className="h-4 w-4 mr-1" />
+                    {errors.type}
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <SmartInput
@@ -528,66 +555,28 @@ const MultiStepRegistrationForm: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="type">IP Type *</Label>
-                  <div className="grid grid-cols-1 gap-3">
-                    {ipTypes.map((type) => {
-                      const IconComponent = type.icon;
-                      return (
-                        <div
-                          key={type.value}
-                          onClick={() => handleInputChange('type', type.value)}
-                          className={`cursor-pointer p-4 border-2 rounded-lg transition-all ${
-                            formData.type === type.value
-                              ? `${type.color} border-current`
-                              : 'border-gray-200 hover:border-gray-300'
-                          }`}
-                        >
-                          <div className="flex items-center space-x-3">
-                            <IconComponent className="h-5 w-5" />
-                            <div>
-                              <h4 className="font-medium">{type.label}</h4>
-                              <p className="text-sm text-gray-600">
-                                {type.value === 'copyright' && 'Protect original creative works'}
-                                {type.value === 'trademark' && 'Protect brand names and logos'}
-                                {type.value === 'creative-asset' && 'Protect digital creative content'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {errors.type && (
+                  <SmartInput
+                    fieldName="ipOwner"
+                    value={formData.ipOwner}
+                    onChange={(value) => handleInputChange('ipOwner', value)}
+                    placeholder="Enter the name of the IP owner"
+                    label="IP Owner *"
+                    required={true}
+                    className={errors.ipOwner ? 'border-red-500' : ''}
+                  />
+                  <p className="text-sm text-gray-500">
+                    {formData.type === 'creative-asset' 
+                      ? "Enter your first name and last name"
+                      : "Use registered names from USPTO/EUIPO for trademarks when applicable"
+                    }
+                  </p>
+                  {errors.ipOwner && (
                     <div className="flex items-center text-red-600 text-sm">
                       <AlertCircle className="h-4 w-4 mr-1" />
-                      {errors.type}
+                      {errors.ipOwner}
                     </div>
                   )}
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <SmartInput
-                  fieldName="ipOwner"
-                  value={formData.ipOwner}
-                  onChange={(value) => handleInputChange('ipOwner', value)}
-                  placeholder="Enter the name of the IP owner"
-                  label="IP Owner *"
-                  required={true}
-                  className={errors.ipOwner ? 'border-red-500' : ''}
-                />
-                <p className="text-sm text-gray-500">
-                  {formData.type === 'creative-asset' 
-                    ? "Enter your first name and last name"
-                    : "Use registered names from USPTO/EUIPO for trademarks when applicable"
-                  }
-                </p>
-                {errors.ipOwner && (
-                  <div className="flex items-center text-red-600 text-sm">
-                    <AlertCircle className="h-4 w-4 mr-1" />
-                    {errors.ipOwner}
-                  </div>
-                )}
               </div>
 
               {formData.type === 'trademark' && (
@@ -701,7 +690,6 @@ const MultiStepRegistrationForm: React.FC = () => {
                   </div>
                 </div>
                 
-                {/* Display uploaded image preview */}
                 {formData.ipImagePreview && (
                   <div className="mt-4">
                     <div className="relative inline-block">
@@ -885,7 +873,7 @@ const MultiStepRegistrationForm: React.FC = () => {
                   maxLength={2000}
                 />
                 <div className="flex justify-between items-center text-sm text-gray-500">
-                  <p>Describe your brand's visual identity, color palette, typography rules, logo usage guidelines, and design principles. This helps users understand how to represent your brand.</p>
+                  <p>Describe your brand's visual identity, color palette, typography rules, logo usage guidelines, and design principles.</p>
                   <span className={`${getCharacterCount(formData.brandGuidelines) > 2000 ? 'text-red-500' : ''}`}>
                     {getCharacterCount(formData.brandGuidelines)}/2000
                   </span>
@@ -904,7 +892,7 @@ const MultiStepRegistrationForm: React.FC = () => {
                   maxLength={1500}
                 />
                 <div className="flex justify-between items-center text-sm text-gray-500">
-                  <p>Explain specific use cases and applications for your IP (e.g., social media posts, merchandise, marketing materials, digital content). Be specific.</p>
+                  <p>Explain specific use cases and applications for your IP (e.g., social media posts, merchandise, marketing materials).</p>
                   <span className={`${getCharacterCount(formData.usageExamples) > 1500 ? 'text-red-500' : ''}`}>
                     {getCharacterCount(formData.usageExamples)}/1500
                   </span>
@@ -945,7 +933,6 @@ const MultiStepRegistrationForm: React.FC = () => {
                     </div>
                   </div>
                   
-                  {/* Display uploaded usage example images */}
                   {formData.usageExampleImages.length > 0 && (
                     <div className="grid grid-cols-3 gap-4 mt-4">
                       {formData.usageExampleImages.map((file, index) => (
@@ -984,7 +971,7 @@ const MultiStepRegistrationForm: React.FC = () => {
                   maxLength={1000}
                 />
                 <div className="flex justify-between items-center text-sm text-gray-500">
-                  <p>Specify terms of use, restrictions, attribution requirements, commercial usage rights, and any special conditions for your IP.</p>
+                  <p>Specify terms of use, restrictions, attribution requirements, commercial usage rights, and any special conditions.</p>
                   <span className={`${getCharacterCount(formData.licensingConditions) > 1000 ? 'text-red-500' : ''}`}>
                     {getCharacterCount(formData.licensingConditions)}/1000
                   </span>
@@ -1155,7 +1142,7 @@ const MultiStepRegistrationForm: React.FC = () => {
       <div className="flex justify-between">
         <Button
           variant="outline"
-          onClick={currentStep === 1 ? () => navigate('/') : handlePrevious}
+          onClick={currentStep === 1 ? () => navigate('/dashboard/ip-management') : handlePrevious}
           disabled={currentStep === 1}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
