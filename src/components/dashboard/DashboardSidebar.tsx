@@ -1,343 +1,332 @@
 
-import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { 
-  BarChart3, 
-  FileText, 
-  LayoutDashboard, 
-  Settings, 
-  Shield, 
-  Database, 
-  DollarSign, 
-  FolderArchive, 
-  Store, 
+import React from "react";
+import { useLocation, Link } from "react-router-dom";
+import {
+  BarChart3,
+  FileText,
+  Shield,
+  Settings,
+  Search,
+  Briefcase,
   Users,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  FileLock,
-  FileCheck,
-  PenTool,
-  Image,
-  Zap,
-  User,
-  BookOpen
+  Globe,
+  Lightbulb,
+  BookOpen,
+  DollarSign,
+  Home,
+  Wallet,
+  Building,
+  Brain,
+  Scale,
+  CheckSquare,
+  Calculator,
+  Heart,
+  Sparkles,
+  Eye
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarRail,
 } from "@/components/ui/sidebar";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useToast } from "@/hooks/use-toast";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ChevronRight } from "lucide-react";
 
 const DashboardSidebar = () => {
   const location = useLocation();
-  const { toast } = useToast();
-  const [openSections, setOpenSections] = useState<string[]>(['licensing']);
-  
-  const toggleSection = (sectionId: string) => {
-    setOpenSections(prev => 
-      prev.includes(sectionId) 
-        ? prev.filter(id => id !== sectionId) 
-        : [...prev, sectionId]
-    );
+
+  const isActiveLink = (path: string) => {
+    return location.pathname === path || 
+           (path !== '/dashboard' && location.pathname.startsWith(path));
   };
 
-  const mainMenuItems = [
+  const menuGroups = [
     {
-      title: "Dashboard",
-      icon: LayoutDashboard,
-      href: "/dashboard",
-      exact: true,
+      label: "Overview",
+      items: [
+        {
+          title: "Dashboard",
+          url: "/dashboard",
+          icon: Home,
+          isActive: location.pathname === "/dashboard"
+        }
+      ]
     },
     {
-      title: "IP Assets",
-      icon: Shield,
-      href: "/dashboard/ip-assets",
-      exact: false,
-      new: true,
+      label: "IP Management",
+      items: [
+        {
+          title: "My IP Assets",
+          url: "/dashboard/ip-assets",
+          icon: Shield,
+          isActive: isActiveLink("/dashboard/ip-assets")
+        },
+        {
+          title: "IP Management",
+          url: "/dashboard/ip-management",
+          icon: FileText,
+          isActive: isActiveLink("/dashboard/ip-management")
+        },
+        {
+          title: "Global IP Registry",
+          url: "/dashboard/global-ip-registry",
+          icon: Eye,
+          isActive: isActiveLink("/dashboard/global-ip-registry"),
+          badge: "Public"
+        }
+      ]
     },
     {
-      title: "IP Catalog",
-      icon: Image,
-      href: "/dashboard/ip-catalog",
-      exact: false,
-      new: false,
+      label: "Licensing & Legal",
+      items: [
+        {
+          title: "Licensing",
+          url: "/dashboard/licensing",
+          icon: Scale,
+          isActive: isActiveLink("/dashboard/licensing"),
+          subItems: [
+            { title: "Agreements Repository", url: "/dashboard/licensing/agreements" },
+            { title: "Contracts Repository", url: "/dashboard/licensing/contracts" },
+            { title: "Templates", url: "/dashboard/licensing/templates" },
+            { title: "Signature Requests", url: "/dashboard/licensing/signatures" }
+          ]
+        },
+        {
+          title: "Agreement Builder",
+          url: "/dashboard/agreement-builder",
+          icon: FileText,
+          isActive: isActiveLink("/dashboard/agreement-builder"),
+          badge: "AI"
+        }
+      ]
     },
     {
-      title: "Services",
-      icon: Store,
-      href: "/dashboard/services",
-      exact: false,
-      new: true,
+      label: "Discovery & Marketplace",
+      items: [
+        {
+          title: "IP Catalog",
+          url: "/dashboard/ip-catalog",
+          icon: Search,
+          isActive: isActiveLink("/dashboard/ip-catalog")
+        },
+        {
+          title: "IP Monetization",
+          url: "/dashboard/ip-monetization",
+          icon: DollarSign,
+          isActive: isActiveLink("/dashboard/ip-monetization")
+        }
+      ]
     },
     {
-      title: "Co-Creation",
-      icon: Zap,
-      href: "/dashboard/co-creation",
-      exact: false,
-      new: true,
+      label: "Services & Collaboration",
+      items: [
+        {
+          title: "Services",
+          url: "/dashboard/services",
+          icon: Briefcase,
+          isActive: isActiveLink("/dashboard/services")
+        },
+        {
+          title: "Co-Creation",
+          url: "/dashboard/co-creation",
+          icon: Users,
+          isActive: isActiveLink("/dashboard/co-creation")
+        },
+        {
+          title: "Service Catalog",
+          url: "/dashboard/service-catalog",
+          icon: Building,
+          isActive: isActiveLink("/dashboard/service-catalog")
+        }
+      ]
     },
     {
-      title: "Knowledge Base",
-      icon: BookOpen,
-      href: "/dashboard/knowledge-base",
-      exact: false,
-      new: true,
-    },
-  ];
-
-  const licensingItems = [
-    {
-      title: "Agreements Repository",
-      href: "/dashboard/licensing/agreements",
-    },
-    {
-      title: "Contracts Repository", 
-      href: "/dashboard/licensing/contracts",
-    },
-    {
-      title: "Templates",
-      href: "/dashboard/licensing/templates",
-    },
-    {
-      title: "Signature Requests",
-      href: "/dashboard/licensing/signatures",
-    },
-  ];
-
-  const additionalMenuItems = [
-    {
-      title: "IP Monetization",
-      icon: DollarSign,
-      href: "/dashboard/ip-monetization",
-      exact: false,
+      label: "Intelligence & Analytics",
+      items: [
+        {
+          title: "Knowledge Base",
+          url: "/dashboard/knowledge-base",
+          icon: BookOpen,
+          isActive: isActiveLink("/dashboard/knowledge-base")
+        },
+        {
+          title: "IP AI Intelligence",
+          url: "/dashboard/ip-ai-intelligence",
+          icon: Brain,
+          isActive: isActiveLink("/dashboard/ip-ai-intelligence"),
+          badge: "AI"
+        },
+        {
+          title: "Analytics",
+          url: "/dashboard/analytics",
+          icon: BarChart3,
+          isActive: isActiveLink("/dashboard/analytics")
+        }
+      ]
     },
     {
-      title: "Service Catalog",
-      icon: Store,
-      href: "/dashboard/service-catalog",
-      exact: false,
+      label: "Business Operations",
+      items: [
+        {
+          title: "Compliance",
+          url: "/dashboard/compliance",
+          icon: CheckSquare,
+          isActive: isActiveLink("/dashboard/compliance")
+        },
+        {
+          title: "Projects",
+          url: "/dashboard/projects",
+          icon: Lightbulb,
+          isActive: isActiveLink("/dashboard/projects")
+        },
+        {
+          title: "Accounting",
+          url: "/dashboard/accounting",
+          icon: Calculator,
+          isActive: isActiveLink("/dashboard/accounting")
+        }
+      ]
     },
     {
-      title: "Compliance",
-      icon: Shield,
-      href: "/dashboard/compliance",
-      exact: false,
-    },
-    {
-      title: "Projects",
-      icon: FolderArchive,
-      href: "/dashboard/projects",
-      exact: false,
-    },
-    {
-      title: "Accounting",
-      icon: BarChart3,
-      href: "/dashboard/accounting",
-      exact: false,
+      label: "Account",
+      items: [
+        {
+          title: "Wallet",
+          url: "/dashboard/wallet",
+          icon: Wallet,
+          isActive: isActiveLink("/dashboard/wallet")
+        },
+        {
+          title: "Settings",
+          url: "/dashboard/settings",
+          icon: Settings,
+          isActive: isActiveLink("/dashboard/settings")
+        }
+      ]
     }
   ];
-
-  const isActive = (path: string, exact: boolean = false) => {
-    if (exact) {
-      return location.pathname === path;
-    }
-    return location.pathname.startsWith(path);
-  };
-
-  const isSubActive = (path: string) => {
-    return location.pathname === path;
-  };
-
-  // Custom gradient classes
-  const activeGradientClass = "bg-gradient-to-r from-[#a259ff]/10 to-[#3bbdf4]/10 text-[#1d1f33] border-l-[3px] border-[#3bbdf4]";
-  const hoverGradientClass = "hover:bg-[#e8ddfb] hover:text-[#1d1f33]";
-  const badgeGradientClass = "bg-gradient-to-r from-[#f9b7c3] to-[#a259ff] text-white";
 
   return (
-    <Sidebar className="bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700">
-      <SidebarHeader className="flex items-center justify-center h-16 px-4 border-b border-gray-200 dark:border-gray-700">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-xl md:text-2xl font-bold text-[#1d1f33] dark:text-white">
-            Incipit
-          </span>
-        </Link>
-        <SidebarTrigger className="ml-auto md:hidden text-[#1d1f33] dark:text-white" />
+    <Sidebar collapsible="icon" className="border-r">
+      <SidebarHeader className="p-6">
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+            <Globe className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold text-lg text-gray-900">IGL Platform</span>
+            <span className="text-xs text-gray-500">IP Management</span>
+          </div>
+        </div>
       </SidebarHeader>
-      
-      <SidebarContent className="px-3 py-3">
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mainMenuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={isActive(item.href, item.exact)}
-                    tooltip={item.title}
-                    className={cn(
-                      "w-full font-medium relative transition-colors",
-                      isActive(item.href, item.exact) 
-                        ? activeGradientClass 
-                        : `text-[#888da9] ${hoverGradientClass}`
-                    )}
-                  >
-                    <Link to={item.href} className="w-full">
-                      <item.icon className={cn(
-                        "size-5",
-                        isActive(item.href, item.exact) ? "text-[#3bbdf4]" : "text-[#888da9]"
-                      )} />
-                      <span>{item.title}</span>
-                      {item.new && (
-                        <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium py-0.5 px-1.5 rounded-full ${badgeGradientClass}`}>
-                          New
-                        </span>
-                      )}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              
-              {/* Licensing Expandable Section */}
-              <SidebarMenuItem className="flex-col items-start">
-                <div className={cn(
-                  "w-full rounded-md", 
-                  (isActive("/dashboard/licensing") || openSections.includes('licensing')) 
-                    ? activeGradientClass
-                    : ""
-                )}>
-                  <Accordion
-                    type="multiple"
-                    value={openSections}
-                    className="w-full"
-                  >
-                    <AccordionItem value="licensing" className="border-none">
-                      <div className="flex w-full">
-                        <AccordionTrigger
-                          className={cn(
-                            "flex w-full py-2 px-3 justify-between text-sm hover:no-underline",
-                            isActive("/dashboard/licensing") 
-                              ? "text-[#1d1f33] font-medium" 
-                              : `text-[#888da9] ${hoverGradientClass}`
-                          )}
-                          onClick={() => toggleSection('licensing')}
-                        >
-                          <div className="flex items-center gap-3">
-                            <FileText className={cn(
-                              "size-5 flex-shrink-0",
-                              isActive("/dashboard/licensing") ? "text-[#3bbdf4]" : "text-[#888da9]"
-                            )} />
-                            <span className="text-sm">Licensing</span>
-                          </div>
-                        </AccordionTrigger>
-                      </div>
-                      
-                      <AccordionContent className="pl-10 pt-1 pb-1">
-                        {licensingItems.map((subItem) => (
-                          <Link 
-                            key={subItem.title}
-                            to={subItem.href}
-                            className={cn(
-                              "flex items-center py-1.5 px-2 text-sm rounded hover:bg-[#e8ddfb] transition-colors",
-                              isSubActive(subItem.href) 
-                                ? "text-[#3bbdf4] font-medium" 
-                                : "text-[#888da9] hover:text-[#1d1f33]"
-                            )}
+
+      <SidebarContent className="px-3">
+        {menuGroups.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 py-2">
+              {group.label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    {item.subItems ? (
+                      <Collapsible defaultOpen={item.isActive}>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton
+                            isActive={item.isActive}
+                            className="flex items-center justify-between w-full hover:bg-gray-100 data-[state=open]:bg-gray-100 dark:hover:bg-gray-800 dark:data-[state=open]:bg-gray-800"
                           >
-                            {subItem.title}
-                          </Link>
-                        ))}
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                </div>
-              </SidebarMenuItem>
-              
-              {/* More menu items */}
-              {additionalMenuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={isActive(item.href, item.exact)}
-                    tooltip={item.title}
-                    className={cn(
-                      "w-full font-medium transition-colors",
-                      isActive(item.href, item.exact) 
-                        ? activeGradientClass
-                        : `text-[#888da9] ${hoverGradientClass}`
+                            <div className="flex items-center">
+                              <item.icon className="h-4 w-4 mr-3" />
+                              <span>{item.title}</span>
+                              {item.badge && (
+                                <Badge variant="secondary" className="ml-2 text-xs">
+                                  {item.badge}
+                                </Badge>
+                              )}
+                            </div>
+                            <ChevronRight className="h-4 w-4 transition-transform data-[state=open]:rotate-90" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {item.subItems.map((subItem) => (
+                              <SidebarMenuSubItem key={subItem.title}>
+                                <SidebarMenuSubButton asChild>
+                                  <Link 
+                                    to={subItem.url}
+                                    className={`${
+                                      isActiveLink(subItem.url) 
+                                        ? 'text-blue-600 bg-blue-50 font-medium' 
+                                        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                                    }`}
+                                  >
+                                    {subItem.title}
+                                  </Link>
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            ))}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </Collapsible>
+                    ) : (
+                      <SidebarMenuButton asChild isActive={item.isActive}>
+                        <Link 
+                          to={item.url}
+                          className="flex items-center space-x-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+                        >
+                          <item.icon className="h-4 w-4" />
+                          <span>{item.title}</span>
+                          {item.badge && (
+                            <Badge variant="secondary" className="ml-auto text-xs">
+                              {item.badge}
+                            </Badge>
+                          )}
+                        </Link>
+                      </SidebarMenuButton>
                     )}
-                  >
-                    <Link to={item.href} className="w-full">
-                      <item.icon className={cn(
-                        "size-5",
-                        isActive(item.href, item.exact) ? "text-[#3bbdf4]" : "text-[#888da9]"
-                      )} />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
-      
-      <SidebarFooter className="p-4 border-t border-gray-200 dark:border-gray-700">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              asChild 
-              tooltip="Profile"
-              className={cn(
-                "w-full font-medium transition-colors",
-                isActive("/dashboard/profile") 
-                  ? activeGradientClass
-                  : `text-[#888da9] ${hoverGradientClass}`
-              )}
-            >
-              <Link to="/dashboard/profile">
-                <User className={cn(
-                  "size-5",
-                  isActive("/dashboard/profile") ? "text-[#3bbdf4]" : "text-[#888da9]"
-                )} />
-                <span>Profile</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              asChild 
-              tooltip="Settings"
-              className={cn(
-                "w-full font-medium transition-colors",
-                isActive("/dashboard/settings") 
-                  ? activeGradientClass
-                  : `text-[#888da9] ${hoverGradientClass}`
-              )}
-            >
-              <Link to="/dashboard/settings">
-                <Settings className={cn(
-                  "size-5",
-                  isActive("/dashboard/settings") ? "text-[#3bbdf4]" : "text-[#888da9]"
-                )} />
-                <span>Settings</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+
+      <SidebarFooter className="p-4">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+          <div className="flex items-center space-x-2 mb-2">
+            <Sparkles className="h-4 w-4 text-blue-600" />
+            <span className="text-sm font-medium text-blue-900">Upgrade Plan</span>
+          </div>
+          <p className="text-xs text-blue-700 mb-3">
+            Unlock advanced IP management features
+          </p>
+          <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+            Upgrade Now
+          </Button>
+        </div>
       </SidebarFooter>
+
+      <SidebarRail />
     </Sidebar>
   );
 };

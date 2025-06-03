@@ -49,6 +49,7 @@ import AgreementBuilder from "./pages/AgreementBuilder";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import KnowledgeArticle from "./pages/KnowledgeArticle";
 import Wallet from "./pages/Wallet";
+import GlobalIPRegistry from "./pages/GlobalIPRegistry";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -98,6 +99,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/use-cases" element={<UseCases />} />
+            <Route path="/global-ip-registry" element={<GlobalIPRegistry />} />
             
             {/* Lazy loaded public routes */}
             <Route path="/live-ips" element={
@@ -141,6 +143,7 @@ const App = () => (
               <Route path="licensing/templates" element={<div>Templates</div>} />
               <Route path="licensing/signatures" element={<div>Signature Requests</div>} />
               <Route path="ip-catalog" element={<IPCatalog />} />
+              <Route path="global-ip-registry" element={<GlobalIPRegistry />} />
               <Route path="agreement-builder" element={<AgreementBuilder />} />
               <Route path="knowledge-base" element={<KnowledgeBase />} />
               <Route path="knowledge-base/:slug" element={<KnowledgeArticle />} />
