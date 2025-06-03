@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -11,7 +10,7 @@ import {
   Image as ImageIcon,
   ArrowLeft,
   Copyright,
-  Trademark,
+  Shield,
   Palette
 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -212,7 +211,7 @@ const CreateIP = () => {
             Copyright
           </TabsTrigger>
           <TabsTrigger value="trademark" className="flex items-center gap-2">
-            <Trademark className="h-4 w-4" />
+            <Shield className="h-4 w-4" />
             Trademark
           </TabsTrigger>
           <TabsTrigger value="creative-asset" className="flex items-center gap-2">
@@ -251,7 +250,7 @@ const CreateIP = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Trademark className="h-5 w-5" />
+                <Shield className="h-5 w-5" />
                 Register a Trademark
               </CardTitle>
               <CardDescription>
@@ -670,7 +669,7 @@ const IPForm = ({
           <Button 
             type="button" 
             variant="outline" 
-            onClick={() => history.back()}
+            onClick={() => navigate("/dashboard/ip-management")}
           >
             Cancel
           </Button>

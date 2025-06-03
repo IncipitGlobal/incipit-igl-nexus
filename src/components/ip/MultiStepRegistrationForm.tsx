@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/hooks/use-toast';
-import SmartInput from '@/components/ui/smart-input';
 import { 
   Upload, 
   FileText, 
@@ -27,7 +27,7 @@ import {
   Sparkles,
   Heart,
   Copyright,
-  Trademark,
+  Shield,
   Palette
 } from 'lucide-react';
 
@@ -63,7 +63,7 @@ const MultiStepRegistrationForm: React.FC = () => {
 
   const ipTypes = [
     { value: 'copyright', label: 'Copyright', icon: Copyright, color: 'bg-blue-50 border-blue-200' },
-    { value: 'trademark', label: 'Trademark', icon: Trademark, color: 'bg-green-50 border-green-200' },
+    { value: 'trademark', label: 'Trademark', icon: Shield, color: 'bg-green-50 border-green-200' },
     { value: 'creative-asset', label: 'Creative Asset', icon: Palette, color: 'bg-purple-50 border-purple-200' }
   ];
 
