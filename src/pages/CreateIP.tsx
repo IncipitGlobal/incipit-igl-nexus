@@ -347,6 +347,8 @@ const IPForm = ({
   removeDocument,
   ipType
 }: IPFormProps) => {
+  const navigate = useNavigate();
+  
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
