@@ -118,12 +118,12 @@ const socialMediaPlatforms = [
 
 const CreateIP = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const initialType = searchParams.get('type') || 'copyright';
   const [activeTab, setActiveTab] = useState(initialType);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [documentFiles, setDocumentFiles] = useState<File[]>([]);
-  const navigate = useNavigate();
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof formSchema>>({
