@@ -75,23 +75,23 @@ const DashboardSidebar = () => {
       label: "IP Management",
       items: [
         {
-          title: "My IP Assets",
+          title: "IP Assets",
           url: "/dashboard/ip-assets",
           icon: Shield,
-          isActive: isActiveLink("/dashboard/ip-assets")
+          isActive: isActiveLink("/dashboard/ip-assets"),
+          badge: "New"
         },
         {
-          title: "IP Management",
-          url: "/dashboard/ip-management",
-          icon: FileText,
-          isActive: isActiveLink("/dashboard/ip-management")
+          title: "IP Catalog",
+          url: "/dashboard/ip-catalog",
+          icon: Search,
+          isActive: isActiveLink("/dashboard/ip-catalog")
         },
         {
           title: "Global IP Registry",
           url: "/dashboard/global-ip-registry",
           icon: Eye,
-          isActive: isActiveLink("/dashboard/global-ip-registry"),
-          badge: "Public"
+          isActive: isActiveLink("/dashboard/global-ip-registry")
         }
       ]
     },
@@ -99,34 +99,65 @@ const DashboardSidebar = () => {
       label: "Licensing & Legal",
       items: [
         {
+          title: "Services",
+          url: "/dashboard/services",
+          icon: Briefcase,
+          isActive: isActiveLink("/dashboard/services"),
+          badge: "New"
+        },
+        {
+          title: "Co-Creation",
+          url: "/dashboard/co-creation",
+          icon: Users,
+          isActive: isActiveLink("/dashboard/co-creation"),
+          badge: "New"
+        },
+        {
+          title: "Knowledge Base",
+          url: "/dashboard/knowledge-base",
+          icon: BookOpen,
+          isActive: isActiveLink("/dashboard/knowledge-base"),
+          badge: "New"
+        },
+        {
           title: "Licensing",
           url: "/dashboard/licensing",
           icon: Scale,
           isActive: isActiveLink("/dashboard/licensing"),
           subItems: [
-            { title: "Agreements Repository", url: "/dashboard/licensing/agreements" },
-            { title: "Contracts Repository", url: "/dashboard/licensing/contracts" },
-            { title: "Templates", url: "/dashboard/licensing/templates" },
-            { title: "Signature Requests", url: "/dashboard/licensing/signatures" }
+            { title: "Overview", url: "/dashboard/licensing" },
+            { title: "Agreement Repository", url: "/dashboard/licensing/agreements" },
+            { title: "Agreement Editor", url: "/dashboard/licensing/editor" },
+            { title: "Contract Editor", url: "/dashboard/licensing/contract-editor" },
+            { title: "Agreement Templates", url: "/dashboard/licensing/templates" },
+            { title: "Agreement Builder", url: "/dashboard/licensing/builder" },
+            { title: "Contract Repository", url: "/dashboard/licensing/contracts" }
           ]
-        },
-        {
-          title: "Agreement Builder",
-          url: "/dashboard/agreement-builder",
-          icon: FileText,
-          isActive: isActiveLink("/dashboard/agreement-builder"),
-          badge: "AI"
         }
       ]
     },
     {
-      label: "Discovery & Marketplace",
+      label: "Portfolio & Analytics",
       items: [
         {
-          title: "IP Catalog",
-          url: "/dashboard/ip-catalog",
-          icon: Search,
-          isActive: isActiveLink("/dashboard/ip-catalog")
+          title: "RoyalFin",
+          url: "/dashboard/royalfin",
+          icon: DollarSign,
+          isActive: isActiveLink("/dashboard/royalfin"),
+          subItems: [
+            { title: "Overview", url: "/dashboard/royalfin" },
+            { title: "Analytics", url: "/dashboard/royalfin/analytics" }
+          ]
+        },
+        {
+          title: "IP Yield Hub",
+          url: "/dashboard/ip-yield-hub",
+          icon: TrendingUp,
+          isActive: isActiveLink("/dashboard/ip-yield-hub"),
+          subItems: [
+            { title: "Overview", url: "/dashboard/ip-yield-hub" },
+            { title: "Analytics", url: "/dashboard/ip-yield-hub/analytics" }
+          ]
         },
         {
           title: "IP Monetization",
@@ -137,83 +168,13 @@ const DashboardSidebar = () => {
       ]
     },
     {
-      label: "Services & Collaboration",
-      items: [
-        {
-          title: "Services",
-          url: "/dashboard/services",
-          icon: Briefcase,
-          isActive: isActiveLink("/dashboard/services")
-        },
-        {
-          title: "Co-Creation",
-          url: "/dashboard/co-creation",
-          icon: Users,
-          isActive: isActiveLink("/dashboard/co-creation")
-        },
-        {
-          title: "Service Catalog",
-          url: "/dashboard/service-catalog",
-          icon: Building,
-          isActive: isActiveLink("/dashboard/service-catalog")
-        }
-      ]
-    },
-    {
-      label: "Intelligence & Analytics",
-      items: [
-        {
-          title: "Knowledge Base",
-          url: "/dashboard/knowledge-base",
-          icon: BookOpen,
-          isActive: isActiveLink("/dashboard/knowledge-base")
-        },
-        {
-          title: "IP AI Intelligence",
-          url: "/dashboard/ip-ai-intelligence",
-          icon: Brain,
-          isActive: isActiveLink("/dashboard/ip-ai-intelligence"),
-          badge: "AI"
-        },
-        {
-          title: "Analytics",
-          url: "/dashboard/analytics",
-          icon: BarChart3,
-          isActive: isActiveLink("/dashboard/analytics")
-        }
-      ]
-    },
-    {
-      label: "Business Operations",
-      items: [
-        {
-          title: "Compliance",
-          url: "/dashboard/compliance",
-          icon: CheckSquare,
-          isActive: isActiveLink("/dashboard/compliance")
-        },
-        {
-          title: "Projects",
-          url: "/dashboard/projects",
-          icon: Lightbulb,
-          isActive: isActiveLink("/dashboard/projects")
-        },
-        {
-          title: "Accounting",
-          url: "/dashboard/accounting",
-          icon: Calculator,
-          isActive: isActiveLink("/dashboard/accounting")
-        }
-      ]
-    },
-    {
       label: "Account",
       items: [
         {
-          title: "Wallet",
-          url: "/dashboard/wallet",
-          icon: Wallet,
-          isActive: isActiveLink("/dashboard/wallet")
+          title: "Profile",
+          url: "/dashboard/profile",
+          icon: Users,
+          isActive: isActiveLink("/dashboard/profile")
         },
         {
           title: "Settings",
@@ -226,8 +187,8 @@ const DashboardSidebar = () => {
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r">
-      <SidebarHeader className="p-6">
+    <Sidebar collapsible="icon" className="border-r bg-white">
+      <SidebarHeader className="p-4 border-b">
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
             <Globe className="h-5 w-5 text-white" />
@@ -239,14 +200,14 @@ const DashboardSidebar = () => {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3">
+      <SidebarContent className="px-2 py-4">
         {menuGroups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 py-2">
+          <SidebarGroup key={group.label} className="mb-6">
+            <SidebarGroupLabel className="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 py-2 mb-2">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="space-y-1">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     {item.subItems ? (
@@ -254,13 +215,13 @@ const DashboardSidebar = () => {
                         <CollapsibleTrigger asChild>
                           <SidebarMenuButton
                             isActive={item.isActive}
-                            className="flex items-center justify-between w-full hover:bg-gray-100 data-[state=open]:bg-gray-100 dark:hover:bg-gray-800 dark:data-[state=open]:bg-gray-800"
+                            className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 hover:text-gray-900 transition-colors data-[state=open]:bg-blue-50 data-[state=open]:text-blue-700"
                           >
-                            <div className="flex items-center">
-                              <item.icon className="h-4 w-4 mr-3" />
-                              <span>{item.title}</span>
+                            <div className="flex items-center space-x-3">
+                              <item.icon className="h-5 w-5 flex-shrink-0" />
+                              <span className="truncate">{item.title}</span>
                               {item.badge && (
-                                <Badge variant="secondary" className="ml-2 text-xs">
+                                <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">
                                   {item.badge}
                                 </Badge>
                               )}
@@ -269,16 +230,16 @@ const DashboardSidebar = () => {
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
-                          <SidebarMenuSub>
+                          <SidebarMenuSub className="ml-8 mt-1 space-y-1">
                             {item.subItems.map((subItem) => (
                               <SidebarMenuSubItem key={subItem.title}>
                                 <SidebarMenuSubButton asChild>
                                   <Link 
                                     to={subItem.url}
-                                    className={`${
+                                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
                                       isActiveLink(subItem.url) 
-                                        ? 'text-blue-600 bg-blue-50 font-medium' 
-                                        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                                        ? 'text-blue-700 bg-blue-50 font-medium' 
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                                     }`}
                                   >
                                     {subItem.title}
@@ -293,12 +254,16 @@ const DashboardSidebar = () => {
                       <SidebarMenuButton asChild isActive={item.isActive}>
                         <Link 
                           to={item.url}
-                          className="flex items-center space-x-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+                          className={`flex items-center space-x-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                            item.isActive
+                              ? 'bg-blue-50 text-blue-700'
+                              : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                          }`}
                         >
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.title}</span>
+                          <item.icon className="h-5 w-5 flex-shrink-0" />
+                          <span className="truncate">{item.title}</span>
                           {item.badge && (
-                            <Badge variant="secondary" className="ml-auto text-xs">
+                            <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">
                               {item.badge}
                             </Badge>
                           )}
@@ -313,8 +278,8 @@ const DashboardSidebar = () => {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+      <SidebarFooter className="p-4 border-t">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-200">
           <div className="flex items-center space-x-2 mb-2">
             <Sparkles className="h-4 w-4 text-blue-600" />
             <span className="text-sm font-medium text-blue-900">Upgrade Plan</span>
