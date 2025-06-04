@@ -19,7 +19,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isBuying
 }) => {
   return (
-    <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 mt-6 rounded-t-lg shadow-lg">
+    <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 mt-6">
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 max-w-full">
         {/* Primary Actions */}
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 flex-1">
@@ -27,7 +27,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             onClick={onVerify}
             disabled={isVerifying}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white flex-1 h-10 text-sm transition-all duration-200 hover:scale-105"
+            className="bg-blue-600 hover:bg-blue-700 text-white flex-1 h-10 text-sm"
           >
             {isVerifying ? (
               <>
@@ -46,7 +46,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             onClick={onBuyIP}
             disabled={isBuying}
             size="sm"
-            className="bg-green-600 hover:bg-green-700 text-white flex-1 h-10 text-sm transition-all duration-200 hover:scale-105"
+            className="bg-green-600 hover:bg-green-700 text-white flex-1 h-10 text-sm"
           >
             {isBuying ? (
               <>
@@ -67,7 +67,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           variant="outline"
           onClick={onClose}
           size="sm"
-          className="sm:w-auto h-10 text-sm border-gray-300 hover:bg-gray-50 transition-all duration-200 hover:scale-105"
+          className="sm:w-auto h-10 text-sm border-gray-300 hover:bg-gray-50"
         >
           <X className="h-4 w-4 mr-2" />
           Close
