@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -187,13 +188,17 @@ const DashboardSidebar = () => {
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r bg-white">
-      <SidebarHeader className="p-4 border-b">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+    <Sidebar 
+      variant="inset" 
+      collapsible="icon" 
+      className="border-r bg-white transition-all duration-300 ease-in-out"
+    >
+      <SidebarHeader className="p-4 border-b group-data-[collapsible=icon]:p-2">
+        <div className="flex items-center space-x-3 group-data-[collapsible=icon]:justify-center">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Globe className="h-5 w-5 text-white" />
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="font-bold text-lg text-gray-900">IGL Platform</span>
             <span className="text-xs text-gray-500">IP Management</span>
           </div>
@@ -203,7 +208,7 @@ const DashboardSidebar = () => {
       <SidebarContent className="px-2 py-4">
         {menuGroups.map((group) => (
           <SidebarGroup key={group.label} className="mb-6">
-            <SidebarGroupLabel className="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 py-2 mb-2">
+            <SidebarGroupLabel className="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 py-2 mb-2 group-data-[collapsible=icon]:hidden">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -211,7 +216,7 @@ const DashboardSidebar = () => {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     {item.subItems ? (
-                      <Collapsible defaultOpen={item.isActive}>
+                      <Collapsible defaultOpen={item.isActive} className="group-data-[collapsible=icon]:hidden">
                         <CollapsibleTrigger asChild>
                           <SidebarMenuButton
                             isActive={item.isActive}
@@ -251,7 +256,7 @@ const DashboardSidebar = () => {
                         </CollapsibleContent>
                       </Collapsible>
                     ) : (
-                      <SidebarMenuButton asChild isActive={item.isActive}>
+                      <SidebarMenuButton asChild isActive={item.isActive} tooltip={item.title}>
                         <Link 
                           to={item.url}
                           className={`flex items-center space-x-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
@@ -261,9 +266,9 @@ const DashboardSidebar = () => {
                           }`}
                         >
                           <item.icon className="h-5 w-5 flex-shrink-0" />
-                          <span className="truncate">{item.title}</span>
+                          <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
                           {item.badge && (
-                            <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">
+                            <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full group-data-[collapsible=icon]:hidden">
                               {item.badge}
                             </Badge>
                           )}
@@ -278,8 +283,8 @@ const DashboardSidebar = () => {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t">
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-200">
+      <SidebarFooter className="p-4 border-t group-data-[collapsible=icon]:p-2">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-200 group-data-[collapsible=icon]:hidden">
           <div className="flex items-center space-x-2 mb-2">
             <Sparkles className="h-4 w-4 text-blue-600" />
             <span className="text-sm font-medium text-blue-900">Upgrade Plan</span>
@@ -289,6 +294,15 @@ const DashboardSidebar = () => {
           </p>
           <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
             Upgrade Now
+          </Button>
+        </div>
+        <div className="hidden group-data-[collapsible=icon]:flex justify-center">
+          <Button 
+            size="sm" 
+            className="w-8 h-8 p-0 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
+            title="Upgrade Plan"
+          >
+            <Sparkles className="h-4 w-4" />
           </Button>
         </div>
       </SidebarFooter>
