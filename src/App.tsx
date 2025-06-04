@@ -50,6 +50,7 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import KnowledgeArticle from "./pages/KnowledgeArticle";
 import Wallet from "./pages/Wallet";
 import GlobalIPRegistry from "./pages/GlobalIPRegistry";
+import IPRegistry from "./pages/IPRegistry";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -137,6 +138,7 @@ const App = () => (
               <Route path="ip-assets" element={<IPAssets />} />
               <Route path="ip-management/create" element={<CreateIP />} />
               <Route path="ip-profile/:id" element={<IPProfile />} />
+              <Route path="ip-registry" element={<IPRegistry />} />
               <Route path="licensing" element={<div>Licensing</div>} />
               <Route path="licensing/agreements" element={<div>Agreements Repository</div>} />
               <Route path="licensing/contracts" element={<div>Contracts Repository</div>} />

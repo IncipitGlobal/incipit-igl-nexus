@@ -89,6 +89,13 @@ const DashboardSidebar = () => {
           isActive: isActiveLink("/dashboard/ip-catalog")
         },
         {
+          title: "IP Registry",
+          url: "/dashboard/ip-registry",
+          icon: Brain,
+          isActive: isActiveLink("/dashboard/ip-registry"),
+          badge: "AI"
+        },
+        {
           title: "Global IP Registry",
           url: "/dashboard/global-ip-registry",
           icon: Eye,
