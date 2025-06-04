@@ -22,7 +22,9 @@ import {
   Calculator,
   Heart,
   Sparkles,
-  Eye
+  Eye,
+  TrendingUp,
+  ChevronRight
 } from "lucide-react";
 import {
   Sidebar,
