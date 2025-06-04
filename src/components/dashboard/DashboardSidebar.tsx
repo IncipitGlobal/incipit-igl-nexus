@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -93,6 +92,13 @@ const DashboardSidebar = () => {
           url: "/dashboard/global-ip-registry",
           icon: Eye,
           isActive: isActiveLink("/dashboard/global-ip-registry")
+        },
+        {
+          title: "IP Registry",
+          url: "/dashboard/ip-registry",
+          icon: Brain,
+          isActive: isActiveLink("/dashboard/ip-registry"),
+          badge: "AI"
         }
       ]
     },
