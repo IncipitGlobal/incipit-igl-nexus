@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -26,7 +25,7 @@ import {
   TrendingUp,
   ChevronRight,
   FileSpreadsheet,
-  PresentationChart
+  Presentation
 } from "lucide-react";
 import {
   Sidebar,
@@ -151,7 +150,7 @@ const DashboardSidebar = () => {
         {
           title: "Proposal Generator",
           url: "/dashboard/tools/proposal-generator",
-          icon: PresentationChart,
+          icon: Presentation,
           isActive: isActiveLink("/dashboard/tools/proposal-generator")
         }
       ]
