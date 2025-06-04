@@ -20,9 +20,7 @@ import {
   Shield,
   Target,
   Globe,
-  TrendingUp,
-  Crown,
-  Star
+  TrendingUp
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -90,75 +88,17 @@ const IPRegistry: React.FC = () => {
               </p>
             </div>
 
-            {/* Premium AI Features Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-              {/* AI Similar IPs Card */}
-              <div className="relative">
-                <div className="absolute -top-2 -right-2 z-10">
-                  <Badge className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-3 py-1 shadow-lg">
-                    <Crown className="h-3 w-3 mr-1" />
-                    PREMIUM AI
-                  </Badge>
-                </div>
-                <div className="h-full border-2 border-purple-200 rounded-lg bg-gradient-to-br from-purple-50 to-blue-50 p-1">
-                  <AISimilarIPs />
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-1">
+                <AISimilarIPs />
               </div>
-
-              {/* Smart Recommendations Card */}
-              <div className="relative">
-                <div className="absolute -top-2 -right-2 z-10">
-                  <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-1 shadow-lg">
-                    <Star className="h-3 w-3 mr-1" />
-                    PREMIUM AI
-                  </Badge>
-                </div>
-                <div className="h-full border-2 border-green-200 rounded-lg bg-gradient-to-br from-green-50 to-emerald-50 p-1">
-                  <SmartRecommendations />
-                </div>
+              <div className="lg:col-span-1">
+                <SmartRecommendations />
               </div>
-
-              {/* Quick Analysis Tool Card */}
-              <div className="relative">
-                <div className="absolute -top-2 -right-2 z-10">
-                  <Badge className="bg-gradient-to-r from-orange-600 to-red-600 text-white px-3 py-1 shadow-lg">
-                    <Zap className="h-3 w-3 mr-1" />
-                    PREMIUM AI
-                  </Badge>
-                </div>
-                <div className="h-full border-2 border-orange-200 rounded-lg bg-gradient-to-br from-orange-50 to-red-50 p-1">
-                  <QuickAnalysisTool />
-                </div>
+              <div className="lg:col-span-1">
+                <QuickAnalysisTool />
               </div>
             </div>
-
-            {/* Premium Value Proposition */}
-            <Card className="bg-gradient-to-r from-purple-600 via-blue-600 to-green-600 text-white mb-8">
-              <CardContent className="p-6 text-center">
-                <div className="flex items-center justify-center space-x-2 mb-3">
-                  <Crown className="h-6 w-6" />
-                  <h3 className="text-xl font-bold">Supercharge IP Protection & Monetization Worldwide</h3>
-                </div>
-                <p className="text-blue-100 mb-4 max-w-2xl mx-auto">
-                  Unlock the full power of AI-driven intellectual property management. 
-                  Our premium features help you discover opportunities, assess risks, and maximize value across global markets.
-                </p>
-                <div className="flex justify-center space-x-6 text-sm">
-                  <div className="flex items-center space-x-1">
-                    <Brain className="h-4 w-4" />
-                    <span>Advanced AI Analysis</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Globe className="h-4 w-4" />
-                    <span>Global Market Intelligence</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Shield className="h-4 w-4" />
-                    <span>Real-time Protection</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="lg:col-span-1">
@@ -277,8 +217,10 @@ const IPRegistry: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-8">
-              <IPMonitoring />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="lg:col-span-2">
+                <IPMonitoring />
+              </div>
             </div>
           </TabsContent>
         </Tabs>
