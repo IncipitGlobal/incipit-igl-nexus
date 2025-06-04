@@ -24,7 +24,9 @@ import {
   Sparkles,
   Eye,
   TrendingUp,
-  ChevronRight
+  ChevronRight,
+  FileSpreadsheet,
+  PresentationChart
 } from "lucide-react";
 import {
   Sidebar,
@@ -89,17 +91,17 @@ const DashboardSidebar = () => {
           isActive: isActiveLink("/dashboard/ip-catalog")
         },
         {
-          title: "IP Registry",
-          url: "/dashboard/ip-registry",
-          icon: Brain,
-          isActive: isActiveLink("/dashboard/ip-registry"),
-          badge: "AI"
-        },
-        {
           title: "Global IP Registry",
           url: "/dashboard/global-ip-registry",
           icon: Eye,
           isActive: isActiveLink("/dashboard/global-ip-registry")
+        },
+        {
+          title: "IP Registry AI",
+          url: "/dashboard/ip-registry",
+          icon: Brain,
+          isActive: isActiveLink("/dashboard/ip-registry"),
+          badge: "AI"
         }
       ]
     },
@@ -121,13 +123,6 @@ const DashboardSidebar = () => {
           badge: "New"
         },
         {
-          title: "Knowledge Base",
-          url: "/dashboard/knowledge-base",
-          icon: BookOpen,
-          isActive: isActiveLink("/dashboard/knowledge-base"),
-          badge: "New"
-        },
-        {
           title: "Licensing",
           url: "/dashboard/licensing",
           icon: Scale,
@@ -141,6 +136,23 @@ const DashboardSidebar = () => {
             { title: "Agreement Builder", url: "/dashboard/licensing/builder" },
             { title: "Contract Repository", url: "/dashboard/licensing/contracts" }
           ]
+        }
+      ]
+    },
+    {
+      label: "Tools",
+      items: [
+        {
+          title: "Invoice Generator",
+          url: "/dashboard/tools/invoice-generator",
+          icon: FileSpreadsheet,
+          isActive: isActiveLink("/dashboard/tools/invoice-generator")
+        },
+        {
+          title: "Proposal Generator",
+          url: "/dashboard/tools/proposal-generator",
+          icon: PresentationChart,
+          isActive: isActiveLink("/dashboard/tools/proposal-generator")
         }
       ]
     },
@@ -183,6 +195,13 @@ const DashboardSidebar = () => {
           url: "/dashboard/profile",
           icon: Users,
           isActive: isActiveLink("/dashboard/profile")
+        },
+        {
+          title: "Knowledge Base",
+          url: "/dashboard/knowledge-base",
+          icon: BookOpen,
+          isActive: isActiveLink("/dashboard/knowledge-base"),
+          badge: "New"
         },
         {
           title: "Settings",

@@ -10,7 +10,6 @@ import QuickAnalysisTool from '@/components/registry/QuickAnalysisTool';
 import AdvancedSearch from '@/components/registry/AdvancedSearch';
 import MarketAnalytics from '@/components/registry/MarketAnalytics';
 import IPMonitoring from '@/components/registry/IPMonitoring';
-import ActionButtons from '@/components/registry/ActionButtons';
 import { 
   Brain, 
   Sparkles, 
@@ -28,22 +27,6 @@ import { useNavigate } from 'react-router-dom';
 const IPRegistry: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('discovery');
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isBuying, setIsBuying] = useState(false);
-
-  const handleVerify = () => {
-    setIsVerifying(true);
-    setTimeout(() => setIsVerifying(false), 2000);
-  };
-
-  const handleBuyIP = () => {
-    setIsBuying(true);
-    setTimeout(() => setIsBuying(false), 2000);
-  };
-
-  const handleClose = () => {
-    navigate('/dashboard');
-  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -270,15 +253,6 @@ const IPRegistry: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-
-        {/* Action Buttons */}
-        <ActionButtons
-          onVerify={handleVerify}
-          onBuyIP={handleBuyIP}
-          onClose={handleClose}
-          isVerifying={isVerifying}
-          isBuying={isBuying}
-        />
       </div>
 
       <style>{`
