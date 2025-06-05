@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,12 +29,12 @@ const IPRegistry: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
-            <h1 className="text-5xl font-bold mb-6 animate-fade-in">
+            <h1 className="text-4xl font-bold mb-4 animate-fade-in">
               AI-Powered IP Registry
             </h1>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto mb-8 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            <p className="text-lg text-blue-100 max-w-3xl mx-auto mb-6 animate-fade-in" style={{ animationDelay: '0.2s' }}>
               Discover, analyze, and manage intellectual property with advanced artificial intelligence. 
               Get smart recommendations and instant insights for better IP decisions.
             </p>
@@ -52,22 +53,18 @@ const IPRegistry: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Navigation Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <div className="bg-white rounded-lg shadow-sm border p-1">
-            <TabsList className="grid w-full grid-cols-3 h-12">
-              <TabsTrigger value="discovery" className="flex items-center space-x-2">
+            <TabsList className="grid w-full grid-cols-2 h-10">
+              <TabsTrigger value="discovery" className="flex items-center space-x-2 text-sm">
                 <Brain className="h-4 w-4" />
                 <span>AI Discovery</span>
               </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center space-x-2">
+              <TabsTrigger value="analytics" className="flex items-center space-x-2 text-sm">
                 <BarChart3 className="h-4 w-4" />
-                <span>Market Analytics</span>
-              </TabsTrigger>
-              <TabsTrigger value="monitoring" className="flex items-center space-x-2">
-                <Shield className="h-4 w-4" />
-                <span>IP Monitoring</span>
+                <span>Analytics & Monitoring</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -77,108 +74,85 @@ const IPRegistry: React.FC = () => {
             <AIDiscoverySection />
           </TabsContent>
 
-          {/* Market Analytics Tab */}
-          <TabsContent value="analytics" className="space-y-8">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Market Intelligence & Analytics
+          {/* Analytics & Monitoring Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                Market Intelligence & IP Protection
               </h2>
-              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                Access real-time market data, trends, and insights to make informed IP investment decisions.
+              <p className="text-base text-gray-600 max-w-3xl mx-auto">
+                Access real-time market data, trends, and intelligent monitoring for your IP portfolio.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="lg:col-span-1">
-                <MarketAnalytics />
-              </div>
-              <div className="lg:col-span-1">
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
-                      Market Predictions
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                      <h3 className="font-semibold text-green-900 mb-3">Next Quarter Forecast</h3>
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm text-green-700">AI/ML Patents</span>
-                          <Badge className="bg-green-100 text-green-800">+28%</Badge>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm text-green-700">Healthcare Tech</span>
-                          <Badge className="bg-green-100 text-green-800">+22%</Badge>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm text-green-700">Clean Energy</span>
-                          <Badge className="bg-green-100 text-green-800">+35%</Badge>
-                        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <MarketAnalytics />
+              <Card className="h-full">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
+                    Market Predictions
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <h3 className="font-semibold text-green-900 mb-3 text-sm">Next Quarter Forecast</h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-green-700">AI/ML Patents</span>
+                        <Badge className="bg-green-100 text-green-800 text-xs">+28%</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-green-700">Healthcare Tech</span>
+                        <Badge className="bg-green-100 text-green-800 text-xs">+22%</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-green-700">Clean Energy</span>
+                        <Badge className="bg-green-100 text-green-800 text-xs">+35%</Badge>
                       </div>
                     </div>
-                    
-                    <div className="space-y-3">
-                      <h4 className="font-medium text-gray-900">Investment Recommendations</h4>
-                      <div className="space-y-2 text-sm text-gray-600">
-                        <p>• Focus on AI healthcare applications for maximum ROI</p>
-                        <p>• Sustainable technology showing strong growth trajectory</p>
-                        <p>• Consider geographic expansion in Asia-Pacific markets</p>
-                      </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-gray-900 text-sm">Investment Recommendations</h4>
+                    <div className="space-y-1 text-sm text-gray-600">
+                      <p>• Focus on AI healthcare applications for maximum ROI</p>
+                      <p>• Sustainable technology showing strong growth trajectory</p>
+                      <p>• Consider geographic expansion in Asia-Pacific markets</p>
                     </div>
+                  </div>
 
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
-                      <BarChart3 className="h-4 w-4 mr-2" />
-                      Generate Investment Report
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* IP Monitoring Tab */}
-          <TabsContent value="monitoring" className="space-y-8">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Intelligent IP Protection
-              </h2>
-              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                Monitor your intellectual property portfolio with real-time alerts for infringement, 
-                renewals, and competitive intelligence.
-              </p>
+                  <Button className="w-full bg-green-600 hover:bg-green-700 text-sm">
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    Generate Investment Report
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="lg:col-span-2">
-                <IPMonitoring />
-              </div>
-            </div>
+            <IPMonitoring />
           </TabsContent>
         </Tabs>
 
         {/* Call to Action Section */}
-        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 mt-12">
-          <CardContent className="p-8 text-center">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 mt-8">
+          <CardContent className="p-6 text-center">
+            <h3 className="text-xl font-bold text-gray-900 mb-3">
               Ready to Explore the Full IP Registry?
             </h3>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            <p className="text-gray-600 mb-4 max-w-2xl mx-auto text-sm">
               Access our comprehensive database of verified intellectual property certificates 
               from around the world. Search, verify, and discover new opportunities.
             </p>
-            <div className="flex justify-center space-x-4">
+            <div className="flex justify-center space-x-3">
               <Button 
-                size="lg" 
                 onClick={() => navigate('/dashboard/global-ip-registry')}
               >
-                <Globe className="h-5 w-5 mr-2" />
+                <Globe className="h-4 w-4 mr-2" />
                 View Full Registry
               </Button>
               <Button 
-                variant="outline" 
-                size="lg"
+                variant="outline"
                 onClick={() => navigate('/dashboard')}
               >
                 Go to Dashboard

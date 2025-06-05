@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 import { 
   Brain, 
   Lightbulb, 
@@ -16,11 +17,19 @@ import {
   Shield,
   Sparkles,
   MessageSquare,
-  Bot
+  Bot,
+  Send
 } from 'lucide-react';
 
 const EnhancedAIAssistanceWidget: React.FC = () => {
   const [activeStep, setActiveStep] = useState('analysis');
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState([
+    {
+      type: 'ai',
+      message: "I've analyzed your IP submission. Based on the technical description, I recommend focusing on the novel algorithmic approach in your patent claims."
+    }
+  ]);
 
   const aiSuggestions = [
     {
@@ -49,6 +58,30 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
     { id: 'validation', label: 'Validation', icon: CheckCircle, status: 'pending' },
     { id: 'optimization', label: 'Optimization', icon: Zap, status: 'pending' }
   ];
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    
+    const userMessage = { type: 'user', message: chatInput };
+    setChatMessages(prev => [...prev, userMessage]);
+    setChatInput('');
+    
+    // Simulate AI response
+    setTimeout(() => {
+      const aiResponse = {
+        type: 'ai',
+        message: "I understand your question. Based on your IP details, I recommend reviewing the claims structure to ensure maximum protection scope."
+      };
+      setChatMessages(prev => [...prev, aiResponse]);
+    }, 1000);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
 
   return (
     <Card className="h-full border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-purple-50">
@@ -134,40 +167,53 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="chat" className="space-y-3">
-            <div className="bg-white rounded-lg border border-blue-200 p-3 space-y-3">
-              <div className="flex items-start space-x-2">
-                <div className="bg-blue-100 p-1.5 rounded-full">
-                  <Bot className="h-3 w-3 text-blue-600" />
+            <div className="bg-white rounded-lg border border-blue-200 p-3 space-y-3 max-h-48 overflow-y-auto">
+              {chatMessages.map((message, index) => (
+                <div key={index} className="flex items-start space-x-2">
+                  {message.type === 'ai' ? (
+                    <div className="bg-blue-100 p-1.5 rounded-full">
+                      <Bot className="h-3 w-3 text-blue-600" />
+                    </div>
+                  ) : (
+                    <div className="bg-gray-100 p-1.5 rounded-full">
+                      <MessageSquare className="h-3 w-3 text-gray-600" />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-900">
+                      {message.message}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="text-xs text-gray-900">
-                    I've analyzed your IP submission. Based on the technical description, I recommend focusing on the novel algorithmic approach in your patent claims.
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex space-x-2">
-                <Button variant="outline" size="sm" className="text-xs h-7 px-2">
-                  <Lightbulb className="h-3 w-3 mr-1" />
-                  Suggest Claims
-                </Button>
-                <Button variant="outline" size="sm" className="text-xs h-7 px-2">
-                  <Search className="h-3 w-3 mr-1" />
-                  Prior Art
-                </Button>
-              </div>
+              ))}
             </div>
-
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 rounded-lg">
-              <h4 className="font-semibold mb-2 flex items-center text-sm">
-                <MessageSquare className="h-3 w-3 mr-2" />
-                Ask the AI Assistant
-              </h4>
-              <p className="text-xs text-blue-100 mb-3">
-                Get expert guidance on patent strategy and claims optimization.
-              </p>
-              <Button variant="secondary" size="sm" className="w-full h-7 text-xs">
-                Start AI Conversation
+            
+            <div className="flex space-x-2">
+              <Input
+                placeholder="Ask the AI assistant..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyPress={handleKeyPress}
+                className="flex-1 text-xs h-8"
+              />
+              <Button 
+                size="sm" 
+                onClick={handleSendMessage}
+                disabled={!chatInput.trim()}
+                className="h-8 px-3 text-xs"
+              >
+                <Send className="h-3 w-3" />
+              </Button>
+            </div>
+            
+            <div className="flex space-x-2">
+              <Button variant="outline" size="sm" className="text-xs h-7 px-2">
+                <Lightbulb className="h-3 w-3 mr-1" />
+                Suggest Claims
+              </Button>
+              <Button variant="outline" size="sm" className="text-xs h-7 px-2">
+                <Search className="h-3 w-3 mr-1" />
+                Prior Art
               </Button>
             </div>
           </TabsContent>
