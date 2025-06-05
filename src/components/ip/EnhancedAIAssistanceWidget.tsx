@@ -52,30 +52,34 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
 
   return (
     <Card className="h-full border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-purple-50">
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center text-xl font-bold">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center text-lg font-bold">
           <div className="bg-blue-100 p-2 rounded-lg mr-3">
-            <Bot className="h-6 w-6 text-blue-600" />
+            <Bot className="h-5 w-5 text-blue-600" />
           </div>
-          AI Assistant
-          <Badge className="ml-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-            <Sparkles className="h-3 w-3 mr-1" />
-            Premium
-          </Badge>
+          <div className="flex-1">
+            <div className="flex items-center">
+              AI Assistant
+              <Badge className="ml-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs">
+                <Sparkles className="h-3 w-3 mr-1" />
+                Premium
+              </Badge>
+            </div>
+            <p className="text-sm text-gray-600 font-normal mt-1">
+              Intelligent guidance for optimal IP registration
+            </p>
+          </div>
         </CardTitle>
-        <p className="text-gray-600">
-          Intelligent guidance for optimal IP registration
-        </p>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4">
         {/* Workflow Progress */}
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-900 flex items-center">
+          <h3 className="font-semibold text-gray-900 flex items-center text-sm">
             <Zap className="h-4 w-4 mr-2 text-blue-600" />
             Registration Workflow
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {workflowSteps.map((step) => (
               <div key={step.id} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-white/50 transition-colors">
                 <div className={`p-1.5 rounded-full ${
@@ -83,15 +87,15 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
                   step.status === 'active' ? 'bg-blue-100 text-blue-600' :
                   'bg-gray-100 text-gray-400'
                 }`}>
-                  <step.icon className="h-4 w-4" />
+                  <step.icon className="h-3 w-3" />
                 </div>
-                <span className={`text-sm font-medium ${
+                <span className={`text-xs font-medium ${
                   step.status === 'active' ? 'text-blue-900' : 'text-gray-600'
                 }`}>
                   {step.label}
                 </span>
                 {step.status === 'completed' && (
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  <CheckCircle className="h-3 w-3 text-green-500" />
                 )}
               </div>
             ))}
@@ -99,28 +103,28 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
         </div>
 
         {/* AI Insights Tabs */}
-        <Tabs defaultValue="insights" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="insights">AI Insights</TabsTrigger>
-            <TabsTrigger value="chat">AI Chat</TabsTrigger>
+        <Tabs defaultValue="insights" className="space-y-3">
+          <TabsList className="grid w-full grid-cols-2 h-8">
+            <TabsTrigger value="insights" className="text-xs">AI Insights</TabsTrigger>
+            <TabsTrigger value="chat" className="text-xs">AI Chat</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="insights" className="space-y-4">
-            <div className="space-y-3">
+          <TabsContent value="insights" className="space-y-3">
+            <div className="space-y-2">
               {aiSuggestions.map((suggestion, index) => (
                 <Card key={index} className="border border-blue-200 bg-white/70">
-                  <CardContent className="p-4">
+                  <CardContent className="p-3">
                     <div className="flex items-start justify-between mb-2">
-                      <h4 className="font-medium text-gray-900">{suggestion.title}</h4>
+                      <h4 className="font-medium text-gray-900 text-sm">{suggestion.title}</h4>
                       <Badge variant="outline" className="text-xs">
-                        {suggestion.confidence}% confidence
+                        {suggestion.confidence}%
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-600">{suggestion.description}</p>
+                    <p className="text-xs text-gray-600">{suggestion.description}</p>
                     <div className="mt-2 flex items-center space-x-2">
-                      {suggestion.type === 'classification' && <FileText className="h-4 w-4 text-blue-500" />}
-                      {suggestion.type === 'analysis' && <Search className="h-4 w-4 text-purple-500" />}
-                      {suggestion.type === 'market' && <TrendingUp className="h-4 w-4 text-green-500" />}
+                      {suggestion.type === 'classification' && <FileText className="h-3 w-3 text-blue-500" />}
+                      {suggestion.type === 'analysis' && <Search className="h-3 w-3 text-purple-500" />}
+                      {suggestion.type === 'market' && <TrendingUp className="h-3 w-3 text-green-500" />}
                       <span className="text-xs text-gray-500 capitalize">{suggestion.type}</span>
                     </div>
                   </CardContent>
@@ -129,40 +133,40 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="chat" className="space-y-4">
-            <div className="bg-white rounded-lg border border-blue-200 p-4 space-y-3">
-              <div className="flex items-start space-x-3">
-                <div className="bg-blue-100 p-2 rounded-full">
-                  <Bot className="h-4 w-4 text-blue-600" />
+          <TabsContent value="chat" className="space-y-3">
+            <div className="bg-white rounded-lg border border-blue-200 p-3 space-y-3">
+              <div className="flex items-start space-x-2">
+                <div className="bg-blue-100 p-1.5 rounded-full">
+                  <Bot className="h-3 w-3 text-blue-600" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm text-gray-900">
-                    I've analyzed your IP submission. Based on the technical description, I recommend focusing on the novel algorithmic approach in your patent claims. Would you like me to suggest specific claim language?
+                  <p className="text-xs text-gray-900">
+                    I've analyzed your IP submission. Based on the technical description, I recommend focusing on the novel algorithmic approach in your patent claims.
                   </p>
                 </div>
               </div>
               
               <div className="flex space-x-2">
-                <Button variant="outline" size="sm" className="text-xs">
+                <Button variant="outline" size="sm" className="text-xs h-7 px-2">
                   <Lightbulb className="h-3 w-3 mr-1" />
                   Suggest Claims
                 </Button>
-                <Button variant="outline" size="sm" className="text-xs">
+                <Button variant="outline" size="sm" className="text-xs h-7 px-2">
                   <Search className="h-3 w-3 mr-1" />
                   Prior Art
                 </Button>
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 rounded-lg">
-              <h4 className="font-semibold mb-2 flex items-center">
-                <MessageSquare className="h-4 w-4 mr-2" />
+            <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 rounded-lg">
+              <h4 className="font-semibold mb-2 flex items-center text-sm">
+                <MessageSquare className="h-3 w-3 mr-2" />
                 Ask the AI Assistant
               </h4>
-              <p className="text-sm text-blue-100 mb-3">
-                Get expert guidance on patent strategy, claims optimization, and registration best practices.
+              <p className="text-xs text-blue-100 mb-3">
+                Get expert guidance on patent strategy and claims optimization.
               </p>
-              <Button variant="secondary" size="sm" className="w-full">
+              <Button variant="secondary" size="sm" className="w-full h-7 text-xs">
                 Start AI Conversation
               </Button>
             </div>
@@ -171,16 +175,16 @@ const EnhancedAIAssistanceWidget: React.FC = () => {
 
         {/* Protection Score */}
         <Card className="border border-green-200 bg-green-50">
-          <CardContent className="p-4">
+          <CardContent className="p-3">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-green-900">IP Protection Score</h4>
-                <p className="text-sm text-green-700">Strong patentability potential</p>
+                <h4 className="font-semibold text-green-900 text-sm">IP Protection Score</h4>
+                <p className="text-xs text-green-700">Strong patentability potential</p>
               </div>
-              <div className="text-3xl font-bold text-green-600">87</div>
+              <div className="text-2xl font-bold text-green-600">87</div>
             </div>
             <div className="mt-2 flex items-center space-x-2">
-              <Shield className="h-4 w-4 text-green-600" />
+              <Shield className="h-3 w-3 text-green-600" />
               <span className="text-xs text-green-700">Recommended for immediate filing</span>
             </div>
           </CardContent>
