@@ -1,13 +1,9 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import AISimilarIPs from '@/components/registry/AISimilarIPs';
-import SmartRecommendations from '@/components/registry/SmartRecommendations';
-import QuickAnalysisTool from '@/components/registry/QuickAnalysisTool';
-import AdvancedSearch from '@/components/registry/AdvancedSearch';
+import AIDiscoverySection from '@/components/registry/AIDiscoverySection';
 import MarketAnalytics from '@/components/registry/MarketAnalytics';
 import IPMonitoring from '@/components/registry/IPMonitoring';
 import { 
@@ -77,71 +73,8 @@ const IPRegistry: React.FC = () => {
           </div>
 
           {/* AI Discovery Tab */}
-          <TabsContent value="discovery" className="space-y-8">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                AI-Powered IP Discovery
-              </h2>
-              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                Leverage artificial intelligence to discover similar IPs, get personalized recommendations, 
-                and perform rapid analysis of intellectual property certificates.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-1">
-                <AISimilarIPs />
-              </div>
-              <div className="lg:col-span-1">
-                <SmartRecommendations />
-              </div>
-              <div className="lg:col-span-1">
-                <QuickAnalysisTool />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="lg:col-span-1">
-                <AdvancedSearch />
-              </div>
-              <div className="lg:col-span-1">
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <Target className="h-5 w-5 mr-2 text-purple-600" />
-                      AI Insights Dashboard
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                      <h3 className="font-semibold text-purple-900 mb-2">Today's AI Insights</h3>
-                      <div className="space-y-2 text-sm text-purple-700">
-                        <p>• 15 new similar IPs discovered in your focus areas</p>
-                        <p>• 3 high-value licensing opportunities identified</p>
-                        <p>• Market demand increased 23% for AI-related patents</p>
-                        <p>• 2 potential infringement risks detected</p>
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="text-center p-3 border rounded-lg">
-                        <div className="text-2xl font-bold text-purple-600">98.7%</div>
-                        <div className="text-sm text-gray-600">AI Accuracy</div>
-                      </div>
-                      <div className="text-center p-3 border rounded-lg">
-                        <div className="text-2xl font-bold text-purple-600">1.2M+</div>
-                        <div className="text-sm text-gray-600">IPs Analyzed</div>
-                      </div>
-                    </div>
-
-                    <Button className="w-full bg-purple-600 hover:bg-purple-700">
-                      <Sparkles className="h-4 w-4 mr-2" />
-                      View Full AI Report
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
+          <TabsContent value="discovery">
+            <AIDiscoverySection />
           </TabsContent>
 
           {/* Market Analytics Tab */}
