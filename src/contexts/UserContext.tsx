@@ -1,6 +1,6 @@
-
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from './AuthContext';
 
 type User = {
   id: string;
@@ -19,59 +19,50 @@ type UserContextType = {
   updateIglBalance: (newBalance: number) => void;
 };
 
-const defaultUser: User = {
-  id: "user-123",
-  name: "Demo User",
-  email: "demo@incipit.global",
-  avatar: "/placeholder.svg",
-  iglBalance: 1000,
-};
-
 const UserContext = createContext<UserContextType | null>(null);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const { user: authUser, profile } = useAuth();
 
-  // Check for existing session on mount
+  // Sync with auth context and create IGL user profile
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      const parsedUser = JSON.parse(savedUser);
-      setUser(parsedUser);
+    if (authUser && profile) {
+      const iglUser: User = {
+        id: authUser.id,
+        name: profile.first_name && profile.last_name 
+          ? `${profile.first_name} ${profile.last_name}`
+          : profile.email,
+        email: profile.email,
+        avatar: profile.avatar_url,
+        iglBalance: 1000, // Default starting balance
+      };
       
-      // If user was marked as new but page refreshed, still show welcome message
-      if (parsedUser.isNewUser) {
-        setTimeout(() => {
-          toast({
-            title: "🎉 Welcome back!",
-            description: "You have " + parsedUser.iglBalance.toLocaleString() + " IGL in your wallet.",
-          });
-          
-          // Remove isNewUser flag after showing toast
-          const updatedUser = {...parsedUser, isNewUser: false};
-          setUser(updatedUser);
-          localStorage.setItem("user", JSON.stringify(updatedUser));
-        }, 500);
+      // Check localStorage for existing balance
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser.id === iglUser.id) {
+          iglUser.iglBalance = parsedUser.iglBalance;
+        }
       }
+      
+      setUser(iglUser);
+      localStorage.setItem("user", JSON.stringify(iglUser));
+    } else {
+      setUser(null);
+      localStorage.removeItem("user");
     }
-  }, []);
+  }, [authUser, profile]);
 
   const login = (userData: User) => {
-    const isNew = userData.isNewUser ?? !user;
-    const newUser = {...userData, isNewUser: isNew};
-    
-    setUser(newUser);
-    localStorage.setItem("user", JSON.stringify(newUser));
-    
-    if (isNew) {
-      toast({
-        title: "🎉 Welcome!",
-        description: "You've received 1,000 free IGL to get started.",
-      });
-    }
+    // This method is kept for compatibility but auth is handled by AuthContext
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
+    // This method is kept for compatibility but auth is handled by AuthContext
     setUser(null);
     localStorage.removeItem("user");
   };
@@ -99,10 +90,13 @@ export const useUser = () => {
   return context;
 };
 
-// Demo login/logout functions for development
+// Keep demo functions for backward compatibility
 export const useDemoLogin = () => {
   const { login } = useUser();
-  return () => login({...defaultUser, isNewUser: true});
+  return () => {
+    // No longer functional - redirect to auth
+    window.location.href = '/auth';
+  };
 };
 
 export const useDemoLogout = () => {
