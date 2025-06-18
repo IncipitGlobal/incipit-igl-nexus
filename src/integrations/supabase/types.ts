@@ -120,6 +120,7 @@ export type Database = {
           last_name: string | null
           updated_at: string
           user_role: Database["public"]["Enums"]["user_role"]
+          website: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -130,6 +131,7 @@ export type Database = {
           last_name?: string | null
           updated_at?: string
           user_role?: Database["public"]["Enums"]["user_role"]
+          website?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -140,6 +142,7 @@ export type Database = {
           last_name?: string | null
           updated_at?: string
           user_role?: Database["public"]["Enums"]["user_role"]
+          website?: string | null
         }
         Relationships: []
       }

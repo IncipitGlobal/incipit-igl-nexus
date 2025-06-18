@@ -10,6 +10,7 @@ type UserProfile = {
   first_name?: string;
   last_name?: string;
   avatar_url?: string;
+  website?: string;
   user_role: 'professional' | 'consumer' | 'admin';
   created_at: string;
   updated_at: string;
@@ -20,7 +21,7 @@ type AuthContextType = {
   session: Session | null;
   profile: UserProfile | null;
   loading: boolean;
-  signUp: (email: string, password: string, userData: { first_name?: string; last_name?: string; user_role: 'professional' | 'consumer' }) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, userData: { first_name?: string; last_name?: string; user_role: 'professional' | 'consumer'; website?: string }) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<{ error: any }>;
@@ -90,7 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, userData: { first_name?: string; last_name?: string; user_role: 'professional' | 'consumer' }) => {
+  const signUp = async (email: string, password: string, userData: { first_name?: string; last_name?: string; user_role: 'professional' | 'consumer'; website?: string }) => {
     try {
       const redirectUrl = `${window.location.origin}/dashboard`;
       
