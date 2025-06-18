@@ -1,256 +1,478 @@
 
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { useUser } from "@/contexts/UserContext";
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Eye, EyeOff, Mail, Lock, User, Building2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
-type AuthModalProps = {
+interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  defaultTab?: "login" | "register";
-};
+}
 
-const AuthModal = ({
-  isOpen,
-  onClose,
-  defaultTab = "login",
-}: AuthModalProps) => {
-  const [activeTab, setActiveTab] = useState<"login" | "register">(defaultTab);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [acceptTerms, setAcceptTerms] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-  const { login } = useUser();
-  const navigate = useNavigate();
+type AuthMode = 'signin' | 'signup' | 'forgot';
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
+export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
+  const { signIn, signUp } = useAuth();
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    confirmPassword: '',
+    firstName: '',
+    lastName: '',
+    userRole: 'consumer' as 'consumer' | 'professional'
+  });
+
+  const [passwordStrength, setPasswordStrength] = useState({
+    score: 0,
+    feedback: ''
+  });
+
+  const validatePasswordStrength = (password: string) => {
+    let score = 0;
+    let feedback = '';
+
+    if (password.length >= 8) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) score++;
+
+    switch (score) {
+      case 0-1:
+        feedback = 'Very weak password';
+        break;
+      case 2:
+        feedback = 'Weak password';
+        break;
+      case 3:
+        feedback = 'Fair password';
+        break;
+      case 4:
+        feedback = 'Strong password';
+        break;
+      case 5:
+        feedback = 'Very strong password';
+        break;
+    }
+
+    setPasswordStrength({ score, feedback });
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
     
-    try {
-      // In a real app, this would be an API call
-      // Mocking a successful login for demo purposes
-      setTimeout(() => {
-        login({
-          id: "user-" + Math.random().toString(36).substring(2, 9),
-          name: email.split('@')[0],
-          email: email,
-          iglBalance: 1000,
-          isNewUser: false
-        });
-        setIsLoading(false);
-        onClose();
-        navigate("/dashboard");
-      }, 1000);
-    } catch (error) {
-      setIsLoading(false);
-      setError("Invalid email or password");
+    if (field === 'password') {
+      validatePasswordStrength(value);
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    
-    if (!acceptTerms) {
-      setError("Please accept the Terms of Service and Privacy Policy");
+  const handleGoogleAuth = async () => {
+    try {
+      setLoading(true);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`
+        }
+      });
+      
+      if (error) throw error;
+      
+      toast({
+        title: "Redirecting to Google",
+        description: "Please complete authentication with Google.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Authentication Error",
+        description: error.message || "Failed to authenticate with Google",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!formData.email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
       return;
     }
-    
-    setIsLoading(true);
-    
+
     try {
-      // In a real app, this would be an API call
-      // Mocking a successful registration for demo purposes
-      setTimeout(() => {
-        login({
-          id: "user-" + Math.random().toString(36).substring(2, 9),
-          name: name || email.split('@')[0],
-          email: email,
-          iglBalance: 1000,
-          isNewUser: true
+      setLoading(true);
+      const { error } = await supabase.auth.resetPasswordForEmail(formData.email, {
+        redirectTo: `${window.location.origin}/auth?type=recovery`,
+      });
+      
+      if (error) throw error;
+      
+      toast({
+        title: "Reset Email Sent",
+        description: "Check your email for password reset instructions.",
+      });
+      setMode('signin');
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send reset email",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (mode === 'forgot') {
+      handleForgotPassword();
+      return;
+    }
+
+    if (mode === 'signup') {
+      if (formData.password !== formData.confirmPassword) {
+        toast({
+          title: "Password Mismatch",
+          description: "Passwords do not match.",
+          variant: "destructive",
         });
-        setIsLoading(false);
-        onClose();
-        navigate("/dashboard");
-      }, 1000);
-    } catch (error) {
-      setIsLoading(false);
-      setError("Registration failed");
+        return;
+      }
+
+      if (passwordStrength.score < 3) {
+        toast({
+          title: "Weak Password",
+          description: "Please choose a stronger password.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    try {
+      setLoading(true);
+      let result;
+
+      if (mode === 'signin') {
+        result = await signIn(formData.email, formData.password);
+      } else {
+        result = await signUp(formData.email, formData.password, {
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          user_role: formData.userRole
+        });
+      }
+
+      if (result.error) {
+        throw result.error;
+      }
+
+      onClose();
+    } catch (error: any) {
+      toast({
+        title: "Authentication Error",
+        description: error.message || "An error occurred during authentication",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getPasswordStrengthColor = () => {
+    switch (passwordStrength.score) {
+      case 0:
+      case 1:
+        return 'bg-red-500';
+      case 2:
+        return 'bg-orange-500';
+      case 3:
+        return 'bg-yellow-500';
+      case 4:
+      case 5:
+        return 'bg-green-500';
+      default:
+        return 'bg-gray-300';
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-md bg-white/95 backdrop-blur-md border border-white/20 shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="text-center text-xl font-bold">
-            {activeTab === "login" ? "Sign in to your account" : "Create your account"}
+          <DialogTitle className="text-2xl font-bold text-center gradient-text">
+            {mode === 'signin' && 'Welcome Back'}
+            {mode === 'signup' && 'Join Incipit Global'}
+            {mode === 'forgot' && 'Reset Password'}
           </DialogTitle>
-          <DialogDescription className="text-center">
-            {activeTab === "login" 
-              ? "Enter your credentials to access your dashboard" 
-              : "Sign up and get 1,000 IGL tokens free"}
-          </DialogDescription>
         </DialogHeader>
-        
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "login" | "register")} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="login">Sign In</TabsTrigger>
-            <TabsTrigger value="register">Sign Up</TabsTrigger>
-          </TabsList>
-          
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-md mb-4 text-sm">
-              {error}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Google Auth Button */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full border-gray-300 hover:bg-gray-50"
+            onClick={handleGoogleAuth}
+            disabled={loading}
+          >
+            <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Continue with Google
+          </Button>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <Separator className="w-full" />
             </div>
-          )}
-          
-          <TabsContent value="login">
-            <form onSubmit={handleLogin} className="space-y-4">
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-gray-500">Or continue with email</span>
+            </div>
+          </div>
+
+          {/* Email Field */}
+          <div className="space-y-2">
+            <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              Email Address
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                className="pl-10"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+          </div>
+
+          {mode !== 'forgot' && (
+            <>
+              {/* Password Field */}
               <div className="space-y-2">
-                <Label htmlFor="login-email">Email</Label>
-                <Input
-                  id="login-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="login-password">Password</Label>
-                  <a href="#" className="text-xs text-igl-purple hover:underline">
-                    Forgot password?
-                  </a>
+                <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={(e) => handleInputChange('password', e.target.value)}
+                    className="pl-10 pr-10"
+                    placeholder="Enter your password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
-                <Input
-                  id="login-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                
+                {mode === 'signup' && formData.password && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Password strength</span>
+                      <span className={passwordStrength.score >= 3 ? 'text-green-600' : 'text-red-600'}>
+                        {passwordStrength.feedback}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full transition-all duration-300 ${getPasswordStrengthColor()}`}
+                        style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Use 8+ characters with uppercase, lowercase, numbers, and symbols
+                    </p>
+                  </div>
+                )}
               </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="remember"
-                  checked={remember}
-                  onCheckedChange={(checked) => setRemember(!!checked)}
-                />
-                <label
-                  htmlFor="remember"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+
+              {mode === 'signup' && (
+                <>
+                  {/* Confirm Password */}
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
+                      Confirm Password
+                    </Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        value={formData.confirmPassword}
+                        onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                        className="pl-10 pr-10"
+                        placeholder="Confirm your password"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Name Fields */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="firstName" className="text-sm font-medium text-gray-700">
+                        First Name
+                      </Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                        <Input
+                          id="firstName"
+                          value={formData.firstName}
+                          onChange={(e) => handleInputChange('firstName', e.target.value)}
+                          className="pl-10"
+                          placeholder="First name"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lastName" className="text-sm font-medium text-gray-700">
+                        Last Name
+                      </Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                        <Input
+                          id="lastName"
+                          value={formData.lastName}
+                          onChange={(e) => handleInputChange('lastName', e.target.value)}
+                          className="pl-10"
+                          placeholder="Last name"
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* User Role */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-gray-700">Account Type</Label>
+                    <div className="grid grid-cols-2 gap-4">
+                      <Button
+                        type="button"
+                        variant={formData.userRole === 'consumer' ? 'default' : 'outline'}
+                        onClick={() => handleInputChange('userRole', 'consumer')}
+                        className="justify-start"
+                      >
+                        <User className="w-4 h-4 mr-2" />
+                        Consumer
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={formData.userRole === 'professional' ? 'default' : 'outline'}
+                        onClick={() => handleInputChange('userRole', 'professional')}
+                        className="justify-start"
+                      >
+                        <Building2 className="w-4 h-4 mr-2" />
+                        Professional
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {/* Submit Button */}
+          <Button 
+            type="submit" 
+            className="w-full bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90"
+            disabled={loading}
+          >
+            {loading ? 'Processing...' : (
+              mode === 'signin' ? 'Sign In' : 
+              mode === 'signup' ? 'Create Account' : 
+              'Send Reset Email'
+            )}
+          </Button>
+
+          {/* Mode Switch Links */}
+          <div className="text-center space-y-2">
+            {mode === 'signin' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMode('forgot')}
+                  className="text-sm text-igl-purple hover:underline block mx-auto"
                 >
-                  Remember me
-                </label>
-              </div>
-              
-              <Button type="submit" className="w-full bg-gradient-to-r from-igl-purple to-igl-blue text-white" disabled={isLoading}>
-                {isLoading ? "Signing in..." : "Sign in"}
-              </Button>
-            </form>
+                  Forgot your password?
+                </button>
+                <p className="text-sm text-gray-600">
+                  Don't have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => setMode('signup')}
+                    className="text-igl-purple hover:underline font-medium"
+                  >
+                    Sign up
+                  </button>
+                </p>
+              </>
+            )}
             
-            <div className="mt-4 text-center text-sm text-gray-500">
-              Don't have an account?{" "}
-              <button 
-                onClick={() => setActiveTab("register")} 
-                className="text-igl-purple hover:underline font-medium"
-              >
-                Sign up
-              </button>
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="register">
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="register-name">Name</Label>
-                <Input
-                  id="register-name"
-                  placeholder="John Smith"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="register-email">Email</Label>
-                <Input
-                  id="register-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="register-password">Password</Label>
-                <Input
-                  id="register-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="terms"
-                  checked={acceptTerms}
-                  onCheckedChange={(checked) => setAcceptTerms(!!checked)}
-                />
-                <label
-                  htmlFor="terms"
-                  className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            {mode === 'signup' && (
+              <p className="text-sm text-gray-600">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => setMode('signin')}
+                  className="text-igl-purple hover:underline font-medium"
                 >
-                  I agree to the Terms of Service and Privacy Policy
-                </label>
-              </div>
-              
-              <div className="bg-green-50 border border-green-200 p-3 rounded-md text-center">
-                <span className="text-green-800 text-sm font-medium">
-                  🎁 New users receive 1,000 IGL tokens ($1,000 value)!
-                </span>
-              </div>
-              
-              <Button type="submit" className="w-full bg-gradient-to-r from-igl-purple to-igl-blue text-white" disabled={isLoading}>
-                {isLoading ? "Creating account..." : "Create account"}
-              </Button>
-            </form>
+                  Sign in
+                </button>
+              </p>
+            )}
             
-            <div className="mt-4 text-center text-sm text-gray-500">
-              Already have an account?{" "}
-              <button 
-                onClick={() => setActiveTab("login")} 
-                className="text-igl-purple hover:underline font-medium"
+            {mode === 'forgot' && (
+              <button
+                type="button"
+                onClick={() => setMode('signin')}
+                className="text-sm text-igl-purple hover:underline"
               >
-                Sign in
+                Back to sign in
               </button>
-            </div>
-          </TabsContent>
-        </Tabs>
+            )}
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
 };
-
-export default AuthModal;

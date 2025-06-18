@@ -1,11 +1,12 @@
 
 import React, { useEffect, useState } from "react";
-import { Menu, X, ChevronDown, Book, Wallet } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { AuthButton } from "@/components/auth/AuthButton";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -59,24 +60,18 @@ const Navbar = () => {
     return (
       <div className="flex items-center space-x-2">
         <LanguageSwitcher />
-        <Link to="/auth">
-          <Button
-            variant="outline"
-            size="sm"
-            className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
-          >
-            Sign In
-          </Button>
-        </Link>
-        <Link to="/auth">
-          <Button
-            variant="default"
-            size="sm"
-            className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
-          >
-            Sign Up
-          </Button>
-        </Link>
+        <AuthButton
+          variant="outline"
+          className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
+        >
+          Sign In
+        </AuthButton>
+        <AuthButton
+          variant="default"
+          className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
+        >
+          Sign Up
+        </AuthButton>
       </div>
     );
   };
@@ -188,24 +183,20 @@ const Navbar = () => {
               
               {!user && (
                 <div className="pt-4 pb-2 border-t border-gray-200">
-                  <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                    <Button
+                  <div className="space-y-2 px-3">
+                    <AuthButton
                       variant="outline"
-                      size="sm"
-                      className="w-full mb-2 border-igl-purple text-igl-purple"
+                      className="w-full border-igl-purple text-igl-purple"
                     >
                       Sign In
-                    </Button>
-                  </Link>
-                  <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                    <Button
+                    </AuthButton>
+                    <AuthButton
                       variant="default"
-                      size="sm"
                       className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
                     >
                       Sign Up
-                    </Button>
-                  </Link>
+                    </AuthButton>
+                  </div>
                 </div>
               )}
             </div>
