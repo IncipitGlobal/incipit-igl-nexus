@@ -7,12 +7,14 @@ interface AuthButtonProps {
   variant?: 'default' | 'outline';
   children: React.ReactNode;
   className?: string;
+  mode?: 'signin' | 'signup';
 }
 
 export const AuthButton: React.FC<AuthButtonProps> = ({ 
   variant = 'default', 
   children, 
-  className = '' 
+  className = '',
+  mode = 'signin'
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -27,7 +29,8 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
       </Button>
       <AuthModal 
         isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+        onClose={() => setIsModalOpen(false)}
+        initialMode={mode}
       />
     </>
   );

@@ -61,12 +61,14 @@ const Navbar = () => {
       <div className="flex items-center space-x-2">
         <LanguageSwitcher />
         <AuthButton
+          mode="signin"
           variant="outline"
           className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
         >
           Sign In
         </AuthButton>
         <AuthButton
+          mode="signup"
           variant="default"
           className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
         >
@@ -185,12 +187,14 @@ const Navbar = () => {
                 <div className="pt-4 pb-2 border-t border-gray-200">
                   <div className="space-y-2 px-3">
                     <AuthButton
+                      mode="signin"
                       variant="outline"
                       className="w-full border-igl-purple text-igl-purple"
                     >
                       Sign In
                     </AuthButton>
                     <AuthButton
+                      mode="signup"
                       variant="default"
                       className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
                     >
