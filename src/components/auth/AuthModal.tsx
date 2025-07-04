@@ -220,7 +220,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
         const userData = {
           first_name: formData.firstName.trim(),
           last_name: formData.lastName.trim(),
-          user_role: 'professional',
+          user_role: 'professional' as 'professional' | 'consumer',
           ...(formData.website.trim() && { website: formData.website.trim() })
         };
         
