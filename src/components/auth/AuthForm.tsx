@@ -17,11 +17,11 @@ import {
   Shield,
   ArrowRight
 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export const AuthForm: React.FC = () => {
-  const { signIn, signUp, loading } = useAuth();
+  const { signIn, signUp, loading } = useLocalAuth();
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
@@ -82,7 +82,7 @@ export const AuthForm: React.FC = () => {
             Welcome to Incipit Global
           </CardTitle>
           <p className="text-gray-600 text-sm">
-            Your gateway to global intellectual property
+            Your gateway to global intellectual property (Local Mode)
           </p>
         </CardHeader>
         

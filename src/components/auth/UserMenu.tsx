@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,25 +9,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { 
-  User, 
-  Settings, 
-  LogOut, 
-  Building,
-  Crown,
-  UserCheck
-} from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { User, Settings, LogOut, Building2, UserCircle } from 'lucide-react';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export const UserMenu: React.FC = () => {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut } = useLocalAuth();
   const navigate = useNavigate();
-
-  if (!user || !profile) return null;
 
   const handleSignOut = async () => {
     await signOut();
@@ -34,35 +24,40 @@ export const UserMenu: React.FC = () => {
   };
 
   const getInitials = () => {
-    if (profile.first_name && profile.last_name) {
+    if (profile?.first_name && profile?.last_name) {
       return `${profile.first_name[0]}${profile.last_name[0]}`.toUpperCase();
     }
-    return profile.email[0].toUpperCase();
+    return user?.email?.[0]?.toUpperCase() || 'U';
+  };
+
+  const getDisplayName = () => {
+    if (profile?.first_name && profile?.last_name) {
+      return `${profile.first_name} ${profile.last_name}`;
+    }
+    return user?.email || 'User';
   };
 
   const getRoleIcon = () => {
-    switch (profile.user_role) {
-      case 'admin':
-        return <Crown className="h-3 w-3" />;
+    switch (profile?.user_role) {
       case 'professional':
-        return <Building className="h-3 w-3" />;
-      case 'consumer':
-        return <UserCheck className="h-3 w-3" />;
+        return <Building2 className="h-4 w-4" />;
+      case 'admin':
+        return <Settings className="h-4 w-4" />;
       default:
-        return <User className="h-3 w-3" />;
+        return <UserCircle className="h-4 w-4" />;
     }
   };
 
-  const getRoleBadgeColor = () => {
-    switch (profile.user_role) {
-      case 'admin':
-        return 'bg-red-600 text-white';
+  const getRoleLabel = () => {
+    switch (profile?.user_role) {
       case 'professional':
-        return 'bg-purple-600 text-white';
+        return 'Professional';
       case 'consumer':
-        return 'bg-blue-600 text-white';
+        return 'Consumer';
+      case 'admin':
+        return 'Admin';
       default:
-        return 'bg-gray-600 text-white';
+        return 'User';
     }
   };
 
@@ -71,7 +66,7 @@ export const UserMenu: React.FC = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={profile.avatar_url} alt={profile.email} />
+            <AvatarImage src={profile?.avatar_url} alt={getDisplayName()} />
             <AvatarFallback>{getInitials()}</AvatarFallback>
           </Avatar>
         </Button>
@@ -79,29 +74,24 @@ export const UserMenu: React.FC = () => {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {profile.first_name && profile.last_name 
-                ? `${profile.first_name} ${profile.last_name}`
-                : profile.email
-              }
-            </p>
+            <p className="text-sm font-medium leading-none">{getDisplayName()}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {profile.email}
+              {user?.email}
             </p>
-            <Badge className={`w-fit text-xs ${getRoleBadgeColor()}`}>
+            <div className="flex items-center space-x-1 text-xs text-muted-foreground">
               {getRoleIcon()}
-              <span className="ml-1 capitalize">{profile.user_role}</span>
-            </Badge>
+              <span>{getRoleLabel()}</span>
+            </div>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate('/profile')}>
+        <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
           <User className="mr-2 h-4 w-4" />
           <span>Profile</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+        <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
           <Settings className="mr-2 h-4 w-4" />
-          <span>Dashboard</span>
+          <span>Settings</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>

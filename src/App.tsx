@@ -1,11 +1,10 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { LocalAuthProvider } from "@/contexts/LocalAuthContext";
 import { UserProvider } from "@/contexts/UserContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
@@ -74,7 +73,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <LocalAuthProvider>
       <UserProvider>
         <BrowserRouter>
           <TooltipProvider>
@@ -172,7 +171,7 @@ const App = () => (
           </TooltipProvider>
         </BrowserRouter>
       </UserProvider>
-    </AuthProvider>
+    </LocalAuthProvider>
   </QueryClientProvider>
 );
 

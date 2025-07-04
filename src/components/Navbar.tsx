@@ -1,17 +1,16 @@
-
 import React, { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useLocalAuth } from "@/contexts/LocalAuthContext";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { AuthButton } from "@/components/auth/AuthButton";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, profile } = useAuth();
+  const { user, profile } = useLocalAuth();
 
   useEffect(() => {
     const handleScroll = () => {
