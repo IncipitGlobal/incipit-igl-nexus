@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { AuthButton } from "@/components/auth/AuthButton";
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, profile } = useLocalAuth();
+  const { user, profile, loading } = useLocalAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,6 +49,14 @@ const Navbar = () => {
 
   // Handle login/signup buttons or user menu
   const renderAuthSection = () => {
+    if (loading) {
+      return (
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
+        </div>
+      );
+    }
+
     if (user && profile) {
       return (
         <div className="flex items-center gap-2">
@@ -139,7 +148,7 @@ const Navbar = () => {
             
             {/* Mobile menu button */}
             <div className="md:hidden flex items-center gap-2">
-              {user && profile && (
+              {!loading && user && profile && (
                 <div className="flex items-center gap-2 mr-2">
                   <UserMenu />
                 </div>
@@ -182,7 +191,7 @@ const Navbar = () => {
                 </React.Fragment>
               ))}
               
-              {!user && (
+              {!loading && !user && (
                 <div className="pt-4 pb-2 border-t border-gray-200">
                   <div className="space-y-2 px-3">
                     <AuthButton
