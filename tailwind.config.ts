@@ -27,7 +27,8 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
-					foreground: 'hsl(var(--primary-foreground))'
+					foreground: 'hsl(var(--primary-foreground))',
+					glow: 'hsl(var(--primary-glow))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
@@ -63,25 +64,39 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Custom Incipit Global colors
+				chart: {
+					'1': 'hsl(var(--chart-1))',
+					'2': 'hsl(var(--chart-2))',
+					'3': 'hsl(var(--chart-3))',
+					'4': 'hsl(var(--chart-4))',
+					'5': 'hsl(var(--chart-5))'
+				},
+				// Custom Incipit Global colors - updated to use semantic tokens
 				igl: {
 					purple: {
-						DEFAULT: '#9b87f5',
-						dark: '#7E69AB'
+						DEFAULT: 'hsl(var(--primary))',
+						dark: 'hsl(var(--primary) / 0.8)',
+						glow: 'hsl(var(--primary-glow))'
 					},
 					blue: {
-						DEFAULT: '#0EA5E9'
+						DEFAULT: 'hsl(var(--chart-2))'
 					},
-					orange: {
-						DEFAULT: '#F97316'
+					yellow: {
+						DEFAULT: 'hsl(var(--chart-3))'
+					},
+					green: {
+						DEFAULT: 'hsl(var(--chart-4))'
+					},
+					red: {
+						DEFAULT: 'hsl(var(--chart-5))'
 					},
 					pink: {
 						DEFAULT: '#FFDEE2'
 					},
 					gray: {
-						light: '#F1F0FB',
-						DEFAULT: '#8E9196',
-						dark: '#1A1F2C'
+						light: 'hsl(var(--muted))',
+						DEFAULT: 'hsl(var(--muted-foreground))',
+						dark: 'hsl(var(--foreground))'
 					},
 				}
 			},
@@ -154,7 +169,15 @@ export default {
 			},
 			backgroundImage: {
 				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-				'hero-pattern': 'linear-gradient(to right, rgba(155, 135, 245, 0.8), rgba(14, 165, 233, 0.4))'
+				'hero-pattern': 'var(--gradient-primary)',
+				'gradient-primary': 'var(--gradient-primary)',
+				'gradient-secondary': 'var(--gradient-secondary)',
+				'gradient-success': 'var(--gradient-success)',
+				'gradient-warning': 'var(--gradient-warning)'
+			},
+			boxShadow: {
+				'glow': 'var(--shadow-glow)',
+				'card': 'var(--shadow-card)'
 			}
 		}
 	},

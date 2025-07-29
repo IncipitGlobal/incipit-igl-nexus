@@ -60,72 +60,72 @@ const IPPortfolioStats: React.FC<IPPortfolioStatsProps> = ({ assets }) => {
     <section className="py-12 -mt-6 relative z-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-card/80 backdrop-blur-sm border-0 card-shadow hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-green-100 rounded-full">
-                  <DollarSign className="h-6 w-6 text-green-600" />
+                <div className="p-3 bg-chart-4/20 rounded-full">
+                  <DollarSign className="h-6 w-6 text-chart-4" />
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-900">{formatValue(totalValue)}</div>
-                  <div className="text-sm text-gray-600">Total Portfolio Value</div>
+                  <div className="text-2xl font-bold text-foreground">{formatValue(totalValue)}</div>
+                  <div className="text-sm text-muted-foreground">Total Portfolio Value</div>
                 </div>
               </div>
-              <div className="flex items-center text-green-600">
+              <div className="flex items-center text-chart-4">
                 <TrendingUp className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">+12% this quarter</span>
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-card/80 backdrop-blur-sm border-0 card-shadow hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-blue-100 rounded-full">
-                  <DollarSign className="h-6 w-6 text-blue-600" />
+                <div className="p-3 bg-chart-2/20 rounded-full">
+                  <DollarSign className="h-6 w-6 text-chart-2" />
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-900">{formatValue(totalRevenue)}</div>
-                  <div className="text-sm text-gray-600">Annual Revenue</div>
+                  <div className="text-2xl font-bold text-foreground">{formatValue(totalRevenue)}</div>
+                  <div className="text-sm text-muted-foreground">Annual Revenue</div>
                 </div>
               </div>
-              <div className="flex items-center text-blue-600">
+              <div className="flex items-center text-chart-2">
                 <TrendingUp className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">+28% year over year</span>
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-card/80 backdrop-blur-sm border-0 card-shadow hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-yellow-100 rounded-full">
-                  <Star className="h-6 w-6 text-yellow-600" />
+                <div className="p-3 bg-chart-3/20 rounded-full">
+                  <Star className="h-6 w-6 text-chart-3" />
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-900">{avgRating.toFixed(1)}</div>
-                  <div className="text-sm text-gray-600">Average Rating</div>
+                  <div className="text-2xl font-bold text-foreground">{avgRating.toFixed(1)}</div>
+                  <div className="text-sm text-muted-foreground">Average Rating</div>
                 </div>
               </div>
-              <div className="flex items-center text-yellow-600">
+              <div className="flex items-center text-chart-3">
                 <Star className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">{activePercentage.toFixed(0)}% assets active</span>
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-card/80 backdrop-blur-sm border-0 card-shadow hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-purple-100 rounded-full">
-                  <Eye className="h-6 w-6 text-purple-600" />
+                <div className="p-3 bg-primary/20 rounded-full">
+                  <Eye className="h-6 w-6 text-primary" />
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-900">{formatViews(totalViews)}</div>
-                  <div className="text-sm text-gray-600">Total Views</div>
+                  <div className="text-2xl font-bold text-foreground">{formatViews(totalViews)}</div>
+                  <div className="text-sm text-muted-foreground">Total Views</div>
                 </div>
               </div>
-              <div className="flex items-center text-purple-600">
+              <div className="flex items-center text-primary">
                 <TrendingUp className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">+45% engagement</span>
               </div>
