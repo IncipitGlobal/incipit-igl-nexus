@@ -3,37 +3,61 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
 @layer base {
   :root {
+    /* Light Theme Colors */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 240 10% 3.9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 10% 3.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 10% 3.9%;
 
-    --primary: 255 85% 74%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 262 100% 65%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.75rem;
+    /* Light Theme Chart Colors */
+    --chart-1: 262 83% 58%;
+    --chart-2: 197 71% 55%;
+    --chart-3: 42 87% 45%;
+    --chart-4: 119 95% 35%;
+    --chart-5: 0 79% 56%;
+
+    /* Light Theme Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(262 100% 65%));
+    --gradient-secondary: linear-gradient(135deg, hsl(197 71% 55%), hsl(197 100% 70%));
+    --gradient-success: linear-gradient(135deg, hsl(119 95% 35%), hsl(119 100% 45%));
+    --gradient-warning: linear-gradient(135deg, hsl(42 87% 45%), hsl(42 100% 55%));
+    
+    /* Light Theme Shadows */
+    --shadow-glow: 0 0 40px hsl(262 83% 58% / 0.2);
+    --shadow-card: 0 1px 3px 0 hsl(240 5.9% 10% / 0.1), 0 1px 2px -1px hsl(240 5.9% 10% / 0.1);
+    
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -46,34 +70,53 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark Theme Colors */
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+    --primary-glow: 262 100% 65%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 262 83% 58%;
+
+    /* Dark Theme Chart Colors */
+    --chart-1: 262 83% 58%;
+    --chart-2: 197 71% 73%;
+    --chart-3: 42 87% 55%;
+    --chart-4: 119 95% 85%;
+    --chart-5: 10 79% 66%;
+
+    /* Dark Theme Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(262 100% 65%));
+    --gradient-secondary: linear-gradient(135deg, hsl(197 71% 73%), hsl(197 100% 80%));
+    --gradient-success: linear-gradient(135deg, hsl(119 95% 85%), hsl(119 100% 90%));
+    --gradient-warning: linear-gradient(135deg, hsl(42 87% 55%), hsl(42 100% 65%));
     
+    /* Dark Theme Shadows */
+    --shadow-glow: 0 0 40px hsl(262 83% 58% / 0.3);
+    --shadow-card: 0 4px 6px -1px hsl(240 10% 3.9% / 0.1), 0 2px 4px -1px hsl(240 10% 3.9% / 0.06);
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -91,87 +134,6 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
-  }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-medium tracking-tight;
-  }
-  
-  h1 {
-    @apply text-4xl md:text-5xl lg:text-6xl;
-  }
-  
-  h2 {
-    @apply text-3xl md:text-4xl;
-  }
-  
-  h3 {
-    @apply text-2xl md:text-3xl;
-  }
-}
-
-@layer components {
-  .glass-card {
-    @apply bg-white bg-opacity-70 backdrop-blur-md rounded-2xl border border-white border-opacity-20 shadow-lg;
-  }
-  
-  .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-igl-purple to-igl-blue;
-  }
-  
-  .hero-gradient {
-    @apply bg-gradient-to-br from-igl-purple via-igl-purple-dark to-igl-gray-dark;
-  }
-  
-  .btn-primary {
-    @apply bg-gradient-to-r from-igl-purple to-igl-blue text-white font-medium py-3 px-6 rounded-lg 
-    hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-1;
-  }
-  
-  .btn-secondary {
-    @apply bg-white bg-opacity-20 backdrop-blur-sm text-white border border-white border-opacity-30 
-    font-medium py-3 px-6 rounded-lg hover:bg-opacity-30 transition-all duration-300 ease-in-out 
-    transform hover:-translate-y-1;
-  }
-  
-  .feature-card {
-    @apply bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-igl-purple;
-  }
-  
-  .section-padding {
-    @apply py-16 md:py-24;
-  }
-  
-  /* Dashboard-specific styles */
-  .dashboard-card {
-    @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm transition-all hover:shadow-md;
-  }
-  
-  .dashboard-gradient {
-    @apply bg-gradient-to-r from-igl-purple to-igl-blue text-white;
-  }
-  
-  .dashboard-icon {
-    @apply p-2 rounded-full bg-opacity-10;
-  }
-}
-
-@layer utilities {
-  .delay-1 {
-    animation-delay: 0.1s;
-  }
-  .delay-2 {
-    animation-delay: 0.2s;
-  }
-  .delay-3 {
-    animation-delay: 0.3s;
-  }
-  .delay-4 {
-    animation-delay: 0.4s;
-  }
-  .delay-5 {
-    animation-delay: 0.5s;
+    @apply bg-background text-foreground transition-colors duration-300;
   }
 }
