@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -52,6 +51,7 @@ import KnowledgeArticle from "./pages/KnowledgeArticle";
 import Wallet from "./pages/Wallet";
 import GlobalIPRegistry from "./pages/GlobalIPRegistry";
 import IPRegistry from "./pages/IPRegistry";
+import IPPortfolio from "./pages/IPPortfolio";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -102,6 +102,7 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/use-cases" element={<UseCases />} />
               <Route path="/global-ip-registry" element={<GlobalIPRegistry />} />
+              <Route path="/ip-portfolio" element={<IPPortfolio />} />
               
               {/* Lazy loaded public routes */}
               <Route path="/live-ips" element={

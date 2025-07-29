@@ -30,6 +30,7 @@ const Navbar = () => {
     { name: "Platform", href: "#platform", hasDropdown: true, dropdownItems: [
       { name: "Features", href: "/features" },
       { name: "IP Registration", href: "/platform/ip-registration" },
+      { name: "IP Portfolio", href: "/ip-portfolio" },
       { name: "Licensing Tools", href: "/licensing-tools" },
       { name: "API & SDK", href: "/api-reference" },
       { name: "Services", href: "/services" },

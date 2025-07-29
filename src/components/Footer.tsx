@@ -14,6 +14,7 @@ const Footer = () => {
   const footerLinks = {
     Platform: [
       { label: "Features", href: "/features" },
+      { label: "IP Portfolio", href: "/ip-portfolio" },
       { label: "Licensing Tools", href: "/licensing-tools" },
       { label: "Services", href: "/services" },
       { label: "Security", href: "/security" },
