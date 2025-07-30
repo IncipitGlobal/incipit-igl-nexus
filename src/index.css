@@ -5,36 +5,61 @@
 
 @layer base {
   :root {
+    /* Light Theme Colors */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 240 10% 3.9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 10% 3.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 10% 3.9%;
 
-    --primary: 255 85% 74%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 262 100% 65%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --success: 119 95% 35%;
+    --success-foreground: 0 0% 98%;
+
+    --warning: 42 87% 45%;
+    --warning-foreground: 0 0% 98%;
+
+    --info: 197 71% 55%;
+    --info-foreground: 0 0% 98%;
+
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
 
     --radius: 0.75rem;
 
+    /* Status Colors */
+    --status-approved: 119 95% 35%;
+    --status-approved-foreground: 0 0% 98%;
+    --status-approved-background: 119 95% 95%;
+
+    --status-pending: 42 87% 45%;
+    --status-pending-foreground: 0 0% 98%;
+    --status-pending-background: 42 87% 95%;
+
+    --status-rejected: 0 84.2% 60.2%;
+    --status-rejected-foreground: 0 0% 98%;
+    --status-rejected-background: 0 84.2% 95%;
+
+    /* Sidebar Colors */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -46,34 +71,59 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark Theme Colors */
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+    --primary-glow: 262 100% 65%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    
+    --success: 119 95% 45%;
+    --success-foreground: 210 40% 98%;
+
+    --warning: 42 87% 55%;
+    --warning-foreground: 210 40% 98%;
+
+    --info: 197 71% 65%;
+    --info-foreground: 210 40% 98%;
+
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 262 83% 58%;
+
+    /* Status Colors - Dark Theme */
+    --status-approved: 119 95% 45%;
+    --status-approved-foreground: 210 40% 98%;
+    --status-approved-background: 119 95% 10%;
+
+    --status-pending: 42 87% 55%;
+    --status-pending-foreground: 210 40% 98%;
+    --status-pending-background: 42 87% 10%;
+
+    --status-rejected: 0 62.8% 50.6%;
+    --status-rejected-foreground: 210 40% 98%;
+    --status-rejected-background: 0 62.8% 10%;
+
+    /* Sidebar Colors - Dark Theme */
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -91,7 +141,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans transition-colors duration-300;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
   }
   
@@ -113,48 +163,28 @@
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-white bg-opacity-70 backdrop-blur-md rounded-2xl border border-white border-opacity-20 shadow-lg;
+  .status-badge-approved {
+    @apply bg-status-approved-background text-status-approved border-status-approved/20;
   }
   
-  .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-igl-purple to-igl-blue;
+  .status-badge-pending {
+    @apply bg-status-pending-background text-status-pending border-status-pending/20;
   }
   
-  .hero-gradient {
-    @apply bg-gradient-to-br from-igl-purple via-igl-purple-dark to-igl-gray-dark;
+  .status-badge-rejected {
+    @apply bg-status-rejected-background text-status-rejected border-status-rejected/20;
   }
-  
+
   .btn-primary {
-    @apply bg-gradient-to-r from-igl-purple to-igl-blue text-white font-medium py-3 px-6 rounded-lg 
-    hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-1;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors;
   }
-  
-  .btn-secondary {
-    @apply bg-white bg-opacity-20 backdrop-blur-sm text-white border border-white border-opacity-30 
-    font-medium py-3 px-6 rounded-lg hover:bg-opacity-30 transition-all duration-300 ease-in-out 
-    transform hover:-translate-y-1;
+
+  .view-toggle-active {
+    @apply bg-primary/10 text-primary;
   }
-  
-  .feature-card {
-    @apply bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-igl-purple;
-  }
-  
-  .section-padding {
-    @apply py-16 md:py-24;
-  }
-  
-  /* Dashboard-specific styles */
+
   .dashboard-card {
-    @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm transition-all hover:shadow-md;
-  }
-  
-  .dashboard-gradient {
-    @apply bg-gradient-to-r from-igl-purple to-igl-blue text-white;
-  }
-  
-  .dashboard-icon {
-    @apply p-2 rounded-full bg-opacity-10;
+    @apply bg-card border-border shadow-sm hover:shadow-md transition-all;
   }
 }
 
