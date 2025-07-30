@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -62,6 +61,22 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				// Status colors referenced in CSS components
+				'status-approved': {
+					DEFAULT: 'hsl(var(--status-approved))',
+					foreground: 'hsl(var(--status-approved-foreground))',
+					background: 'hsl(var(--status-approved-background))'
+				},
+				'status-pending': {
+					DEFAULT: 'hsl(var(--status-pending))',
+					foreground: 'hsl(var(--status-pending-foreground))',
+					background: 'hsl(var(--status-pending-background))'
+				},
+				'status-rejected': {
+					DEFAULT: 'hsl(var(--status-rejected))',
+					foreground: 'hsl(var(--status-rejected-foreground))',
+					background: 'hsl(var(--status-rejected-background))'
 				},
 				// Custom Incipit Global colors
 				igl: {
