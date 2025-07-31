@@ -129,16 +129,16 @@ const IPAssetManagement = () => {
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const getStatusBadgeClass = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
       case "Approved":
-        return "status-badge-approved";
+        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
       case "Pending Review":
-        return "status-badge-pending";
+        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
       case "Rejected":
-        return "status-badge-rejected";
+        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
       default:
-        return "bg-muted text-muted-foreground";
+        return "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400";
     }
   };
 
@@ -160,7 +160,7 @@ const IPAssetManagement = () => {
         
         <Button 
           onClick={() => navigate("/dashboard/ip-management/create")}
-          className="btn-primary"
+          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
         >
           <Plus className="mr-2 h-4 w-4" /> Create New IP
         </Button>
@@ -168,7 +168,7 @@ const IPAssetManagement = () => {
 
       <div className="flex flex-col md:flex-row gap-4 items-center">
         <div className="relative w-full md:w-1/3">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
             placeholder="Search IP by name..."
             className="pl-10"
@@ -201,11 +201,11 @@ const IPAssetManagement = () => {
             </SelectContent>
           </Select>
           
-          <div className="flex bg-muted rounded-md p-1">
+          <div className="flex bg-gray-100 dark:bg-gray-800 rounded-md p-1">
             <Button
               variant="ghost"
               size="icon"
-              className={`rounded-md ${viewMode === "grid" ? "view-toggle-active shadow-sm" : ""}`}
+              className={`rounded-md ${viewMode === "grid" ? "bg-white dark:bg-gray-700 text-indigo-600 shadow-sm" : ""}`}
               onClick={() => setViewMode("grid")}
             >
               <Grid2X2 className="h-4 w-4" />
@@ -213,7 +213,7 @@ const IPAssetManagement = () => {
             <Button
               variant="ghost"
               size="icon"
-              className={`rounded-md ${viewMode === "list" ? "view-toggle-active shadow-sm" : ""}`}
+              className={`rounded-md ${viewMode === "list" ? "bg-white dark:bg-gray-700 text-indigo-600 shadow-sm" : ""}`}
               onClick={() => setViewMode("list")}
             >
               <LayoutList className="h-4 w-4" />
@@ -226,7 +226,7 @@ const IPAssetManagement = () => {
         <div className={viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "space-y-4"}>
           {filteredIPs.map((ip) => (
             viewMode === "grid" ? (
-              <Card key={ip.id} className="dashboard-card overflow-hidden">
+              <Card key={ip.id} className="overflow-hidden">
                 <div className="h-40 overflow-hidden">
                   <img 
                     src={ip.thumbnail} 
@@ -248,7 +248,7 @@ const IPAssetManagement = () => {
                         <DropdownMenuSeparator />
                         <DropdownMenuItem 
                           onClick={() => handleDisableIP(ip.id)}
-                          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                          className="text-red-600 dark:text-red-400"
                         >
                           Disable
                         </DropdownMenuItem>
@@ -260,15 +260,15 @@ const IPAssetManagement = () => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">Type:</span>
+                        <FileText className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm text-gray-500">Type:</span>
                       </div>
                       <span className="text-sm font-medium">{ip.type}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">Owner:</span>
+                        <User className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm text-gray-500">Owner:</span>
                       </div>
                       <span className="text-sm font-medium">{ip.owner}</span>
                     </div>
@@ -276,13 +276,13 @@ const IPAssetManagement = () => {
                 </CardContent>
                 <CardFooter className="pt-2">
                   <div className="w-full flex items-center justify-between">
-                    <Badge variant="secondary" className={`flex items-center ${getStatusBadgeClass(ip.status)}`}>
+                    <Badge variant="secondary" className={`flex items-center ${getStatusColor(ip.status)}`}>
                       {getStatusIcon(ip.status)}
                       {ip.status}
                     </Badge>
                     <Button 
                       size="sm" 
-                      className="btn-primary"
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white"
                       onClick={() => handleManageIP(ip.id)}
                     >
                       Manage IP
@@ -291,7 +291,7 @@ const IPAssetManagement = () => {
                 </CardFooter>
               </Card>
             ) : (
-              <Card key={ip.id} className="dashboard-card overflow-hidden">
+              <Card key={ip.id} className="overflow-hidden">
                 <div className="flex flex-col md:flex-row">
                   <div className="w-full md:w-48 md:h-full">
                     <img 
@@ -315,7 +315,7 @@ const IPAssetManagement = () => {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem 
                               onClick={() => handleDisableIP(ip.id)}
-                              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              className="text-red-600 dark:text-red-400"
                             >
                               Disable
                             </DropdownMenuItem>
@@ -327,25 +327,25 @@ const IPAssetManagement = () => {
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <FileText className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">Type:</span>
+                            <FileText className="h-4 w-4 text-gray-500" />
+                            <span className="text-sm text-gray-500">Type:</span>
                             <span className="text-sm font-medium">{ip.type}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">Owner:</span>
+                            <User className="h-4 w-4 text-gray-500" />
+                            <span className="text-sm text-gray-500">Owner:</span>
                             <span className="text-sm font-medium">{ip.owner}</span>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-start">
-                            <Badge variant="secondary" className={`flex items-center ${getStatusBadgeClass(ip.status)}`}>
+                            <Badge variant="secondary" className={`flex items-center ${getStatusColor(ip.status)}`}>
                               {getStatusIcon(ip.status)}
                               {ip.status}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-muted-foreground">Created:</span>
+                            <span className="text-sm text-gray-500">Created:</span>
                             <span className="text-sm font-medium">{ip.created}</span>
                           </div>
                         </div>
@@ -354,7 +354,7 @@ const IPAssetManagement = () => {
                     <CardFooter className="pt-2 justify-end">
                       <Button 
                         size="sm" 
-                        className="btn-primary"
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white"
                         onClick={() => handleManageIP(ip.id)}
                       >
                         Manage IP
@@ -367,11 +367,11 @@ const IPAssetManagement = () => {
           ))}
         </div>
       ) : (
-        <div className="flex items-center justify-center h-60 bg-muted/50 rounded-md border border-dashed border-border">
+        <div className="flex items-center justify-center h-60 bg-gray-50 dark:bg-gray-800 rounded-md border border-dashed border-gray-300 dark:border-gray-600">
           <div className="text-center">
-            <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-2 text-lg font-medium">No IP assets found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <FileText className="mx-auto h-12 w-12 text-gray-400" />
+            <h3 className="mt-2 text-lg font-medium text-gray-900 dark:text-gray-200">No IP assets found</h3>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {searchQuery || typeFilter || statusFilter ? 
                 "Try adjusting your search or filters" : 
                 "Get started by creating a new IP asset"}
@@ -379,7 +379,7 @@ const IPAssetManagement = () => {
             <div className="mt-6">
               <Button
                 onClick={() => navigate("/dashboard/ip-management/create")}
-                className="btn-primary"
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
               >
                 <Plus className="mr-2 h-4 w-4" /> Create New IP
               </Button>
