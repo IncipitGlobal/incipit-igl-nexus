@@ -33,9 +33,10 @@ interface Asset {
 interface IPAssetCardProps {
   asset: Asset;
   viewMode: "grid" | "list";
+  onDownload?: (asset: Asset) => void;
 }
 
-const IPAssetCard: React.FC<IPAssetCardProps> = ({ asset, viewMode }) => {
+const IPAssetCard: React.FC<IPAssetCardProps> = ({ asset, viewMode, onDownload }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Active":
@@ -151,7 +152,12 @@ const IPAssetCard: React.FC<IPAssetCardProps> = ({ asset, viewMode }) => {
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-8 w-8 p-0"
+                          onClick={() => onDownload?.(asset)}
+                        >
                           <Download className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>

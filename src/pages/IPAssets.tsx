@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
+import { PDFService } from '@/services/pdfService';
 import { 
   Search, 
   Filter, 
@@ -214,18 +215,50 @@ const IPAssets: React.FC = () => {
     setCertificateToMint(null);
   };
 
-  const handleDownload = (certificate: any) => {
-    toast({
-      title: "Download Started",
-      description: `Downloading certificate ${certificate.certificateNumber}`,
-    });
+  const handleDownload = async (certificate: any) => {
+    try {
+      toast({
+        title: "Generating PDF",
+        description: `Creating PDF for certificate ${certificate.certificateNumber}...`,
+      });
+
+      await PDFService.generateCertificatePDF(certificate);
+      
+      toast({
+        title: "Download Complete",
+        description: `Certificate ${certificate.certificateNumber} has been downloaded successfully.`,
+      });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Download Failed",
+        description: "There was an error generating the PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleBulkExport = () => {
-    toast({
-      title: "Export Started",
-      description: "Your certificates are being exported to CSV format.",
-    });
+  const handleBulkExport = async () => {
+    try {
+      toast({
+        title: "Generating Portfolio Report",
+        description: "Creating comprehensive portfolio PDF...",
+      });
+
+      await PDFService.generatePortfolioPDF(filteredCertificates);
+      
+      toast({
+        title: "Export Complete",
+        description: "Your portfolio report has been downloaded successfully.",
+      });
+    } catch (error) {
+      console.error('Error generating portfolio PDF:', error);
+      toast({
+        title: "Export Failed",
+        description: "There was an error generating the portfolio report. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleRegisterNewIP = () => {
