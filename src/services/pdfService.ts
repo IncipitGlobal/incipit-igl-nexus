@@ -264,6 +264,31 @@ export class PDFService {
 
     currentY += 70;
 
+    // Certificate Filing Statement section
+    pdf.setFillColor(colors.white[0], colors.white[1], colors.white[2]);
+    pdf.setDrawColor(colors.light[0], colors.light[1], colors.light[2]);
+    pdf.setLineWidth(0.5);
+    pdf.roundedRect(20, currentY, pageWidth - 40, 45, 8, 8, 'FD');
+
+    // Section title with accent line
+    pdf.setFillColor(colors.accent[0], colors.accent[1], colors.accent[2]);
+    pdf.rect(25, currentY + 5, 3, 8, 'F');
+    
+    pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+    pdf.setFontSize(14);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Certificate Filing Statement', 32, currentY + 11);
+
+    // Filing statement text
+    pdf.setFontSize(9);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+    const filingStatement = "We hereby acknowledge the filing of the eligible work, which may represent a certificate issued by a local, national IP authority or a creative artwork, and issue this Certificate of Filing. This tamper-proof certificate confirms the ownership of the copyright, intellectual property, and trademark associated with the submitted file. It grants rights for licensing, management, monetization, optimization, banking, tokenization, and AI-related features within IP88.";
+    const filingLines = pdf.splitTextToSize(filingStatement, pageWidth - 60);
+    pdf.text(filingLines, 30, currentY + 20);
+
+    currentY += 55;
+
     // Security section with enhanced design
     if (certificate.verificationHash || certificate.digitalSignature) {
       pdf.setFillColor(colors.light[0], colors.light[1], colors.light[2]);
@@ -299,19 +324,50 @@ export class PDFService {
       currentY += 45;
     }
 
-    // Modern footer with QR code placeholder
+    // QR Code section
+    pdf.setFillColor(colors.white[0], colors.white[1], colors.white[2]);
+    pdf.setDrawColor(colors.light[0], colors.light[1], colors.light[2]);
+    pdf.setLineWidth(0.5);
+    pdf.roundedRect(20, currentY, pageWidth - 40, 30, 8, 8, 'FD');
+
+    // QR Code (simplified pattern)
+    const qrSize = 20;
+    const qrX = 30;
+    const qrY = currentY + 5;
+    
+    pdf.setFillColor(0, 0, 0);
+    // Create a simple QR-like pattern
+    for (let i = 0; i < 20; i++) {
+      for (let j = 0; j < 20; j++) {
+        if ((i + j) % 3 === 0 || (i === 0 || i === 19 || j === 0 || j === 19) || 
+            (i >= 2 && i <= 7 && j >= 2 && j <= 7) || 
+            (i >= 12 && i <= 17 && j >= 2 && j <= 7) ||
+            (i >= 2 && i <= 7 && j >= 12 && j <= 17)) {
+          pdf.rect(qrX + i, qrY + j, 1, 1, 'F');
+        }
+      }
+    }
+
+    // QR verification text
+    pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+    pdf.setFontSize(12);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Verify Authenticity', qrX + qrSize + 10, currentY + 10);
+    
+    pdf.setFontSize(9);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+    pdf.text('Verify authenticity at IP88.space', qrX + qrSize + 10, currentY + 18);
+    pdf.text(`Certificate ID: ${certificate.id}`, qrX + qrSize + 10, currentY + 24);
+
+    currentY += 40;
+
+    // Modern footer
     const footerY = pageHeight - 35;
     
     // Footer background
     pdf.setFillColor(colors.primary[0], colors.primary[1], colors.primary[2]);
     pdf.rect(0, footerY, pageWidth, 35, 'F');
-
-    // QR code placeholder
-    pdf.setFillColor(colors.white[0], colors.white[1], colors.white[2]);
-    pdf.roundedRect(pageWidth - 35, footerY + 5, 25, 25, 3, 3, 'F');
-    pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
-    pdf.setFontSize(8);
-    pdf.text('QR', pageWidth - 22.5, footerY + 18, { align: 'center' });
 
     // Footer text
     pdf.setTextColor(colors.white[0], colors.white[1], colors.white[2]);
@@ -321,8 +377,8 @@ export class PDFService {
     
     pdf.setFontSize(8);
     pdf.setTextColor(200, 200, 200);
-    pdf.text(`Generated on ${new Date().toLocaleDateString()} | IGL Platform`, 20, footerY + 20);
-    pdf.text('Verify authenticity at verify.igl.com', 20, footerY + 26);
+    pdf.text(`Generated on ${new Date().toLocaleDateString()} | IP88 Platform`, 20, footerY + 20);
+    pdf.text('Verify authenticity at IP88.space', 20, footerY + 26);
 
     // Save the PDF
     pdf.save(`${certificate.certificateNumber}_${certificate.title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
@@ -340,7 +396,7 @@ export class PDFService {
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(24);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('IP PORTFOLIO REPORT', pageWidth / 2, 20, { align: 'center' });
+    pdf.text('IP88 PORTFOLIO REPORT', pageWidth / 2, 20, { align: 'center' });
 
     // Summary
     pdf.setTextColor(31, 41, 55);
