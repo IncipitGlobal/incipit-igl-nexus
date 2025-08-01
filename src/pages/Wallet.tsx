@@ -16,9 +16,57 @@ const Wallet = () => {
   const [activeTab, setActiveTab] = useState("balance");
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
   const [brmTokens, setBrmTokens] = useState<any[]>([
-    { id: "brm-1", name: "Golden Dragon", symbol: "GDR", balance: 250, icon: "🐉" },
-    { id: "brm-2", name: "Silver Phoenix", symbol: "SPX", balance: 500, icon: "🦅" },
-    { id: "brm-3", name: "Bronze Tiger", symbol: "BTG", balance: 100, icon: "🐯" }
+    { 
+      id: "brm-1", 
+      name: "Golden Dragon", 
+      symbol: "GDR", 
+      balance: 250, 
+      icon: "🐉",
+      priceHistory: [
+        { date: '1 week ago', value: 0.22 },
+        { date: '6 days ago', value: 0.24 },
+        { date: '5 days ago', value: 0.23 },
+        { date: '4 days ago', value: 0.25 },
+        { date: '3 days ago', value: 0.26 },
+        { date: '2 days ago', value: 0.27 },
+        { date: 'Yesterday', value: 0.25 },
+        { date: 'Today', value: 0.25 }
+      ]
+    },
+    { 
+      id: "brm-2", 
+      name: "Silver Phoenix", 
+      symbol: "SPX", 
+      balance: 500, 
+      icon: "🦅",
+      priceHistory: [
+        { date: '1 week ago', value: 0.23 },
+        { date: '6 days ago', value: 0.25 },
+        { date: '5 days ago', value: 0.24 },
+        { date: '4 days ago', value: 0.26 },
+        { date: '3 days ago', value: 0.25 },
+        { date: '2 days ago', value: 0.24 },
+        { date: 'Yesterday', value: 0.25 },
+        { date: 'Today', value: 0.25 }
+      ]
+    },
+    { 
+      id: "brm-3", 
+      name: "Bronze Tiger", 
+      symbol: "BTG", 
+      balance: 100, 
+      icon: "🐯",
+      priceHistory: [
+        { date: '1 week ago', value: 0.24 },
+        { date: '6 days ago', value: 0.26 },
+        { date: '5 days ago', value: 0.25 },
+        { date: '4 days ago', value: 0.27 },
+        { date: '3 days ago', value: 0.26 },
+        { date: '2 days ago', value: 0.25 },
+        { date: 'Yesterday', value: 0.24 },
+        { date: 'Today', value: 0.25 }
+      ]
+    }
   ]);
   
   const [transactions, setTransactions] = useState<any[]>([

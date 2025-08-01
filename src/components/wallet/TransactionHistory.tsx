@@ -1,8 +1,10 @@
 
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowUpRight, ArrowDownLeft, RefreshCcw, Plus, Eye } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, RefreshCcw, Plus, Eye, Calendar, Search, Filter, TrendingUp, Activity } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
@@ -11,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 interface Transaction {
   id: string;
@@ -32,13 +35,48 @@ interface TransactionHistoryProps {
 const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions }) => {
   const [filter, setFilter] = useState("");
   const [tokenFilter, setTokenFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+  const [viewMode, setViewMode] = useState<"list" | "analytics">("list");
   
   const filteredTransactions = transactions.filter(tx => {
     if (filter && !tx.type.includes(filter)) return false;
     if (tokenFilter && tx.token !== tokenFilter) return false;
+    if (searchQuery && !getTransactionLabel(tx).toLowerCase().includes(searchQuery.toLowerCase()) && 
+        !tx.token.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
   });
+
+  // Analytics data
+  const transactionsByType = transactions.reduce((acc, tx) => {
+    acc[tx.type] = (acc[tx.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const transactionsByToken = transactions.reduce((acc, tx) => {
+    acc[tx.token] = (acc[tx.token] || 0) + tx.amount;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const chartDataByType = Object.entries(transactionsByType).map(([type, count]) => ({
+    type: type.charAt(0).toUpperCase() + type.slice(1),
+    count
+  }));
+
+  const chartDataByToken = Object.entries(transactionsByToken).map(([token, amount]) => ({
+    token,
+    amount
+  }));
+
+  const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--muted))'];
+
+  // Recent activity (last 7 days)
+  const recentActivity = transactions.filter(tx => {
+    const txDate = new Date(tx.timestamp);
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    return txDate >= sevenDaysAgo;
+  }).length;
   
   const getTransactionIcon = (type: string) => {
     switch (type) {
@@ -84,81 +122,233 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
   const uniqueTokens = Array.from(new Set(transactions.map(tx => tx.token)));
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle>Transaction History</CardTitle>
-        <CardDescription>View your recent token transactions</CardDescription>
-      </CardHeader>
-      
-      <CardContent>
-        <div className="flex flex-wrap gap-2 mb-4">
-          <div className="flex-1 min-w-[120px]">
-            <Select value={filter} onValueChange={setFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="All types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All types</SelectItem>
-                <SelectItem value="send">Sent</SelectItem>
-                <SelectItem value="receive">Received</SelectItem>
-                <SelectItem value="exchange">Exchange</SelectItem>
-                <SelectItem value="topup">Top up</SelectItem>
-                <SelectItem value="donate">Donations</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="flex-1 min-w-[120px]">
-            <Select value={tokenFilter} onValueChange={setTokenFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="All tokens" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All tokens</SelectItem>
-                {uniqueTokens.map(token => (
-                  <SelectItem key={token} value={token}>{token}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+    <div className="space-y-6">
+      {/* Transaction Analytics Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="bg-gradient-to-br from-primary/10 to-background">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" />
+              <div className="text-sm font-medium">Total Transactions</div>
+            </div>
+            <div className="text-2xl font-bold mt-2">{transactions.length}</div>
+          </CardContent>
+        </Card>
         
-        <div className="space-y-2">
-          {filteredTransactions.length > 0 ? (
-            filteredTransactions.map(tx => (
-              <div 
-                key={tx.id} 
-                className="flex items-center justify-between p-3 rounded-md border hover:bg-muted transition-colors cursor-pointer"
-                onClick={() => setSelectedTransaction(tx)}
+        <Card className="bg-gradient-to-br from-emerald-500/10 to-background">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-emerald-600" />
+              <div className="text-sm font-medium">Recent Activity</div>
+            </div>
+            <div className="text-2xl font-bold mt-2">{recentActivity}</div>
+            <div className="text-xs text-muted-foreground">Last 7 days</div>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-gradient-to-br from-amber-500/10 to-background">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <RefreshCcw className="h-4 w-4 text-amber-600" />
+              <div className="text-sm font-medium">Exchanges</div>
+            </div>
+            <div className="text-2xl font-bold mt-2">{transactionsByType.exchange || 0}</div>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-gradient-to-br from-purple-500/10 to-background">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Plus className="h-4 w-4 text-purple-600" />
+              <div className="text-sm font-medium">Top-ups</div>
+            </div>
+            <div className="text-2xl font-bold mt-2">{transactionsByType.topup || 0}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="pb-4">
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Transaction History
+              </CardTitle>
+              <CardDescription>View and analyze your token transactions</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant={viewMode === "list" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setViewMode("list")}
               >
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 rounded-full bg-muted">
-                    {getTransactionIcon(tx.type)}
-                  </div>
-                  <div>
-                    <div className="font-medium">{getTransactionLabel(tx)}</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(tx.timestamp)}</div>
-                  </div>
+                List
+              </Button>
+              <Button
+                variant={viewMode === "analytics" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setViewMode("analytics")}
+              >
+                Analytics
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        
+        <CardContent>
+          {viewMode === "list" ? (
+            <>
+              <div className="flex flex-wrap gap-2 mb-4">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search transactions..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Badge variant="outline">{tx.token}</Badge>
-                  <div className={`w-2 h-2 rounded-full ${getStatusColor(tx.status)}`}></div>
+                
+                <div className="flex-1 min-w-[120px]">
+                  <Select value={filter} onValueChange={setFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All types" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All types</SelectItem>
+                      <SelectItem value="send">Sent</SelectItem>
+                      <SelectItem value="receive">Received</SelectItem>
+                      <SelectItem value="exchange">Exchange</SelectItem>
+                      <SelectItem value="topup">Top up</SelectItem>
+                      <SelectItem value="donate">Donations</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex-1 min-w-[120px]">
+                  <Select value={tokenFilter} onValueChange={setTokenFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All tokens" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All tokens</SelectItem>
+                      {uniqueTokens.map(token => (
+                        <SelectItem key={token} value={token}>{token}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-            ))
+              
+              <div className="space-y-2">
+                {filteredTransactions.length > 0 ? (
+                  filteredTransactions.map(tx => (
+                    <div 
+                      key={tx.id} 
+                      className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors cursor-pointer"
+                      onClick={() => setSelectedTransaction(tx)}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="p-2 rounded-full bg-muted">
+                          {getTransactionIcon(tx.type)}
+                        </div>
+                        <div>
+                          <div className="font-medium">{getTransactionLabel(tx)}</div>
+                          <div className="text-xs text-muted-foreground">{formatDate(tx.timestamp)}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="text-right">
+                          <div className="font-semibold">{tx.amount} {tx.token}</div>
+                          <div className="text-xs text-muted-foreground">
+                            ~${(tx.amount * (tx.token === 'IGL' ? 0.05 : 0.25)).toFixed(2)}
+                          </div>
+                        </div>
+                        <Badge variant="outline">{tx.token}</Badge>
+                        <div className={`w-2 h-2 rounded-full ${getStatusColor(tx.status)}`}></div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-muted-foreground">No transactions found</p>
+                    <p className="text-sm text-muted-foreground">Try adjusting your search or filters</p>
+                  </div>
+                )}
+              </div>
+            </>
           ) : (
-            <div className="text-center py-6">
-              <p className="text-muted-foreground">No transactions found with the selected filters</p>
+            <div className="space-y-6">
+              {/* Analytics Charts */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm">Transactions by Type</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-64">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={chartDataByType}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            label={({ type, percent }) => `${type} (${(percent * 100).toFixed(0)}%)`}
+                            outerRadius={80}
+                            fill="#8884d8"
+                            dataKey="count"
+                          >
+                            {chartDataByType.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm">Volume by Token</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-64">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={chartDataByToken}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                          <XAxis dataKey="token" />
+                          <YAxis />
+                          <Tooltip 
+                            contentStyle={{
+                              backgroundColor: 'hsl(var(--card))',
+                              border: '1px solid hsl(var(--border))',
+                              borderRadius: '6px'
+                            }}
+                          />
+                          <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           )}
-        </div>
-      </CardContent>
-      
+        </CardContent>
+      </Card>
       {/* Transaction Details Dialog */}
       <Dialog open={!!selectedTransaction} onOpenChange={() => setSelectedTransaction(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Transaction Details</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              {selectedTransaction && getTransactionIcon(selectedTransaction.type)}
+              Transaction Details
+            </DialogTitle>
             <DialogDescription>
               {selectedTransaction && formatDate(selectedTransaction.timestamp)}
             </DialogDescription>
@@ -166,50 +356,70 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
           
           {selectedTransaction && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <div className="font-medium">Transaction ID</div>
-                <div className="truncate">{selectedTransaction.id}</div>
+              <div className="bg-muted/50 p-4 rounded-lg">
+                <div className="text-center">
+                  <div className="text-2xl font-bold">
+                    {selectedTransaction.amount} {selectedTransaction.token}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    ~${(selectedTransaction.amount * (selectedTransaction.token === 'IGL' ? 0.05 : 0.25)).toFixed(2)} USD
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="font-medium text-muted-foreground">Transaction ID</div>
+                  <div className="truncate font-mono">{selectedTransaction.id}</div>
+                </div>
                 
-                <div className="font-medium">Type</div>
-                <div className="capitalize">{selectedTransaction.type}</div>
+                <div>
+                  <div className="font-medium text-muted-foreground">Type</div>
+                  <div className="capitalize">{selectedTransaction.type}</div>
+                </div>
                 
-                <div className="font-medium">Token</div>
-                <div>{selectedTransaction.token}</div>
+                <div>
+                  <div className="font-medium text-muted-foreground">Status</div>
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${getStatusColor(selectedTransaction.status)}`}></div>
+                    <span className="capitalize">{selectedTransaction.status}</span>
+                  </div>
+                </div>
                 
-                <div className="font-medium">Amount</div>
-                <div>{selectedTransaction.amount}</div>
+                <div>
+                  <div className="font-medium text-muted-foreground">Network Fee</div>
+                  <div>$0.001</div>
+                </div>
                 
                 {selectedTransaction.from && (
-                  <>
-                    <div className="font-medium">From</div>
-                    <div>{selectedTransaction.from}</div>
-                  </>
+                  <div className="col-span-2">
+                    <div className="font-medium text-muted-foreground">From</div>
+                    <div className="truncate">{selectedTransaction.from}</div>
+                  </div>
                 )}
                 
                 {selectedTransaction.to && (
-                  <>
-                    <div className="font-medium">To</div>
-                    <div>{selectedTransaction.to}</div>
-                  </>
+                  <div className="col-span-2">
+                    <div className="font-medium text-muted-foreground">To</div>
+                    <div className="truncate">{selectedTransaction.to}</div>
+                  </div>
                 )}
-                
-                <div className="font-medium">Status</div>
-                <div className="capitalize">{selectedTransaction.status}</div>
               </div>
               
               <div className="pt-4 border-t">
-                <button 
-                  className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium"
+                <Button 
+                  variant="outline"
+                  className="w-full"
                   onClick={() => setSelectedTransaction(null)}
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
-    </Card>
+    </div>
   );
 };
 
