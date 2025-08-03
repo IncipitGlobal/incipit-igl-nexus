@@ -1,20 +1,57 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { 
   Wallet, 
   ArrowRight,
   ArrowLeft,
   Clock,
+  TrendingUp,
+  Plus,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "react-router-dom";
 
 const ProfileWallet: React.FC = () => {
   const { user, updateIglBalance } = useUser();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("overview");
+  
+  // Mock BRM tokens data - in real app this would come from API
+  const brmTokens = [
+    { 
+      id: "brm-1", 
+      name: "Golden Dragon", 
+      symbol: "GDR", 
+      balance: 250, 
+      icon: "🐉",
+      value: 62.5 // 250 * 0.25 USD
+    },
+    { 
+      id: "brm-2", 
+      name: "Silver Phoenix", 
+      symbol: "SPX", 
+      balance: 500, 
+      icon: "🦅",
+      value: 125 // 500 * 0.25 USD
+    },
+    { 
+      id: "brm-3", 
+      name: "Bronze Tiger", 
+      symbol: "BTG", 
+      balance: 100, 
+      icon: "🐯",
+      value: 25 // 100 * 0.25 USD
+    }
+  ];
+  
+  const totalBrmValue = brmTokens.reduce((sum, token) => sum + token.value, 0);
+  const iglValue = (user?.iglBalance || 0) * 1; // Assuming 1 IGL = 1 USD
+  const totalPortfolioValue = iglValue + totalBrmValue;
   
   const handleTopUp = () => {
     if (user) {
@@ -70,122 +107,191 @@ const ProfileWallet: React.FC = () => {
   
   return (
     <div className="space-y-6">
-      <div className="flex items-center">
+      <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Wallet className="size-5 text-purple-600" />
+          <Wallet className="size-5 text-primary" />
           My Wallet
         </h2>
+        <Link to="/dashboard/wallet">
+          <Button variant="outline" size="sm">
+            <Plus className="h-4 w-4 mr-2" />
+            Full Wallet
+          </Button>
+        </Link>
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="bg-gradient-to-br from-[#9b87f5] to-[#7c4dff] text-white">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-medium text-white/80">IGL Balance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col">
-              <p className="text-4xl font-semibold">{user?.iglBalance?.toLocaleString() || 0}</p>
-              <p className="text-sm mt-2 text-white/70">Incipit Global Liquidity</p>
-              
-              <div className="mt-6 flex gap-2">
-                <Button 
-                  onClick={handleTopUp} 
-                  variant="outline" 
-                  className="bg-white/20 border-white/40 hover:bg-white/30 text-white"
-                >
-                  Top Up
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="bg-white/20 border-white/40 hover:bg-white/30 text-white"
-                >
-                  Transfer
-                </Button>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid grid-cols-3 w-full">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="assets">Assets</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+          {/* Portfolio Summary */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                Portfolio Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="text-center p-4 bg-primary/5 rounded-lg">
+                  <p className="text-2xl font-bold text-primary">${totalPortfolioValue.toFixed(2)}</p>
+                  <p className="text-sm text-muted-foreground">Total Value</p>
+                </div>
+                <div className="text-center p-4 bg-accent/5 rounded-lg">
+                  <p className="text-2xl font-bold text-accent">{user?.iglBalance?.toLocaleString() || 0}</p>
+                  <p className="text-sm text-muted-foreground">IGL Tokens</p>
+                </div>
+                <div className="text-center p-4 bg-secondary/5 rounded-lg">
+                  <p className="text-2xl font-bold text-secondary-foreground">{brmTokens.length}</p>
+                  <p className="text-sm text-muted-foreground">BRM Types</p>
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="bg-gradient-to-br from-[#2dd4bf] to-[#0d9488] text-white">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-medium text-white/80">BRM Balance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col">
-              <p className="text-4xl font-semibold">250</p>
-              <p className="text-sm mt-2 text-white/70">Brand Rights Management</p>
-              
-              <div className="mt-6 flex gap-2">
-                <Button 
-                  variant="outline" 
-                  className="bg-white/20 border-white/40 hover:bg-white/30 text-white"
-                >
-                  Convert
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="bg-white/20 border-white/40 hover:bg-white/30 text-white"
-                >
-                  View Rights
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <div className="rounded-lg border">
-        <div className="bg-gray-50 p-4">
-          <h3 className="text-lg font-medium">Recent Transactions</h3>
-        </div>
-        
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {transactions.map((transaction) => (
-              <TableRow key={transaction.id}>
-                <TableCell className="font-medium">{transaction.date}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {transaction.type === 'incoming' ? (
-                      <ArrowRight className="size-4 text-green-500" />
-                    ) : (
-                      <ArrowLeft className="size-4 text-amber-500" />
-                    )}
-                    {transaction.description}
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-medium">IGL Balance</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col">
+                  <p className="text-3xl font-semibold">{user?.iglBalance?.toLocaleString() || 0}</p>
+                  <p className="text-sm mt-1 text-muted-foreground">≈ ${iglValue.toFixed(2)} USD</p>
+                  
+                  <div className="mt-4 flex gap-2">
+                    <Button 
+                      onClick={handleTopUp} 
+                      variant="outline" 
+                      size="sm"
+                    >
+                      Top Up
+                    </Button>
+                    <Link to="/dashboard/wallet">
+                      <Button variant="outline" size="sm">
+                        Transfer
+                      </Button>
+                    </Link>
                   </div>
-                </TableCell>
-                <TableCell className={transaction.type === 'incoming' ? 'text-green-600' : 'text-amber-600'}>
-                  {transaction.type === 'incoming' ? '+' : '-'}{transaction.amount} {transaction.currency}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-1">
-                    {transaction.status === 'processing' ? (
-                      <>
-                        <Clock className="size-3 text-amber-500" />
-                        <span className="text-amber-500">Processing</span>
-                      </>
-                    ) : (
-                      <span className="text-green-600">Completed</span>
-                    )}
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-br from-accent/10 to-accent/5">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-medium">BRM Portfolio</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col">
+                  <p className="text-3xl font-semibold">{brmTokens.reduce((sum, token) => sum + token.balance, 0).toLocaleString()}</p>
+                  <p className="text-sm mt-1 text-muted-foreground">≈ ${totalBrmValue.toFixed(2)} USD</p>
+                  
+                  <div className="mt-4 flex gap-2">
+                    <Link to="/dashboard/wallet">
+                      <Button variant="outline" size="sm">
+                        Exchange
+                      </Button>
+                    </Link>
+                    <Button variant="outline" size="sm">
+                      View Rights
+                    </Button>
                   </div>
-                </TableCell>
-              </TableRow>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="assets" className="space-y-4">
+          <div className="grid gap-4">
+            {brmTokens.map((token) => (
+              <Card key={token.id}>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{token.icon}</span>
+                      <div>
+                        <h3 className="font-medium">{token.name}</h3>
+                        <p className="text-sm text-muted-foreground">{token.symbol}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">{token.balance.toLocaleString()}</p>
+                      <p className="text-sm text-muted-foreground">${token.value.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
-          </TableBody>
-        </Table>
-        
-        <div className="p-4 border-t">
-          <Button variant="outline" size="sm" className="ml-auto">View All Transactions</Button>
-        </div>
-      </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="history" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Transactions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {transactions.slice(0, 5).map((transaction) => (
+                    <TableRow key={transaction.id}>
+                      <TableCell className="font-medium">{transaction.date}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {transaction.type === 'incoming' ? (
+                            <ArrowRight className="size-4 text-green-500" />
+                          ) : (
+                            <ArrowLeft className="size-4 text-amber-500" />
+                          )}
+                          {transaction.description}
+                        </div>
+                      </TableCell>
+                      <TableCell className={transaction.type === 'incoming' ? 'text-green-600' : 'text-amber-600'}>
+                        {transaction.type === 'incoming' ? '+' : '-'}{transaction.amount} {transaction.currency}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {transaction.status === 'processing' ? (
+                            <>
+                              <Clock className="size-3 text-amber-500" />
+                              <span className="text-amber-500 text-sm">Processing</span>
+                            </>
+                          ) : (
+                            <span className="text-green-600 text-sm">Completed</span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              
+              <div className="mt-4 text-center">
+                <Link to="/dashboard/wallet">
+                  <Button variant="outline" size="sm">
+                    View All Transactions
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

@@ -204,20 +204,33 @@ const TokenExchange: React.FC<TokenExchangeProps> = ({ iglBalance, brmTokens, on
         </div>
       </CardContent>
       <CardFooter>
-        <Button 
-          onClick={handleExchange} 
-          className="w-full"
-          disabled={
-            !fromToken || 
-            !toToken || 
-            !amount || 
-            parseFloat(amount) <= 0 || 
-            parseFloat(amount) > getMaxAmount()
-          }
-        >
-          <ArrowRightLeft className="mr-2 h-4 w-4" />
-          Exchange Tokens
-        </Button>
+        <div className="space-y-4">
+          <Button 
+            onClick={handleExchange} 
+            className="w-full"
+            disabled={
+              !fromToken || 
+              !toToken || 
+              !amount || 
+              parseFloat(amount) <= 0 || 
+              parseFloat(amount) > getMaxAmount()
+            }
+          >
+            <ArrowRightLeft className="mr-2 h-4 w-4" />
+            Exchange Tokens
+          </Button>
+          
+          {amount && parseFloat(amount) > getMaxAmount() && (
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <p className="text-sm text-destructive font-medium">
+                Insufficient Balance
+              </p>
+              <p className="text-xs text-destructive/80 mt-1">
+                You only have {getMaxAmount().toLocaleString()} {fromToken} available. Please reduce the amount or select a different token.
+              </p>
+            </div>
+          )}
+        </div>
       </CardFooter>
     </Card>
   );

@@ -176,6 +176,17 @@ const TokenTransfer: React.FC<TokenTransferProps> = ({ iglBalance, brmTokens, on
             >
               {transferType === "send" ? "Send Tokens" : "Donate Tokens"}
             </Button>
+            
+            {parseFloat(amount) > getMaxBalance() && (
+              <div className="mt-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+                <p className="text-sm text-destructive font-medium">
+                  Insufficient Balance
+                </p>
+                <p className="text-xs text-destructive/80 mt-1">
+                  You only have {getMaxBalance().toLocaleString()} {selectedToken} available. Please reduce the amount or top up your wallet.
+                </p>
+              </div>
+            )}
           </form>
         </Tabs>
       </CardContent>

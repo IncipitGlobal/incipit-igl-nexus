@@ -9,6 +9,7 @@ import TokenTransfer from "@/components/wallet/TokenTransfer";
 import TransactionHistory from "@/components/wallet/TransactionHistory";
 import TopUpModal from "@/components/wallet/TopUpModal";
 import TokenExchange from "@/components/wallet/TokenExchange";
+import WalletGuide from "@/components/wallet/WalletGuide";
 
 const Wallet = () => {
   const { toast } = useToast();
@@ -300,11 +301,12 @@ const Wallet = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid grid-cols-4 md:w-[400px]">
+        <TabsList className="grid grid-cols-5 md:w-[500px]">
           <TabsTrigger value="balance">Balance</TabsTrigger>
           <TabsTrigger value="transfer">Transfer</TabsTrigger>
           <TabsTrigger value="exchange">Exchange</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="guide">Guide</TabsTrigger>
         </TabsList>
 
         <TabsContent value="balance" className="space-y-4">
@@ -333,6 +335,10 @@ const Wallet = () => {
 
         <TabsContent value="history" className="space-y-4">
           <TransactionHistory transactions={transactions} />
+        </TabsContent>
+
+        <TabsContent value="guide" className="space-y-4">
+          <WalletGuide />
         </TabsContent>
       </Tabs>
       
