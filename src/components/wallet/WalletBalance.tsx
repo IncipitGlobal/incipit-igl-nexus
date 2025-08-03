@@ -1,9 +1,10 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowUpCircle, ArrowDownCircle, BarChart3, TrendingUp } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import IGLAnalytics from "./IGLAnalytics";
 
 interface WalletBalanceProps {
   iglBalance: number;
@@ -19,6 +20,7 @@ interface WalletBalanceProps {
 }
 
 const WalletBalance: React.FC<WalletBalanceProps> = ({ iglBalance, brmTokens, onTopUp }) => {
+  const [showAnalytics, setShowAnalytics] = useState(false);
   // Mock IGL price history data
   const iglPriceHistory = [
     { date: '1 week ago', value: 0.045 },
@@ -112,7 +114,7 @@ const WalletBalance: React.FC<WalletBalanceProps> = ({ iglBalance, brmTokens, on
                 <ArrowUpCircle className="h-4 w-4 mr-2" />
                 Top Up
               </Button>
-              <Button variant="outline" className="flex-1">
+              <Button onClick={() => setShowAnalytics(true)} variant="outline" className="flex-1">
                 <BarChart3 className="h-4 w-4 mr-2" />
                 Analytics
               </Button>
@@ -178,6 +180,12 @@ const WalletBalance: React.FC<WalletBalanceProps> = ({ iglBalance, brmTokens, on
           </CardContent>
         </Card>
       </div>
+      
+      <IGLAnalytics 
+        iglBalance={iglBalance}
+        isOpen={showAnalytics}
+        onClose={() => setShowAnalytics(false)}
+      />
     </div>
   );
 };

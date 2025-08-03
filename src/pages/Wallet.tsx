@@ -10,6 +10,7 @@ import TransactionHistory from "@/components/wallet/TransactionHistory";
 import TopUpModal from "@/components/wallet/TopUpModal";
 import TokenExchange from "@/components/wallet/TokenExchange";
 import WalletGuide from "@/components/wallet/WalletGuide";
+import TradingPlatform from "@/components/wallet/TradingPlatform";
 
 const Wallet = () => {
   const { toast } = useToast();
@@ -301,10 +302,11 @@ const Wallet = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid grid-cols-5 md:w-[500px]">
+        <TabsList className="grid grid-cols-6 md:w-[600px]">
           <TabsTrigger value="balance">Balance</TabsTrigger>
           <TabsTrigger value="transfer">Transfer</TabsTrigger>
           <TabsTrigger value="exchange">Exchange</TabsTrigger>
+          <TabsTrigger value="trading">Trading</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="guide">Guide</TabsTrigger>
         </TabsList>
@@ -330,6 +332,14 @@ const Wallet = () => {
             iglBalance={user?.iglBalance || 0}
             brmTokens={brmTokens}
             onExchange={handleExchangeTokens}
+          />
+        </TabsContent>
+        
+        <TabsContent value="trading" className="space-y-4">
+          <TradingPlatform
+            iglBalance={user?.iglBalance || 0}
+            brmTokens={brmTokens}
+            onTrade={handleTokenTransfer}
           />
         </TabsContent>
 
