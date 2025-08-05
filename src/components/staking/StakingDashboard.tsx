@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { TrendingUp, TrendingDown, Coins, Clock, Users, DollarSign } from "lucide-react";
+import { TrendingUp, TrendingDown, Coins, Clock, Users, DollarSign, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -233,14 +233,23 @@ const StakingDashboard: React.FC<StakingDashboardProps> = ({ onNavigate }) => {
                   Unstake Tokens
                 </Button>
                 <Button 
-                  onClick={() => onNavigate('rewards')} 
-                  variant="outline" 
-                  className="w-full"
-                  size="lg"
-                >
-                  <DollarSign className="mr-2 h-4 w-4" />
-                  View Rewards
-                </Button>
+                   onClick={() => onNavigate('rewards')} 
+                   variant="outline" 
+                   className="w-full"
+                   size="lg"
+                 >
+                   <DollarSign className="mr-2 h-4 w-4" />
+                   View Rewards
+                 </Button>
+                 <Button 
+                   onClick={() => onNavigate('history')} 
+                   variant="outline" 
+                   className="w-full"
+                   size="lg"
+                 >
+                   <Activity className="mr-2 h-4 w-4" />
+                   Staking History
+                 </Button>
               </CardContent>
             </Card>
 

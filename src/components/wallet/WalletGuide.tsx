@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Coins, Heart, ArrowRightLeft, TrendingUp, Gift, Zap, Shield, Star } from "lucide-react";
+import { Coins, Heart, ArrowRightLeft, TrendingUp, Gift, Zap, Shield, Star, Target, Lock, Percent } from "lucide-react";
 
 const WalletGuide = () => {
   return (
@@ -38,8 +38,10 @@ const WalletGuide = () => {
                   <li>• Complete verification processes</li>
                   <li>• Participate in co-creation projects</li>
                   <li>• Provide services on the platform</li>
-                  <li>• Exchange BRM tokens</li>
-                  <li>• Purchase through top-up</li>
+                   <li>• Exchange BRM tokens</li>
+                   <li>• Purchase through top-up</li>
+                   <li>• Earn staking rewards</li>
+                   <li>• Complete brand missions</li>
                 </ul>
               </div>
               
@@ -49,9 +51,11 @@ const WalletGuide = () => {
                   <li>• Access premium platform features</li>
                   <li>• Pay for IP registration services</li>
                   <li>• Purchase BRM tokens</li>
-                  <li>• Transfer to other users</li>
-                  <li>• Donate to organizations</li>
-                  <li>• License intellectual properties</li>
+                   <li>• Transfer to other users</li>
+                   <li>• Donate to organizations</li>
+                   <li>• License intellectual properties</li>
+                   <li>• Stake for passive income</li>
+                   <li>• Trade on the marketplace</li>
                 </ul>
               </div>
             </div>
@@ -91,8 +95,10 @@ const WalletGuide = () => {
                   <li>• Access exclusive features</li>
                   <li>• Exchange for IGL tokens</li>
                   <li>• Transfer to other users</li>
-                  <li>• Stake for additional rewards</li>
-                  <li>• Trade in secondary markets</li>
+                   <li>• Stake for additional rewards</li>
+                   <li>• Trade in secondary markets</li>
+                   <li>• Complete fan missions</li>
+                   <li>• Access brand-exclusive features</li>
                 </ul>
               </div>
             </div>
@@ -107,7 +113,7 @@ const WalletGuide = () => {
               Wallet Features
             </h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               <Card className="p-4">
                 <div className="flex items-center gap-3 mb-2">
                   <ArrowRightLeft className="h-5 w-5 text-primary" />
@@ -128,15 +134,45 @@ const WalletGuide = () => {
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <Shield className="h-5 w-5 text-green-600" />
-                  <h4 className="font-medium">Secure Storage</h4>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Your tokens are secured with advanced encryption and blockchain technology.
-                </p>
-              </Card>
+               <Card className="p-4">
+                 <div className="flex items-center gap-3 mb-2">
+                   <Shield className="h-5 w-5 text-green-600" />
+                   <h4 className="font-medium">Secure Storage</h4>
+                 </div>
+                 <p className="text-sm text-muted-foreground">
+                   Your tokens are secured with advanced encryption and blockchain technology.
+                 </p>
+               </Card>
+               
+               <Card className="p-4">
+                 <div className="flex items-center gap-3 mb-2">
+                   <Target className="h-5 w-5 text-orange-600" />
+                   <h4 className="font-medium">Staking</h4>
+                 </div>
+                 <p className="text-sm text-muted-foreground">
+                   Earn passive income by staking your IGL and BRM tokens.
+                 </p>
+               </Card>
+               
+               <Card className="p-4">
+                 <div className="flex items-center gap-3 mb-2">
+                   <Gift className="h-5 w-5 text-pink-600" />
+                   <h4 className="font-medium">Missions</h4>
+                 </div>
+                 <p className="text-sm text-muted-foreground">
+                   Complete brand missions to earn BRM tokens and rewards.
+                 </p>
+               </Card>
+               
+               <Card className="p-4">
+                 <div className="flex items-center gap-3 mb-2">
+                   <TrendingUp className="h-5 w-5 text-blue-600" />
+                   <h4 className="font-medium">Trading</h4>
+                 </div>
+                 <p className="text-sm text-muted-foreground">
+                   Trade tokens with other users on our secure marketplace.
+                 </p>
+               </Card>
             </div>
           </div>
 
@@ -170,15 +206,35 @@ const WalletGuide = () => {
                 </div>
               </div>
               
-              <div className="flex gap-3 p-3 bg-green-50 rounded-lg">
-                <Shield className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                <div>
-                  <h4 className="font-medium text-sm">Security Best Practices</h4>
-                  <p className="text-xs text-muted-foreground">
-                    Always verify recipient addresses before transfers and keep your account credentials secure.
-                  </p>
-                </div>
-              </div>
+               <div className="flex gap-3 p-3 bg-green-50 rounded-lg">
+                 <Shield className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Security Best Practices</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Always verify recipient addresses before transfers and keep your account credentials secure.
+                   </p>
+                 </div>
+               </div>
+               
+               <div className="flex gap-3 p-3 bg-orange-50 rounded-lg">
+                 <Target className="h-5 w-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Staking Strategy</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Consider staking 20-30% of your portfolio for consistent passive income while maintaining liquidity.
+                   </p>
+                 </div>
+               </div>
+               
+               <div className="flex gap-3 p-3 bg-purple-50 rounded-lg">
+                 <Gift className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Mission Rewards</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Complete daily and weekly brand missions to maximize your BRM token earnings and unlock exclusive content.
+                   </p>
+                 </div>
+               </div>
             </div>
           </div>
         </CardContent>

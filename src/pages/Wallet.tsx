@@ -12,11 +12,26 @@ import TokenExchange from "@/components/wallet/TokenExchange";
 import WalletGuide from "@/components/wallet/WalletGuide";
 import TradingPlatform from "@/components/wallet/TradingPlatform";
 import StakingApp from "@/components/staking/StakingApp";
+import MissionRewards from "@/components/wallet/MissionRewards";
 
 const Wallet = () => {
   const { toast } = useToast();
   const { user, updateIglBalance } = useUser();
   const [activeTab, setActiveTab] = useState("balance");
+
+  // Listen for navigation events from other components
+  useEffect(() => {
+    const handleNavigateToStaking = () => setActiveTab("staking");
+    const handleNavigateToTrading = () => setActiveTab("trading");
+    
+    window.addEventListener('navigate-to-staking', handleNavigateToStaking);
+    window.addEventListener('navigate-to-trading', handleNavigateToTrading);
+    
+    return () => {
+      window.removeEventListener('navigate-to-staking', handleNavigateToStaking);
+      window.removeEventListener('navigate-to-trading', handleNavigateToTrading);
+    };
+  }, []);
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
   const [brmTokens, setBrmTokens] = useState<any[]>([
     { 
@@ -303,12 +318,13 @@ const Wallet = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid grid-cols-7 md:w-[700px]">
+        <TabsList className="grid grid-cols-4 md:grid-cols-8 md:w-[800px]">
           <TabsTrigger value="balance">Balance</TabsTrigger>
           <TabsTrigger value="transfer">Transfer</TabsTrigger>
           <TabsTrigger value="exchange">Exchange</TabsTrigger>
           <TabsTrigger value="trading">Trading</TabsTrigger>
           <TabsTrigger value="staking">Staking</TabsTrigger>
+          <TabsTrigger value="missions">Missions</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="guide">Guide</TabsTrigger>
         </TabsList>
@@ -350,6 +366,10 @@ const Wallet = () => {
             iglBalance={user?.iglBalance || 0}
             brmTokens={brmTokens}
           />
+        </TabsContent>
+
+        <TabsContent value="missions" className="space-y-4">
+          <MissionRewards />
         </TabsContent>
 
         <TabsContent value="history" className="space-y-4">

@@ -343,9 +343,17 @@ const IGLAnalytics: React.FC<IGLAnalyticsProps> = ({ iglBalance, isOpen, onClose
                       <div className="font-medium">Stake 300 IGL tokens</div>
                       <div className="text-sm text-muted-foreground">Earn passive income with 12.5% APY</div>
                     </div>
-                    <Button size="sm" className="ml-auto">
-                      Stake Now
-                    </Button>
+                     <Button 
+                       size="sm" 
+                       className="ml-auto"
+                       onClick={() => {
+                         // Navigate to staking tab
+                         window.dispatchEvent(new CustomEvent('navigate-to-staking'));
+                         onClose();
+                       }}
+                     >
+                       Stake Now
+                     </Button>
                   </div>
                   
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
@@ -354,9 +362,18 @@ const IGLAnalytics: React.FC<IGLAnalyticsProps> = ({ iglBalance, isOpen, onClose
                       <div className="font-medium">Set up DCA strategy</div>
                       <div className="text-sm text-muted-foreground">Buy $50 worth of IGL weekly</div>
                     </div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      Setup
-                    </Button>
+                     <Button 
+                       size="sm" 
+                       variant="outline" 
+                       className="ml-auto"
+                       onClick={() => {
+                         // Show DCA setup modal or navigate to trading
+                         window.dispatchEvent(new CustomEvent('navigate-to-trading'));
+                         onClose();
+                       }}
+                     >
+                       Setup
+                     </Button>
                   </div>
                 </CardContent>
               </Card>
