@@ -146,7 +146,18 @@ const ProfileCompanyInfo: React.FC = () => {
         <div className="rounded-lg border bg-card overflow-hidden">
           <div className="p-4 flex justify-between items-center bg-gray-50">
             <p className="text-sm font-medium">You have 3 team members registered</p>
-            <Button size="sm" variant="outline">Manage Team</Button>
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={() => {
+                toast({
+                  title: "Manage Team",
+                  description: "Team management functionality will be implemented soon. This will allow you to invite, edit roles, and manage team members.",
+                });
+              }}
+            >
+              Manage Team
+            </Button>
           </div>
           <div className="p-4">
             <div className="space-y-3">

@@ -246,6 +246,10 @@ const ProfileIPSearchHistory: React.FC<ProfileIPSearchHistoryProps> = ({ onAddTo
                       size="icon" 
                       className="h-8 w-8 text-gray-500 hover:text-purple-600" 
                       title="View details"
+                      onClick={() => {
+                        // Navigate to IP details page
+                        window.location.href = `/ip-registry/${ip.id}`;
+                      }}
                     >
                       <Eye className="size-4" />
                     </Button>
@@ -253,7 +257,11 @@ const ProfileIPSearchHistory: React.FC<ProfileIPSearchHistoryProps> = ({ onAddTo
                       variant="ghost" 
                       size="icon" 
                       className="h-8 w-8 text-gray-500 hover:text-purple-600"
-                      title="Comment" 
+                      title="Contact IP owner" 
+                      onClick={() => {
+                        // Open contact modal or form
+                        alert(`Contact feature for ${ip.title} will be implemented soon.`);
+                      }}
                     >
                       <MessageSquare className="size-4" />
                     </Button>

@@ -127,12 +127,21 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
         </div>
         
         <div className="space-y-4">
-          <div className="mb-6">
+            <div className="mb-6">
             <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
               <Settings className="size-4 text-purple-600" />
               Password Management
             </h3>
-            <Button variant="outline" className="w-full">
+            <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={() => {
+                toast({
+                  title: "Change Password",
+                  description: "Password change functionality will be implemented soon.",
+                });
+              }}
+            >
               Change Password
             </Button>
           </div>
@@ -155,10 +164,30 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
               </div>
               
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Update Picture",
+                      description: "Profile picture update functionality will be implemented soon.",
+                    });
+                  }}
+                >
                   Update Picture
                 </Button>
-                <Button variant="outline" size="sm" className="w-full">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Remove Picture",
+                      description: "Profile picture removal functionality will be implemented soon.",
+                    });
+                  }}
+                >
                   Remove
                 </Button>
               </div>
