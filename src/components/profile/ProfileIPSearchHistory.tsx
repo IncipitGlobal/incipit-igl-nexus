@@ -9,6 +9,7 @@ import {
   Filter,
   RefreshCw
 } from "lucide-react";
+import ContactIPOwnerModal from "./ContactIPOwnerModal";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,14 @@ interface IP {
   rank: number;
   revenue: number;
   searchCount: number;
+  owner?: {
+    name: string;
+    company?: string;
+    avatar?: string;
+    rating: number;
+    responseTime: string;
+    verificationType: "individual" | "business" | "verified";
+  };
 }
 
 interface ProfileIPSearchHistoryProps {
@@ -34,6 +43,8 @@ const ProfileIPSearchHistory: React.FC<ProfileIPSearchHistoryProps> = ({ onAddTo
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [selectedIPForContact, setSelectedIPForContact] = useState<(IP & { owner: any }) | null>(null);
   
   // Sample IP search history
   const ipSearchHistory: IP[] = [
@@ -259,8 +270,18 @@ const ProfileIPSearchHistory: React.FC<ProfileIPSearchHistoryProps> = ({ onAddTo
                       className="h-8 w-8 text-gray-500 hover:text-purple-600"
                       title="Contact IP owner" 
                       onClick={() => {
-                        // Open contact modal or form
-                        alert(`Contact feature for ${ip.title} will be implemented soon.`);
+                        setSelectedIPForContact({
+                          ...ip,
+                          owner: {
+                            name: "TechCorp Inc.",
+                            company: "Innovation Labs",
+                            avatar: "/placeholder.svg",
+                            rating: 4.8,
+                            responseTime: "2-4 hours",
+                            verificationType: "business" as const
+                          }
+                        });
+                        setContactModalOpen(true);
                       }}
                     >
                       <MessageSquare className="size-4" />
@@ -282,6 +303,22 @@ const ProfileIPSearchHistory: React.FC<ProfileIPSearchHistoryProps> = ({ onAddTo
           </div>
         )}
       </div>
+
+      {/* Contact IP Owner Modal */}
+      {selectedIPForContact && (
+        <ContactIPOwnerModal
+          isOpen={contactModalOpen}
+          onClose={() => {
+            setContactModalOpen(false);
+            setSelectedIPForContact(null);
+          }}
+          ipAsset={{
+            id: selectedIPForContact.id,
+            title: selectedIPForContact.title,
+            owner: selectedIPForContact.owner
+          }}
+        />
+      )}
     </div>
   );
 };

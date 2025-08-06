@@ -1,10 +1,8 @@
-
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
-  X, 
   Shield, 
   Eye, 
   Download, 
@@ -34,158 +32,149 @@ const RegistryCertificateModal: React.FC<RegistryCertificateModalProps> = ({
 
   if (!certificate) return null;
 
-  const handleVerify = () => {
-    setIsVerifying(true);
-    setTimeout(() => {
-      onVerify(certificate);
-      setIsVerifying(false);
-    }, 1000);
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'Copyright': return <Hash className="h-4 w-4" />;
-      case 'Trademark': return <FileText className="h-4 w-4" />;
-      case 'Creative Assets': return <Eye className="h-4 w-4" />;
-      default: return <FileText className="h-4 w-4" />;
-    }
-  };
-
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'Copyright': return 'bg-purple-100 text-purple-800';
-      case 'Trademark': return 'bg-orange-100 text-orange-800';
-      case 'Creative Assets': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="flex items-center space-x-2">
-              <Shield className="h-5 w-5 text-blue-600" />
-              <span>Certificate Details</span>
-            </DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="space-y-3 pb-4 border-b">
+          <DialogTitle className="flex items-center gap-2 text-xl">
+            <Shield className="h-6 w-6 text-primary" />
+            Certificate Details
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
-          {/* Certificate Image and Basic Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <img
-                src={certificate.thumbnail}
-                alt={certificate.title}
-                className="w-full h-64 object-cover rounded-lg border"
+        <div className="space-y-8">
+          {/* Hero Section with Certificate Image */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="relative">
+              <img 
+                src={certificate?.image || "/placeholder.svg"} 
+                alt={certificate?.title}
+                className="w-full h-80 object-cover rounded-xl border shadow-lg"
               />
-            </div>
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">{certificate.title}</h3>
-                <p className="text-gray-600">{certificate.description}</p>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Badge className={getTypeColor(certificate.type)}>
-                  {getTypeIcon(certificate.type)}
-                  <span className="ml-1">{certificate.type}</span>
+              <div className="absolute top-4 right-4 flex flex-col gap-2">
+                <Badge variant="default" className="bg-emerald-100 text-emerald-800 shadow-sm">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Creative Assets
                 </Badge>
-                {certificate.verified && (
-                  <Badge className="bg-green-100 text-green-800">
-                    <CheckCircle className="h-3 w-3 mr-1" />
-                    Verified
-                  </Badge>
-                )}
+                <Badge variant="secondary" className="bg-blue-100 text-blue-800 shadow-sm">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Verified
+                </Badge>
+              </div>
+            </div>
+
+            {/* Certificate Info */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground mb-2">
+                  {certificate?.title || "Revolutionary Mobile App Interface"}
+                </h2>
+                <p className="text-muted-foreground text-base leading-relaxed">
+                  {certificate?.description || "Innovative user interface design for mobile productivity applications"}
+                </p>
+              </div>
+
+              {/* Quick Info Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <User className="w-4 h-4" />
+                    Owner
+                  </div>
+                  <div className="font-semibold">TechCorp Inc.</div>
+                </div>
+                
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="w-4 h-4" />
+                    Registered
+                  </div>
+                  <div className="font-semibold">2024-01-20</div>
+                </div>
+                
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <FileText className="w-4 h-4" />
+                    Certificate #
+                  </div>
+                  <div className="font-semibold text-primary">CA-2024-001</div>
+                </div>
+                
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Globe className="w-4 h-4" />
+                    Country
+                  </div>
+                  <div className="font-semibold">United States</div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Certificate Details Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex items-center space-x-2 mb-2">
-                <User className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Owner</span>
+          {/* Technical Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Key className="w-5 h-5 text-blue-600" />
+                Verification Hash
+              </h3>
+              <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
+                <div className="font-mono text-sm text-blue-800 break-all">
+                  CERT-A7F9D2E8B5C3
+                </div>
               </div>
-              <p className="font-semibold text-gray-900">{certificate.owner}</p>
             </div>
 
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex items-center space-x-2 mb-2">
-                <Calendar className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Registered</span>
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Hash className="w-5 h-5 text-emerald-600" />
+                Digital Signature
+              </h3>
+              <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+                <div className="font-mono text-xs text-emerald-800 break-all">
+                  SHA256:a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6
+                </div>
               </div>
-              <p className="font-semibold text-gray-900">{certificate.mintedDate}</p>
-            </div>
-
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex items-center space-x-2 mb-2">
-                <FileText className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Certificate #</span>
-              </div>
-              <p className="font-semibold text-blue-600 font-mono text-sm">{certificate.certificateNumber}</p>
-            </div>
-
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex items-center space-x-2 mb-2">
-                <Globe className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Country</span>
-              </div>
-              <p className="font-semibold text-gray-900">{certificate.country}</p>
-            </div>
-          </div>
-
-          {/* Security Information */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <Key className="h-4 w-4 text-blue-600" />
-                <span className="font-medium text-blue-900">Verification Hash</span>
-              </div>
-              <p className="text-sm font-mono text-blue-800 bg-blue-100 p-2 rounded break-all">
-                {certificate.verificationHash}
-              </p>
-            </div>
-
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <Shield className="h-4 w-4 text-green-600" />
-                <span className="font-medium text-green-900">Digital Signature</span>
-              </div>
-              <p className="text-sm font-mono text-green-800 bg-green-100 p-2 rounded break-all">
-                {certificate.digitalSignature}
-              </p>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end space-x-3 pt-4 border-t">
-            <Button variant="outline" onClick={onClose}>
+          <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t">
+            <Button 
+              variant="outline" 
+              className="flex-1"
+              onClick={onClose}
+            >
               Close
             </Button>
-            <Button variant="outline">
-              <Download className="h-4 w-4 mr-2" />
+            
+            <Button 
+              variant="outline" 
+              className="flex-1"
+            >
+              <Download className="w-4 h-4 mr-2" />
               Download
             </Button>
+            
             <Button 
-              onClick={handleVerify}
+              onClick={() => {
+                setIsVerifying(true);
+                setTimeout(() => {
+                  setIsVerifying(false);
+                  onVerify(certificate);
+                }, 1500);
+              }}
               disabled={isVerifying}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="flex-1"
             >
               {isVerifying ? (
                 <>
-                  <Shield className="h-4 w-4 mr-2 animate-spin" />
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                   Verifying...
                 </>
               ) : (
                 <>
-                  <Shield className="h-4 w-4 mr-2" />
+                  <Shield className="w-4 h-4 mr-2" />
                   Verify Certificate
                 </>
               )}
