@@ -5,10 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Building, Briefcase, Edit } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import ManageTeamModal from "./ManageTeamModal";
 
 const ProfileCompanyInfo: React.FC = () => {
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
+  const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     companyName: "Acme Innovations, Inc.",
     sector: "Technology & Design",
@@ -149,12 +151,7 @@ const ProfileCompanyInfo: React.FC = () => {
             <Button 
               size="sm" 
               variant="outline"
-              onClick={() => {
-                toast({
-                  title: "Manage Team",
-                  description: "Team management functionality will be implemented soon. This will allow you to invite, edit roles, and manage team members.",
-                });
-              }}
+              onClick={() => setIsTeamModalOpen(true)}
             >
               Manage Team
             </Button>
@@ -178,6 +175,11 @@ const ProfileCompanyInfo: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ManageTeamModal 
+        isOpen={isTeamModalOpen}
+        onClose={() => setIsTeamModalOpen(false)}
+      />
     </div>
   );
 };

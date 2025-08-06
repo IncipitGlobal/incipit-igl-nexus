@@ -17,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 interface Transaction {
   id: string;
-  type: "send" | "receive" | "exchange" | "topup" | "donate";
+  type: "send" | "receive" | "exchange" | "topup" | "donate" | "purchase" | "burn" | "trading_fee" | "transaction_fee" | "reward_earned" | "fan_challenge_win" | "referral_bonus" | "loyalty_milestone" | "royalty_received" | "royalty_sent";
   amount: number;
   token: string;
   from?: string;
@@ -26,6 +26,7 @@ interface Transaction {
   iglAmount?: number;
   timestamp: string;
   status: "pending" | "completed" | "failed";
+  category?: "token_transaction" | "rewards_incentives" | "royalty_events";
 }
 
 interface TransactionHistoryProps {
@@ -80,12 +81,29 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
   
   const getTransactionIcon = (type: string) => {
     switch (type) {
-      case "send": return <ArrowUpRight className="h-4 w-4 text-red-500" />;
-      case "receive": return <ArrowDownLeft className="h-4 w-4 text-green-500" />;
-      case "exchange": return <RefreshCcw className="h-4 w-4 text-blue-500" />;
-      case "topup": return <Plus className="h-4 w-4 text-purple-500" />;
-      case "donate": return <ArrowUpRight className="h-4 w-4 text-amber-500" />;
-      default: return null;
+      case "send":
+      case "donate":
+      case "royalty_sent":
+        return <ArrowUpRight className="size-4 text-red-500" />;
+      case "receive":
+      case "royalty_received":
+      case "reward_earned":
+      case "fan_challenge_win":
+      case "referral_bonus":
+      case "loyalty_milestone":
+        return <ArrowDownLeft className="size-4 text-green-500" />;
+      case "exchange":
+        return <RefreshCcw className="size-4 text-blue-500" />;
+      case "topup":
+      case "purchase":
+        return <Plus className="size-4 text-purple-500" />;
+      case "burn":
+        return <TrendingUp className="size-4 text-orange-500" />;
+      case "trading_fee":
+      case "transaction_fee":
+        return <Activity className="size-4 text-yellow-500" />;
+      default:
+        return <Activity className="size-4 text-gray-500" />;
     }
   };
   
@@ -94,18 +112,40 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
     return date.toLocaleString();
   };
   
-  const getTransactionLabel = (tx: Transaction) => {
-    switch (tx.type) {
-      case "send": return `Sent ${tx.amount} ${tx.token} to ${tx.to}`;
-      case "receive": return `Received ${tx.amount} ${tx.token} from ${tx.from}`;
-      case "exchange": 
-        if (tx.tokenAmount && tx.iglAmount) {
-          return `Exchanged ${tx.tokenAmount} ${tx.token} for ${tx.iglAmount} IGL`;
-        }
-        return `Exchanged tokens`;
-      case "topup": return `Topped up ${tx.amount} ${tx.token}`;
-      case "donate": return `Donated ${tx.amount} ${tx.token} to ${tx.to}`;
-      default: return "Unknown transaction";
+  const getTransactionLabel = (transaction: Transaction): string => {
+    switch (transaction.type) {
+      case "send":
+        return `Sent ${transaction.amount} ${transaction.token} to ${transaction.to}`;
+      case "receive":
+        return `Received ${transaction.amount} ${transaction.token} from ${transaction.from}`;
+      case "exchange":
+        return `Exchanged ${transaction.tokenAmount} ${transaction.token} for ${transaction.iglAmount} IGL`;
+      case "topup":
+        return `Added ${transaction.amount} ${transaction.token} to wallet`;
+      case "donate":
+        return `Donated ${transaction.amount} ${transaction.token} to ${transaction.to}`;
+      case "purchase":
+        return `Purchased ${transaction.amount} ${transaction.token}`;
+      case "burn":
+        return `Burned ${transaction.amount} ${transaction.token}`;
+      case "trading_fee":
+        return `Trading fee: ${transaction.amount} ${transaction.token}`;
+      case "transaction_fee":
+        return `Transaction fee: ${transaction.amount} ${transaction.token}`;
+      case "reward_earned":
+        return `Earned ${transaction.amount} ${transaction.token} reward`;
+      case "fan_challenge_win":
+        return `Won ${transaction.amount} ${transaction.token} from fan challenge`;
+      case "referral_bonus":
+        return `Received ${transaction.amount} ${transaction.token} referral bonus`;
+      case "loyalty_milestone":
+        return `Earned ${transaction.amount} ${transaction.token} loyalty milestone reward`;
+      case "royalty_received":
+        return `Received ${transaction.amount} ${transaction.token} royalty payment`;
+      case "royalty_sent":
+        return `Sent ${transaction.amount} ${transaction.token} royalty payment`;
+      default:
+        return `${transaction.type} ${transaction.amount} ${transaction.token}`;
     }
   };
   
@@ -221,6 +261,16 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
                       <SelectItem value="receive">Received</SelectItem>
                       <SelectItem value="exchange">Exchange</SelectItem>
                       <SelectItem value="topup">Top up</SelectItem>
+                      <SelectItem value="purchase">Purchase</SelectItem>
+                      <SelectItem value="burn">Burn</SelectItem>
+                      <SelectItem value="trading_fee">Trading Fee</SelectItem>
+                      <SelectItem value="transaction_fee">Transaction Fee</SelectItem>
+                      <SelectItem value="reward_earned">Reward Earned</SelectItem>
+                      <SelectItem value="fan_challenge_win">Challenge Win</SelectItem>
+                      <SelectItem value="referral_bonus">Referral Bonus</SelectItem>
+                      <SelectItem value="loyalty_milestone">Loyalty Milestone</SelectItem>
+                      <SelectItem value="royalty_received">Royalty Received</SelectItem>
+                      <SelectItem value="royalty_sent">Royalty Sent</SelectItem>
                       <SelectItem value="donate">Donations</SelectItem>
                     </SelectContent>
                   </Select>

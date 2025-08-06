@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Edit, User, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
+import ChangePasswordModal from "./ChangePasswordModal";
+import UpdatePictureModal from "./UpdatePictureModal";
 
 interface ProfilePersonalInfoProps {
   user: any | null;
@@ -15,6 +17,8 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
   const { toast } = useToast();
   const { setUser } = useUser();
   const [isEditing, setIsEditing] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isPictureModalOpen, setIsPictureModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -135,12 +139,7 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
             <Button 
               variant="outline" 
               className="w-full"
-              onClick={() => {
-                toast({
-                  title: "Change Password",
-                  description: "Password change functionality will be implemented soon.",
-                });
-              }}
+              onClick={() => setIsPasswordModalOpen(true)}
             >
               Change Password
             </Button>
@@ -168,12 +167,7 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
                   variant="outline" 
                   size="sm" 
                   className="w-full"
-                  onClick={() => {
-                    toast({
-                      title: "Update Picture",
-                      description: "Profile picture update functionality will be implemented soon.",
-                    });
-                  }}
+                  onClick={() => setIsPictureModalOpen(true)}
                 >
                   Update Picture
                 </Button>
@@ -182,10 +176,14 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
                   size="sm" 
                   className="w-full"
                   onClick={() => {
-                    toast({
-                      title: "Remove Picture",
-                      description: "Profile picture removal functionality will be implemented soon.",
-                    });
+                    if (user && setUser) {
+                      const updatedUser = { ...user, avatar: undefined };
+                      setUser(updatedUser);
+                      toast({
+                        title: "Picture Removed",
+                        description: "Your profile picture has been removed.",
+                      });
+                    }
                   }}
                 >
                   Remove
@@ -195,6 +193,24 @@ const ProfilePersonalInfo: React.FC<ProfilePersonalInfoProps> = ({ user }) => {
           </div>
         </div>
       </div>
+
+      <ChangePasswordModal 
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
+      />
+      
+      <UpdatePictureModal 
+        isOpen={isPictureModalOpen}
+        onClose={() => setIsPictureModalOpen(false)}
+        currentAvatar={user?.avatar}
+        userName={user?.name || "User"}
+        onUpdate={(newAvatarUrl) => {
+          if (user && setUser) {
+            const updatedUser = { ...user, avatar: newAvatarUrl };
+            setUser(updatedUser);
+          }
+        }}
+      />
     </div>
   );
 };
