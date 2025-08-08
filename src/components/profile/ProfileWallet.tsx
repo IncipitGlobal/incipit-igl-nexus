@@ -1,20 +1,26 @@
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { 
-  Wallet, 
+  Wallet as WalletIcon, 
   ArrowRight,
   ArrowLeft,
   Clock,
   TrendingUp,
   Plus,
+  ShieldCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
+import TopUpModal from "@/components/wallet/TopUpModal";
+import TokenTransfer from "@/components/wallet/TokenTransfer";
+import TokenExchange from "@/components/wallet/TokenExchange";
+import TransactionHistory from "@/components/wallet/TransactionHistory";
+import ViewRightsModal from "@/components/wallet/ViewRightsModal";
 
 const ProfileWallet: React.FC = () => {
   const { user, updateIglBalance } = useUser();
@@ -54,15 +60,7 @@ const ProfileWallet: React.FC = () => {
   const totalPortfolioValue = iglValue + totalBrmValue;
   
   const handleTopUp = () => {
-    if (user) {
-      // In a real app, this would open a payment modal
-      updateIglBalance(user.iglBalance + 1000);
-      
-      toast({
-        title: "Wallet topped up",
-        description: "1,000 IGL has been added to your wallet.",
-      });
-    }
+    setShowTopUp(true);
   };
   
   // Sample transaction data
@@ -109,7 +107,7 @@ const ProfileWallet: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Wallet className="size-5 text-primary" />
+          <WalletIcon className="size-5 text-primary" />
           My Wallet
         </h2>
         <Link to="/dashboard/wallet">

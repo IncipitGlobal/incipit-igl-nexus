@@ -18,18 +18,32 @@ const Wallet = () => {
   const { toast } = useToast();
   const { user, updateIglBalance } = useUser();
   const [activeTab, setActiveTab] = useState("balance");
+  
+  // Sync tab with URL hash (e.g., #history)
+  useEffect(() => {
+    const setTabFromHash = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) setActiveTab(hash);
+    };
+    setTabFromHash();
+    window.addEventListener('hashchange', setTabFromHash);
+    return () => window.removeEventListener('hashchange', setTabFromHash);
+  }, []);
 
   // Listen for navigation events from other components
   useEffect(() => {
     const handleNavigateToStaking = () => setActiveTab("staking");
     const handleNavigateToTrading = () => setActiveTab("trading");
+    const handleNavigateToHistory = () => setActiveTab("history");
     
     window.addEventListener('navigate-to-staking', handleNavigateToStaking);
     window.addEventListener('navigate-to-trading', handleNavigateToTrading);
+    window.addEventListener('navigate-to-history', handleNavigateToHistory);
     
     return () => {
       window.removeEventListener('navigate-to-staking', handleNavigateToStaking);
       window.removeEventListener('navigate-to-trading', handleNavigateToTrading);
+      window.removeEventListener('navigate-to-history', handleNavigateToHistory);
     };
   }, []);
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
@@ -88,36 +102,22 @@ const Wallet = () => {
   ]);
   
   const [transactions, setTransactions] = useState<any[]>([
-    { 
-      id: "tx-1", 
-      type: "receive", 
-      amount: 500, 
-      token: "IGL", 
-      from: "System", 
-      to: user?.name || "You", 
-      timestamp: new Date(Date.now() - 86400000).toISOString(),
-      status: "completed"
-    },
-    { 
-      id: "tx-2", 
-      type: "send", 
-      amount: 150, 
-      token: "IGL", 
-      from: user?.name || "You", 
-      to: "Creative Studios", 
-      timestamp: new Date(Date.now() - 172800000).toISOString(),
-      status: "completed"
-    },
-    { 
-      id: "tx-3", 
-      type: "exchange", 
-      amount: 50, 
-      token: "GDR", 
-      tokenAmount: 50,
-      iglAmount: 250,
-      timestamp: new Date(Date.now() - 259200000).toISOString(),
-      status: "completed"
-    }
+    // Token Transactions
+    { id: "tx-1", type: "receive", amount: 500, token: "IGL", from: "System", to: user?.name || "You", timestamp: new Date(Date.now() - 86400000).toISOString(), status: "completed" },
+    { id: "tx-2", type: "send", amount: 150, token: "IGL", from: user?.name || "You", to: "Creative Studios", timestamp: new Date(Date.now() - 172800000).toISOString(), status: "completed" },
+    { id: "tx-3", type: "exchange", amount: 50, token: "GDR", tokenAmount: 50, iglAmount: 250, timestamp: new Date(Date.now() - 259200000).toISOString(), status: "completed" },
+    { id: "tx-4", type: "purchase", amount: 300, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 24 * 4).toISOString(), status: "completed" },
+    { id: "tx-5", type: "burn", amount: 20, token: "SPX", timestamp: new Date(Date.now() - 3600 * 1000 * 24 * 5).toISOString(), status: "completed" },
+    { id: "tx-6", type: "transaction_fee", amount: 2, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 24 * 6).toISOString(), status: "completed" },
+    { id: "tx-7", type: "trading_fee", amount: 1.25, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 24 * 7).toISOString(), status: "completed" },
+    // Rewards & Incentives
+    { id: "tx-8", type: "reward_earned", amount: 75, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 12).toISOString(), status: "completed" },
+    { id: "tx-9", type: "fan_challenge_win", amount: 120, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 36).toISOString(), status: "completed" },
+    { id: "tx-10", type: "referral_bonus", amount: 50, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 60).toISOString(), status: "completed" },
+    { id: "tx-11", type: "loyalty_milestone", amount: 40, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 84).toISOString(), status: "completed" },
+    // Royalty Events
+    { id: "tx-12", type: "royalty_received", amount: 500, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 100).toISOString(), status: "completed" },
+    { id: "tx-13", type: "royalty_sent", amount: 200, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 110).toISOString(), status: "completed" },
   ]);
 
   const handleTokenTransfer = (data: any) => {
