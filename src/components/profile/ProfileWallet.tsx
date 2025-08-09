@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { 
   Wallet as WalletIcon, 
   ArrowRight,
@@ -12,20 +12,17 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import TopUpModal from "@/components/wallet/TopUpModal";
-import TokenTransfer from "@/components/wallet/TokenTransfer";
-import TokenExchange from "@/components/wallet/TokenExchange";
-import TransactionHistory from "@/components/wallet/TransactionHistory";
-import ViewRightsModal from "@/components/wallet/ViewRightsModal";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 const ProfileWallet: React.FC = () => {
   const { user, updateIglBalance } = useUser();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
+  const [showTopUp, setShowTopUp] = useState(false);
   
   // Mock BRM tokens data - in real app this would come from API
   const brmTokens = [
@@ -62,8 +59,16 @@ const ProfileWallet: React.FC = () => {
   const handleTopUp = () => {
     setShowTopUp(true);
   };
-  
-  // Sample transaction data
+
+  const handleConfirmTopUp = (amount: number) => {
+    const current = user?.iglBalance || 0;
+    updateIglBalance(current + amount);
+    toast({
+      title: "Top up successful",
+      description: `${amount} IGL added to your wallet`,
+    });
+    setShowTopUp(false);
+  };
   const transactions = [
     { 
       id: 'tx-1',
@@ -290,6 +295,13 @@ const ProfileWallet: React.FC = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <TopUpModal
+        isOpen={showTopUp}
+        onClose={() => setShowTopUp(false)}
+        onTopUp={handleConfirmTopUp}
+      />
+
     </div>
   );
 };
