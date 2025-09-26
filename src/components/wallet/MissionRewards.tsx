@@ -18,6 +18,14 @@ import {
   CheckCircle,
   Lock
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 interface Mission {
   id: string;
@@ -48,6 +56,7 @@ interface Brand {
 }
 
 const MissionRewards = () => {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("missions");
 
   const missions: Mission[] = [
@@ -214,19 +223,101 @@ const MissionRewards = () => {
     }
   };
 
+  // Mission state management
+  const [userMissions, setUserMissions] = useState<Mission[]>(missions);
+  const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [missionProgress, setMissionProgress] = useState<Record<string, { progress: number; startedAt: Date | null }>>({});
+
   const handleStartMission = (missionId: string) => {
-    console.log("Starting mission:", missionId);
-    // Here you would implement the mission start logic
+    const mission = userMissions.find(m => m.id === missionId);
+    if (!mission) return;
+
+    // Set mission as started
+    setMissionProgress(prev => ({
+      ...prev,
+      [missionId]: {
+        progress: 0,
+        startedAt: new Date()
+      }
+    }));
+
+    // Update mission state
+    setUserMissions(prev => prev.map(m => 
+      m.id === missionId 
+        ? { ...m, progress: 0 }
+        : m
+    ));
+
+    // Open mission details modal
+    setSelectedMission(mission);
+    setIsModalOpen(true);
+
+    // Simulate mission actions based on category
+    simulateMissionProgress(mission);
+  };
+
+  const simulateMissionProgress = (mission: Mission) => {
+    const progressUpdates = mission.maxProgress;
+    let currentProgress = 0;
+    
+    const interval = setInterval(() => {
+      currentProgress += 1;
+      
+      setUserMissions(prev => prev.map(m => 
+        m.id === mission.id 
+          ? { ...m, progress: currentProgress }
+          : m
+      ));
+
+      setMissionProgress(prev => ({
+        ...prev,
+        [mission.id]: {
+          ...prev[mission.id],
+          progress: currentProgress
+        }
+      }));
+
+      if (currentProgress >= progressUpdates) {
+        clearInterval(interval);
+        completeMission(mission);
+      }
+    }, Math.random() * 2000 + 1000); // Random progress between 1-3 seconds
+  };
+
+  const completeMission = (mission: Mission) => {
+    setUserMissions(prev => prev.map(m => 
+      m.id === mission.id 
+        ? { ...m, isCompleted: true, progress: mission.maxProgress }
+        : m
+    ));
+
+    // Show completion notification
+    setTimeout(() => {
+      toast({
+        title: "Mission Completed! 🎉",
+        description: `You earned ${mission.reward} ${mission.token} tokens!`,
+      });
+    }, 500);
   };
 
   const handleClaimReward = (missionId: string) => {
-    console.log("Claiming reward for mission:", missionId);
-    // Here you would implement the reward claiming logic
+    const mission = userMissions.find(m => m.id === missionId);
+    if (!mission || !mission.isCompleted) return;
+    
+    // In a real app, this would update the user's token balance
+    console.log(`Claiming ${mission.reward} ${mission.token} tokens`);
+    
+    toast({
+      title: "Reward Claimed!",
+      description: `${mission.reward} ${mission.token} tokens added to your wallet.`,
+    });
   };
 
-  const activeMissions = missions.filter(m => !m.isCompleted && !m.isLocked);
-  const completedMissions = missions.filter(m => m.isCompleted);
-  const lockedMissions = missions.filter(m => m.isLocked);
+  const activeMissions = userMissions.filter(m => !m.isCompleted && !m.isLocked);
+  const completedMissions = userMissions.filter(m => m.isCompleted);
+  const lockedMissions = userMissions.filter(m => m.isLocked);
+  const inProgressMissions = activeMissions.filter(m => missionProgress[m.id]?.startedAt);
 
   return (
     <div className="space-y-6">
@@ -335,8 +426,14 @@ const MissionRewards = () => {
                     <Button 
                       className="w-full"
                       onClick={() => handleStartMission(mission.id)}
+                      disabled={missionProgress[mission.id]?.startedAt && !mission.isCompleted}
                     >
-                      Start Mission
+                      {missionProgress[mission.id]?.startedAt && !mission.isCompleted 
+                        ? "In Progress..." 
+                        : mission.isCompleted 
+                        ? "Completed" 
+                        : "Start Mission"
+                      }
                     </Button>
                   </CardContent>
                 </Card>
@@ -473,6 +570,106 @@ const MissionRewards = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Mission Details Modal */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {selectedMission && <span className="text-2xl">{selectedMission.brandIcon}</span>}
+              Mission Started
+            </DialogTitle>
+            <DialogDescription>
+              Follow the instructions to complete your mission
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedMission && (
+            <div className="space-y-4">
+              <div className="bg-muted/50 p-4 rounded-lg">
+                <h4 className="font-semibold mb-2">{selectedMission.title}</h4>
+                <p className="text-sm text-muted-foreground mb-3">{selectedMission.description}</p>
+                
+                <div className="flex justify-between text-sm mb-2">
+                  <span>Progress</span>
+                  <span>{selectedMission.progress}/{selectedMission.maxProgress}</span>
+                </div>
+                <Progress value={(selectedMission.progress / selectedMission.maxProgress) * 100} className="h-2" />
+                
+                <div className="flex justify-between items-center mt-3">
+                  <Badge className={getDifficultyColor(selectedMission.difficulty)} variant="secondary">
+                    {selectedMission.difficulty}
+                  </Badge>
+                  <div className="text-right">
+                    <div className="flex items-center gap-1 font-semibold text-green-600">
+                      <Coins className="h-4 w-4" />
+                      +{selectedMission.reward} {selectedMission.token}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {selectedMission.category === 'social' && (
+                <div className="bg-blue-50 dark:bg-blue-950/30 p-4 rounded-lg">
+                  <h5 className="font-semibold text-sm mb-2">Social Media Instructions:</h5>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Visit the brand's official social media page</li>
+                    <li>• Follow/Like the brand account</li>
+                    <li>• Engage with recent posts (like, comment, share)</li>
+                    <li>• Mission will auto-complete when actions are verified</li>
+                  </ul>
+                </div>
+              )}
+
+              {selectedMission.category === 'staking' && (
+                <div className="bg-purple-50 dark:bg-purple-950/30 p-4 rounded-lg">
+                  <h5 className="font-semibold text-sm mb-2">Staking Instructions:</h5>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Navigate to the Staking tab</li>
+                    <li>• Choose a staking pool</li>
+                    <li>• Stake the required amount of tokens</li>
+                    <li>• Mission completes once staking is confirmed</li>
+                  </ul>
+                </div>
+              )}
+
+              {selectedMission.category === 'purchase' && (
+                <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-lg">
+                  <h5 className="font-semibold text-sm mb-2">Purchase Instructions:</h5>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Browse the brand's premium content</li>
+                    <li>• Select and purchase any premium item</li>
+                    <li>• Complete the payment process</li>
+                    <li>• Mission completes after successful purchase</li>
+                  </ul>
+                </div>
+              )}
+
+              {selectedMission.category === 'engagement' && (
+                <div className="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-lg">
+                  <h5 className="font-semibold text-sm mb-2">Community Engagement:</h5>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Visit the community feed</li>
+                    <li>• Like and comment on posts from verified brands</li>
+                    <li>• Share interesting content</li>
+                    <li>• Progress tracked automatically</li>
+                  </ul>
+                </div>
+              )}
+              
+              {selectedMission.isCompleted && (
+                <Button 
+                  className="w-full" 
+                  onClick={() => handleClaimReward(selectedMission.id)}
+                >
+                  <Gift className="h-4 w-4 mr-2" />
+                  Claim {selectedMission.reward} {selectedMission.token} Reward
+                </Button>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

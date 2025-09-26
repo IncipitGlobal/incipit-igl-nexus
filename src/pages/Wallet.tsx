@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
 import WalletBalance from "@/components/wallet/WalletBalance";
 import TokenTransfer from "@/components/wallet/TokenTransfer";
-import TransactionHistory from "@/components/wallet/TransactionHistory";
+import ImprovedTransactionHistory from "@/components/wallet/ImprovedTransactionHistory";
 import TopUpModal from "@/components/wallet/TopUpModal";
 import TokenExchange from "@/components/wallet/TokenExchange";
 import WalletGuide from "@/components/wallet/WalletGuide";
@@ -373,7 +373,7 @@ const Wallet = () => {
         </TabsContent>
 
         <TabsContent value="history" className="space-y-4">
-          <TransactionHistory transactions={transactions} />
+          <ImprovedTransactionHistory transactions={transactions} />
         </TabsContent>
 
         <TabsContent value="guide" className="space-y-4">
