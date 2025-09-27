@@ -10,6 +10,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 // Layouts
 import DashboardLayout from "./layouts/DashboardLayout";
+import AdminLayout from "./layouts/AdminLayout";
 
 // Pages
 import Index from "./pages/Index";
@@ -52,6 +53,11 @@ import Wallet from "./pages/Wallet";
 import GlobalIPRegistry from "./pages/GlobalIPRegistry";
 import IPRegistry from "./pages/IPRegistry";
 import IPPortfolio from "./pages/IPPortfolio";
+
+// Admin Pages
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminStaking from "./pages/admin/AdminStaking";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -164,6 +170,20 @@ const App = () => (
                 <Route path="accounting" element={<div>Accounting</div>} />
                 <Route path="settings" element={<div>Settings</div>} />
                 <Route path="wallet" element={<Wallet />} />
+              </Route>
+
+              {/* Admin Routes */}
+              <Route path="/admin" element={
+                <ProtectedRoute requireRole="admin">
+                  <AdminLayout />
+                </ProtectedRoute>
+              }>
+                <Route index element={<AdminDashboard />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="organizations" element={<div className="p-8">Organization Management - Coming Soon</div>} />
+                <Route path="staking" element={<AdminStaking />} />
+                <Route path="system" element={<div className="p-8">System Management - Coming Soon</div>} />
+                <Route path="settings" element={<div className="p-8">Admin Settings - Coming Soon</div>} />
               </Route>
               
               <Route path="*" element={<NotFound />} />
