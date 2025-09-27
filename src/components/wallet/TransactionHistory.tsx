@@ -41,8 +41,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
   const [viewMode, setViewMode] = useState<"list" | "analytics">("list");
   
   const filteredTransactions = transactions.filter(tx => {
-    if (filter && !tx.type.includes(filter)) return false;
-    if (tokenFilter && tx.token !== tokenFilter) return false;
+    if (filter && filter !== "all-types" && !tx.type.includes(filter)) return false;
+    if (tokenFilter && tokenFilter !== "all-tokens" && tx.token !== tokenFilter) return false;
     if (searchQuery && !getTransactionLabel(tx).toLowerCase().includes(searchQuery.toLowerCase()) && 
         !tx.token.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
@@ -256,7 +256,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
                       <SelectValue placeholder="All types" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All types</SelectItem>
+                      <SelectItem value="all-types">All types</SelectItem>
                       <SelectItem value="send">Sent</SelectItem>
                       <SelectItem value="receive">Received</SelectItem>
                       <SelectItem value="exchange">Exchange</SelectItem>
@@ -282,7 +282,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
                       <SelectValue placeholder="All tokens" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All tokens</SelectItem>
+                      <SelectItem value="all-tokens">All tokens</SelectItem>
                       {uniqueTokens.map(token => (
                         <SelectItem key={token} value={token}>{token}</SelectItem>
                       ))}

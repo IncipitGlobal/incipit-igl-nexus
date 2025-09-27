@@ -65,10 +65,10 @@ const ImprovedTransactionHistory: React.FC<TransactionHistoryProps> = ({ transac
   const filteredAndSortedTransactions = useMemo(() => {
     let filtered = transactions.filter(tx => {
       // Type filter
-      if (filter && !tx.type.includes(filter)) return false;
+      if (filter && filter !== "all" && !tx.type.includes(filter)) return false;
       
       // Token filter
-      if (tokenFilter && tx.token !== tokenFilter) return false;
+      if (tokenFilter && tokenFilter !== "all" && tx.token !== tokenFilter) return false;
       
       // Search filter
       if (searchQuery) {
@@ -433,7 +433,7 @@ const ImprovedTransactionHistory: React.FC<TransactionHistoryProps> = ({ transac
                     <SelectValue placeholder="Transaction Type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Types</SelectItem>
+                    <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="send">Send</SelectItem>
                     <SelectItem value="receive">Receive</SelectItem>
                     <SelectItem value="exchange">Exchange</SelectItem>
@@ -447,7 +447,7 @@ const ImprovedTransactionHistory: React.FC<TransactionHistoryProps> = ({ transac
                     <SelectValue placeholder="Token" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Tokens</SelectItem>
+                    <SelectItem value="all">All Tokens</SelectItem>
                     {uniqueTokens.map(token => (
                       <SelectItem key={token} value={token}>{token}</SelectItem>
                     ))}
