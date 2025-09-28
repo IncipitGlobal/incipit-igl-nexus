@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation, Navigate } from 'react-router-dom';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -13,12 +13,13 @@ import {
   Shield,
   LogOut,
   Menu,
-  X
+  X,
+  FileText
 } from 'lucide-react';
 import { useState } from 'react';
 
 const AdminLayout: React.FC = () => {
-  const { profile, signOut } = useLocalAuth();
+  const { profile, signOut } = useAuth();
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -31,6 +32,8 @@ const AdminLayout: React.FC = () => {
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, exact: true },
     { name: 'Users', href: '/admin/users', icon: Users },
     { name: 'Organizations', href: '/admin/organizations', icon: Building2 },
+    { name: 'Certificates', href: '/admin/certificates', icon: Shield },
+    { name: 'Applications', href: '/admin/applications', icon: FileText },
     { name: 'Staking', href: '/admin/staking', icon: Coins },
     { name: 'System', href: '/admin/system', icon: Database },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
