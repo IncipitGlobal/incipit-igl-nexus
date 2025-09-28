@@ -15,10 +15,12 @@ import {
   UserCheck,
   Sparkles,
   Shield,
-  ArrowRight
+  ArrowRight,
+  UserPlus
 } from 'lucide-react';
 import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
+import { toast } from '@/hooks/use-toast';
 
 export const AuthForm: React.FC = () => {
   const { signIn, signUp, loading } = useLocalAuth();
@@ -30,6 +32,13 @@ export const AuthForm: React.FC = () => {
     firstName: '',
     lastName: '',
     userRole: 'consumer' as 'professional' | 'consumer'
+  });
+  
+  const [adminFormData, setAdminFormData] = useState({
+    firstName: 'Admin',
+    lastName: 'User',
+    email: 'admin@platform.com',
+    password: 'admin123'
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,6 +83,51 @@ export const AuthForm: React.FC = () => {
     setIsSubmitting(false);
   };
 
+  const handleCreateAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const { error } = await signUp(adminFormData.email, adminFormData.password, {
+        first_name: adminFormData.firstName,
+        last_name: adminFormData.lastName,
+        user_role: 'professional' // We'll manually update this to admin in localStorage
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      // Update the profile to admin role in localStorage
+      const profileData = {
+        id: 'admin_' + Math.random().toString(36).substring(2, 15),
+        email: adminFormData.email,
+        first_name: adminFormData.firstName,
+        last_name: adminFormData.lastName,
+        user_role: 'admin',
+        website: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      localStorage.setItem('local_auth_profile', JSON.stringify(profileData));
+
+      toast({
+        title: "Admin User Created!",
+        description: `Admin user created successfully. You can now access the admin panel at /admin`,
+      });
+
+      // Reload the page to update the auth context
+      window.location.reload();
+
+    } catch (error: any) {
+      setError(error.message || "Failed to create admin user");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
@@ -88,9 +142,10 @@ export const AuthForm: React.FC = () => {
         
         <CardContent>
           <Tabs defaultValue="signin" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="signin">Sign In</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsTrigger value="admin">Admin Setup</TabsTrigger>
             </TabsList>
             
             {error && (
@@ -261,6 +316,93 @@ export const AuthForm: React.FC = () => {
                   {isSubmitting ? "Creating account..." : "Create Account"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
+              </form>
+            </TabsContent>
+            
+            <TabsContent value="admin">
+              <div className="text-center mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Shield className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-semibold">Create Admin Account</h3>
+                <p className="text-sm text-gray-600">Create an administrator account for platform management</p>
+              </div>
+              
+              <form onSubmit={handleCreateAdmin} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="admin-firstName">First Name</Label>
+                    <Input
+                      id="admin-firstName"
+                      value={adminFormData.firstName}
+                      onChange={(e) => setAdminFormData({ ...adminFormData, firstName: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="admin-lastName">Last Name</Label>
+                    <Input
+                      id="admin-lastName"
+                      value={adminFormData.lastName}
+                      onChange={(e) => setAdminFormData({ ...adminFormData, lastName: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="admin-email">Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      id="admin-email"
+                      type="email"
+                      className="pl-10"
+                      value={adminFormData.email}
+                      onChange={(e) => setAdminFormData({ ...adminFormData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="admin-password">Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      id="admin-password"
+                      type="password"
+                      className="pl-10"
+                      value={adminFormData.password}
+                      onChange={(e) => setAdminFormData({ ...adminFormData, password: e.target.value })}
+                      required
+                      minLength={6}
+                    />
+                  </div>
+                </div>
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                  disabled={isSubmitting || loading}
+                >
+                  {isSubmitting ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  ) : (
+                    <UserPlus className="h-4 w-4 mr-2" />
+                  )}
+                  {isSubmitting ? "Creating Admin..." : "Create Admin Account"}
+                </Button>
+
+                <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-3">
+                  <div className="flex items-center space-x-2 text-purple-700">
+                    <Shield className="h-4 w-4" />
+                    <span className="text-sm font-medium">Admin Access</span>
+                  </div>
+                  <p className="text-xs text-purple-600 mt-1">
+                    This will create an admin user that can access the admin panel at <strong>/admin</strong>
+                  </p>
+                </div>
               </form>
             </TabsContent>
           </Tabs>
