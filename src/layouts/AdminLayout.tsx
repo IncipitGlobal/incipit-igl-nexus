@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation, Navigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -19,7 +19,7 @@ import {
 import { useState } from 'react';
 
 const AdminLayout: React.FC = () => {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut } = useLocalAuth();
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 

@@ -34,6 +34,10 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
 import IPAIIntelligence from "./IPAIIntelligence";
+import RequestPartnershipModal from "@/components/RequestPartnershipModal";
+import { ProductDetailsModal } from "@/components/modals/ProductDetailsModal";
+import { EventDetailsModal } from "@/components/modals/EventDetailsModal";
+import { IPComparisonModal } from "@/components/modals/IPComparisonModal";
 
 // Sample data for the IP - in a real app, this would come from an API call
 const ipData = {
@@ -165,6 +169,14 @@ const IPProfile: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedType, setSelectedType] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  
+  // Modal states
+  const [showPartnershipModal, setShowPartnershipModal] = useState(false);
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [showComparisonModal, setShowComparisonModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
 
   // Filter catalog assets based on search and filters
   const filteredAssets = catalogAssets.filter(asset => {
@@ -197,11 +209,21 @@ const IPProfile: React.FC = () => {
   };
 
   const handleRequestPartnership = () => {
-    toast({
-      title: "Partnership Request Sent",
-      description: `Your partnership request for ${ipData.name} has been submitted.`,
-    });
-    // In a real app, you would open a modal or navigate to a form
+    setShowPartnershipModal(true);
+  };
+
+  const handleViewProductDetails = (product: any) => {
+    setSelectedProduct(product);
+    setShowProductModal(true);
+  };
+
+  const handleViewEventDetails = (event: any) => {
+    setSelectedEvent(event);
+    setShowEventModal(true);
+  };
+
+  const handleIPComparison = () => {
+    setShowComparisonModal(true);
   };
 
   const handleShowAIIntelligence = () => {
@@ -276,6 +298,15 @@ const IPProfile: React.FC = () => {
             >
               <TrendingUp className="mr-2 h-4 w-4" />
               IP AI Intelligence
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="w-full border-blue-500 text-blue-600 hover:bg-blue-50"
+              onClick={handleIPComparison}
+            >
+              <TrendingUp className="mr-2 h-4 w-4" />
+              IP Comparison
             </Button>
           </div>
         </div>
@@ -422,7 +453,11 @@ const IPProfile: React.FC = () => {
                         <p><span className="font-medium">Sales:</span> {product.sales}</p>
                       </div>
                       <div className="mt-4 flex justify-end">
-                        <Button variant="outline" size="sm">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleViewProductDetails(product)}
+                        >
                           View Details
                           <ExternalLink className="ml-1 h-4 w-4" />
                         </Button>
@@ -588,6 +623,31 @@ const IPProfile: React.FC = () => {
           </div>
         </div>
       </div>
+      
+      {/* Modals */}
+      <RequestPartnershipModal 
+        isOpen={showPartnershipModal}
+        onClose={() => setShowPartnershipModal(false)}
+        ip={ipData}
+      />
+      
+      <ProductDetailsModal 
+        isOpen={showProductModal}
+        onClose={() => setShowProductModal(false)}
+        product={selectedProduct}
+      />
+      
+      <EventDetailsModal 
+        isOpen={showEventModal}
+        onClose={() => setShowEventModal(false)}
+        event={selectedEvent}
+      />
+      
+      <IPComparisonModal 
+        isOpen={showComparisonModal}
+        onClose={() => setShowComparisonModal(false)}
+        ipData={ipData}
+      />
     </div>
   );
 };
