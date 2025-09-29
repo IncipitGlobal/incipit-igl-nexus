@@ -25,6 +25,8 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
 import { useNavigate } from "react-router-dom";
+import { RequestPartnershipModal } from "@/components/modals/RequestPartnershipModal";
+import { AddNewIPModal } from "@/components/modals/AddNewIPModal";
 
 // Sample data - same as LiveIPs but we're reusing it in the dashboard
 const ipsData = [
@@ -145,6 +147,9 @@ const IPCatalog = () => {
   const [displayedIPs, setDisplayedIPs] = useState(ipsData);
   const [bookmarkedIPs, setBookmarkedIPs] = useState<string[]>([]);
   const [sharedIPs, setSharedIPs] = useState<string[]>([]);
+  const [showPartnershipModal, setShowPartnershipModal] = useState(false);
+  const [showAddIPModal, setShowAddIPModal] = useState(false);
+  const [selectedIP, setSelectedIP] = useState<any>(null);
   const { toast } = useToast();
   const { user, updateIglBalance } = useUser();
   const navigate = useNavigate();
@@ -158,6 +163,8 @@ const IPCatalog = () => {
       filtered = filtered.filter(ip => ip.type === "Business");
     } else if (activeTab === "creative") {
       filtered = filtered.filter(ip => ip.type === "Creative");
+    } else if (activeTab === "trademarks") {
+      filtered = filtered.filter(ip => ip.category === "Business IP" && ip.subCategory === "Brand Identity");
     }
     
     // Filter by search query
@@ -182,10 +189,12 @@ const IPCatalog = () => {
   }, [activeTab, searchQuery, selectedCategory, selectedLocation]);
 
   const handleRequestPartnership = (ip: any) => {
-    toast({
-      title: "Partnership Requested",
-      description: `You've requested a partnership with ${ip.name}.`,
-    });
+    setSelectedIP(ip);
+    setShowPartnershipModal(true);
+  };
+
+  const handleAddNewIP = () => {
+    setShowAddIPModal(true);
   };
 
   const handleBookmark = (ip: any) => {
@@ -280,7 +289,10 @@ const IPCatalog = () => {
           <h1 className="text-2xl font-bold">IP Catalog</h1>
           <p className="text-gray-500">Explore and manage intellectual property assets</p>
         </div>
-        <Button className="bg-igl-purple hover:bg-igl-purple/90">
+        <Button 
+          className="bg-igl-purple hover:bg-igl-purple/90"
+          onClick={handleAddNewIP}
+        >
           Add New IP
         </Button>
       </div>
@@ -293,6 +305,7 @@ const IPCatalog = () => {
               <TabsTrigger value="all">All IPs</TabsTrigger>
               <TabsTrigger value="business">Business IP</TabsTrigger>
               <TabsTrigger value="creative">Creative Asset IP</TabsTrigger>
+              <TabsTrigger value="trademarks">Trademarks</TabsTrigger>
             </TabsList>
           </Tabs>
           
@@ -528,6 +541,18 @@ const IPCatalog = () => {
           </div>
         )}
       </div>
+
+      {/* Modals */}
+      <RequestPartnershipModal 
+        isOpen={showPartnershipModal}
+        onClose={() => setShowPartnershipModal(false)}
+        ip={selectedIP}
+      />
+
+      <AddNewIPModal 
+        isOpen={showAddIPModal}
+        onClose={() => setShowAddIPModal(false)}
+      />
     </div>
   );
 };

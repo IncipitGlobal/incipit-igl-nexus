@@ -45,6 +45,31 @@ export const LocalAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // Load stored auth data on initialization
   useEffect(() => {
+    // Create default admin user if it doesn't exist
+    const existingUsers = JSON.parse(localStorage.getItem('local_auth_users') || '[]');
+    if (!existingUsers.find((u: any) => u.email === 'admin@igl.com')) {
+      const adminUser = {
+        id: 'admin_001',
+        email: 'admin@igl.com',
+        password: 'admin123',
+      };
+      
+      const adminProfile: UserProfile = {
+        id: 'admin_001',
+        email: 'admin@igl.com',
+        first_name: 'Admin',
+        last_name: 'User',
+        user_role: 'admin',
+        website: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      
+      existingUsers.push(adminUser);
+      localStorage.setItem('local_auth_users', JSON.stringify(existingUsers));
+      localStorage.setItem('admin_profile', JSON.stringify(adminProfile));
+    }
+
     const storedUser = localStorage.getItem('local_auth_user');
     const storedProfile = localStorage.getItem('local_auth_profile');
     
@@ -131,14 +156,25 @@ export const LocalAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         email: userCredentials.email
       };
 
-      // Create a mock profile if it doesn't exist
-      const storedProfile = localStorage.getItem('local_auth_profile');
+      // Get profile data
       let profileData: UserProfile;
       
-      if (storedProfile) {
-        profileData = JSON.parse(storedProfile);
+      if (userData.email === 'admin@igl.com') {
+        // Load admin profile
+        const adminProfile = localStorage.getItem('admin_profile');
+        profileData = adminProfile ? JSON.parse(adminProfile) : {
+          id: userData.id,
+          email: userData.email,
+          first_name: 'Admin',
+          last_name: 'User',
+          user_role: 'admin',
+          website: '',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
       } else {
-        profileData = {
+        const storedProfile = localStorage.getItem('local_auth_profile');
+        profileData = storedProfile ? JSON.parse(storedProfile) : {
           id: userData.id,
           email: userData.email,
           first_name: '',
