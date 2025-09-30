@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.12 (cd3cf9e)"
@@ -400,21 +400,21 @@ export type Database = {
       get_staking_leaderboard: {
         Args: { limit_count?: number }
         Returns: {
-          user_id: string
-          total_staked: number
-          total_rewards: number
           active_stakes: number
+          total_rewards: number
+          total_staked: number
+          user_id: string
         }[]
       }
       has_role: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["user_role"]
+          _user_id: string
         }
         Returns: boolean
       }
       is_organization_member: {
-        Args: { _user_id: string; _org_id: string }
+        Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
     }

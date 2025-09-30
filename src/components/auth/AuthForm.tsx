@@ -18,12 +18,12 @@ import {
   ArrowRight,
   UserPlus
 } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 export const AuthForm: React.FC = () => {
-  const { signIn, signUp, loading } = useLocalAuth();
+  const { signIn, signUp, loading } = useAuth();
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({

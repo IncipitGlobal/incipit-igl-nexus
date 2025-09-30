@@ -4,14 +4,14 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Link } from "react-router-dom";
-import { useLocalAuth } from "@/contexts/LocalAuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { AuthButton } from "@/components/auth/AuthButton";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, profile, loading } = useLocalAuth();
+  const { user, profile, loading } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {

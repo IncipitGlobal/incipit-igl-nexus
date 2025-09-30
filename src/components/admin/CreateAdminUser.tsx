@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Shield, UserPlus } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 
 const CreateAdminUser: React.FC = () => {
-  const { signUp } = useLocalAuth();
+  const { signUp } = useAuth();
   const [formData, setFormData] = useState({
     firstName: 'Admin',
     lastName: 'User',

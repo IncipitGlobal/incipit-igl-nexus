@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +19,7 @@ import {
 import { Link } from 'react-router-dom';
 
 const AdminDashboard: React.FC = () => {
-  const { profile } = useLocalAuth();
+  const { profile } = useAuth();
 
   // Mock data - replace with real API calls
   const systemStats = {
