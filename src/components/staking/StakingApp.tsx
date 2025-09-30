@@ -28,8 +28,8 @@ const StakingApp: React.FC<StakingAppProps> = ({ iglBalance, brmTokens }) => {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold mb-2">Authentication Required</h2>
+        <div className="text-center space-y-4">
+          <h2 className="text-2xl font-semibold">Authentication Required</h2>
           <p className="text-muted-foreground">Please log in to access the staking platform.</p>
         </div>
       </div>

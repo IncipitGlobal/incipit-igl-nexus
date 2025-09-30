@@ -34,6 +34,7 @@ const AdminLayout: React.FC = () => {
     { name: 'Organizations', href: '/admin/organizations', icon: Building2 },
     { name: 'Certificates', href: '/admin/certificates', icon: Shield },
     { name: 'Applications', href: '/admin/applications', icon: FileText },
+    { name: 'IGL Management', href: '/admin/igl-management', icon: Coins },
     { name: 'Staking', href: '/admin/staking', icon: Coins },
     { name: 'System', href: '/admin/system', icon: Database },
     { name: 'Settings', href: '/admin/settings', icon: Settings },

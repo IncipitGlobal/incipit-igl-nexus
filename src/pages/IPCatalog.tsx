@@ -303,7 +303,7 @@ const IPCatalog = () => {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full md:w-auto">
             <TabsList>
               <TabsTrigger value="all">All IPs</TabsTrigger>
-              <TabsTrigger value="business">Business IP</TabsTrigger>
+              <TabsTrigger value="business">Copyrights</TabsTrigger>
               <TabsTrigger value="creative">Creative Asset IP</TabsTrigger>
               <TabsTrigger value="trademarks">Trademarks</TabsTrigger>
             </TabsList>
