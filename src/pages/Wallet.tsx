@@ -13,6 +13,9 @@ import WalletGuide from "@/components/wallet/WalletGuide";
 import TradingPlatform from "@/components/wallet/TradingPlatform";
 import StakingApp from "@/components/staking/StakingApp";
 import MissionRewards from "@/components/wallet/MissionRewards";
+import PortfolioAnalytics from "@/components/wallet/PortfolioAnalytics";
+import YieldFarming from "@/components/wallet/YieldFarming";
+import SavingsAccount from "@/components/wallet/SavingsAccount";
 
 const Wallet = () => {
   const { toast } = useToast();
@@ -318,12 +321,15 @@ const Wallet = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid grid-cols-4 md:grid-cols-8 md:w-[800px]">
+        <TabsList className="grid grid-cols-4 md:grid-cols-11 md:w-full">
           <TabsTrigger value="balance">Balance</TabsTrigger>
           <TabsTrigger value="transfer">Transfer</TabsTrigger>
           <TabsTrigger value="exchange">Exchange</TabsTrigger>
           <TabsTrigger value="trading">Trading</TabsTrigger>
           <TabsTrigger value="staking">Staking</TabsTrigger>
+          <TabsTrigger value="farming">Farming</TabsTrigger>
+          <TabsTrigger value="savings">Savings</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="missions">Missions</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="guide">Guide</TabsTrigger>
@@ -363,6 +369,52 @@ const Wallet = () => {
         
         <TabsContent value="staking" className="space-y-4">
           <StakingApp
+            iglBalance={user?.iglBalance || 0}
+            brmTokens={brmTokens}
+          />
+        </TabsContent>
+
+        <TabsContent value="farming" className="space-y-4">
+          <YieldFarming 
+            iglBalance={user?.iglBalance || 0}
+            onFarm={(poolId, amount) => {
+              if (user) {
+                updateIglBalance(user.iglBalance - amount);
+                toast({
+                  title: "Farming Started",
+                  description: `${amount} IGL staked in farming pool.`,
+                });
+              }
+            }}
+          />
+        </TabsContent>
+
+        <TabsContent value="savings" className="space-y-4">
+          <SavingsAccount 
+            iglBalance={user?.iglBalance || 0}
+            onDeposit={(amount) => {
+              if (user) {
+                updateIglBalance(user.iglBalance - amount);
+                toast({
+                  title: "Deposit Successful",
+                  description: `${amount} IGL deposited to savings.`,
+                });
+              }
+            }}
+            onWithdraw={(amount) => {
+              if (user) {
+                updateIglBalance(user.iglBalance + amount);
+                toast({
+                  title: "Withdrawal Successful",
+                  description: `${amount} IGL withdrawn from savings.`,
+                });
+              }
+            }}
+          />
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-4">
+          <PortfolioAnalytics 
             iglBalance={user?.iglBalance || 0}
             brmTokens={brmTokens}
           />
