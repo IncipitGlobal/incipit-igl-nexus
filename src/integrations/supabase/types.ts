@@ -44,6 +44,84 @@ export type Database = {
         }
         Relationships: []
       }
+      farming_transactions: {
+        Row: {
+          amount: number
+          apy_rate: number | null
+          created_at: string | null
+          id: string
+          pool_name: string
+          token: string
+          transaction_type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          apy_rate?: number | null
+          created_at?: string | null
+          id?: string
+          pool_name: string
+          token: string
+          transaction_type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          apy_rate?: number | null
+          created_at?: string | null
+          id?: string
+          pool_name?: string
+          token?: string
+          transaction_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      missions: {
+        Row: {
+          brand: string
+          category: string
+          created_at: string | null
+          description: string
+          difficulty: string
+          duration_days: number
+          id: string
+          is_active: boolean | null
+          requirements: Json | null
+          reward: number
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          brand: string
+          category: string
+          created_at?: string | null
+          description: string
+          difficulty: string
+          duration_days: number
+          id?: string
+          is_active?: boolean | null
+          requirements?: Json | null
+          reward: number
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          brand?: string
+          category?: string
+          created_at?: string | null
+          description?: string
+          difficulty?: string
+          duration_days?: number
+          id?: string
+          is_active?: boolean | null
+          requirements?: Json | null
+          reward?: number
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       organization_members: {
         Row: {
           id: string
@@ -148,6 +226,39 @@ export type Database = {
           updated_at?: string
           user_role?: Database["public"]["Enums"]["user_role"]
           website?: string | null
+        }
+        Relationships: []
+      }
+      savings_transactions: {
+        Row: {
+          account_type: string
+          amount: number
+          apy_rate: number | null
+          created_at: string | null
+          id: string
+          token: string
+          transaction_type: string
+          user_id: string
+        }
+        Insert: {
+          account_type: string
+          amount: number
+          apy_rate?: number | null
+          created_at?: string | null
+          id?: string
+          token: string
+          transaction_type: string
+          user_id: string
+        }
+        Update: {
+          account_type?: string
+          amount?: number
+          apy_rate?: number | null
+          created_at?: string | null
+          id?: string
+          token?: string
+          transaction_type?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -335,6 +446,71 @@ export type Database = {
           },
         ]
       }
+      user_missions: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          mission_id: string
+          progress: number | null
+          reward_claimed: boolean | null
+          started_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          mission_id: string
+          progress?: number | null
+          reward_claimed?: boolean | null
+          started_at?: string | null
+          status: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          mission_id?: string
+          progress?: number | null
+          reward_claimed?: boolean | null
+          started_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_missions_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_stakes: {
         Row: {
           amount: number
@@ -406,6 +582,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      has_app_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
@@ -419,6 +602,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       invitation_status: "pending" | "accepted" | "rejected" | "expired"
       organization_role:
         | "owner"
@@ -556,6 +740,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       invitation_status: ["pending", "accepted", "rejected", "expired"],
       organization_role: [
         "owner",
