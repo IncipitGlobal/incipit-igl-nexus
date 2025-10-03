@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Coins, Heart, ArrowRightLeft, TrendingUp, Gift, Zap, Shield, Star, Target, Lock, Percent } from "lucide-react";
+import { Coins, Heart, ArrowRightLeft, TrendingUp, Gift, Zap, Shield, Star, Target, Lock, Percent, Sparkles } from "lucide-react";
 
 const WalletGuide = () => {
   return (
@@ -164,15 +164,45 @@ const WalletGuide = () => {
                  </p>
                </Card>
                
-               <Card className="p-4">
-                 <div className="flex items-center gap-3 mb-2">
-                   <TrendingUp className="h-5 w-5 text-blue-600" />
-                   <h4 className="font-medium">Trading</h4>
-                 </div>
-                 <p className="text-sm text-muted-foreground">
-                   Trade tokens with other users on our secure marketplace.
-                 </p>
-               </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <TrendingUp className="h-5 w-5 text-blue-600" />
+                  <h4 className="font-medium">Trading</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Trade tokens with other users on our secure marketplace.
+                </p>
+              </Card>
+              
+              <Card className="p-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <TrendingUp className="h-5 w-5 text-emerald-600" />
+                  <h4 className="font-medium">Yield Farming</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Stake tokens in liquidity pools to earn high APY rewards.
+                </p>
+              </Card>
+              
+              <Card className="p-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <Lock className="h-5 w-5 text-cyan-600" />
+                  <h4 className="font-medium">Savings Accounts</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Deposit tokens in flexible or fixed-term savings to earn interest.
+                </p>
+              </Card>
+              
+              <Card className="p-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <Sparkles className="h-5 w-5 text-violet-600" />
+                  <h4 className="font-medium">Portfolio Analytics</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Track your portfolio performance with detailed charts and insights.
+                </p>
+              </Card>
             </div>
           </div>
 
@@ -232,6 +262,36 @@ const WalletGuide = () => {
                    <h4 className="font-medium text-sm">Mission Rewards</h4>
                    <p className="text-xs text-muted-foreground">
                      Complete daily and weekly brand missions to maximize your BRM token earnings and unlock exclusive content.
+                   </p>
+                 </div>
+               </div>
+               
+               <div className="flex gap-3 p-3 bg-emerald-50 rounded-lg">
+                 <TrendingUp className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Farming Strategies</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Diversify across multiple pools with different APY rates. Higher APY pools typically require longer lock periods.
+                   </p>
+                 </div>
+               </div>
+               
+               <div className="flex gap-3 p-3 bg-cyan-50 rounded-lg">
+                 <Lock className="h-5 w-5 text-cyan-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Savings Plans</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Choose flexible savings for easy access or fixed-term accounts (30/90/180 days) for higher interest rates.
+                   </p>
+                 </div>
+               </div>
+               
+               <div className="flex gap-3 p-3 bg-violet-50 rounded-lg">
+                 <Sparkles className="h-5 w-5 text-violet-600 mt-0.5 flex-shrink-0" />
+                 <div>
+                   <h4 className="font-medium text-sm">Track Performance</h4>
+                   <p className="text-xs text-muted-foreground">
+                     Use Portfolio Analytics to monitor your monthly growth, yearly returns, and token distribution across all investments.
                    </p>
                  </div>
                </div>

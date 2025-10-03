@@ -33,6 +33,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import CertificateVerificationModal from '@/components/verification/CertificateVerificationModal';
 import RegistryCertificateModal from '@/components/registry/RegistryCertificateModal';
+import IPActionsButtons from '@/components/registry/IPActionsButtons';
+import AdvancedSearchModal from '@/components/registry/AdvancedSearchModal';
 
 interface IPRegistryContentProps {
   isDashboard: boolean;
@@ -55,6 +57,7 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [verificationCertificateId, setVerificationCertificateId] = useState('');
   const [verificationCertificateTitle, setVerificationCertificateTitle] = useState('');
+  const [showAdvancedSearchModal, setShowAdvancedSearchModal] = useState(false);
 
   // Mock registry data
   const publicCertificates = [
@@ -254,25 +257,8 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                   </Badge>
                 )}
               </div>
-              <div className="flex space-x-1 mt-2">
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={() => handleViewDetails(certificate)} 
-                  className="flex-1 transition-all duration-200 hover:scale-105"
-                >
-                  <Eye className="h-3 w-3 mr-1" />
-                  View
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={() => handleVerifyCertificate(certificate)}
-                  className="flex-1 transition-all duration-200 hover:scale-105"
-                >
-                  <Shield className="h-3 w-3 mr-1" />
-                  Verify
-                </Button>
+              <div className="mt-2">
+                <IPActionsButtons certificate={certificate} />
               </div>
             </div>
           </CardContent>
@@ -354,25 +340,8 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                 </div>
               </div>
               
-              <div className="flex flex-col space-y-2">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => handleViewDetails(certificate)}
-                  className="transition-all duration-200 hover:scale-105"
-                >
-                  <Eye className="h-4 w-4 mr-1" />
-                  View Details
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => handleVerifyCertificate(certificate)}
-                  className="transition-all duration-200 hover:scale-105"
-                >
-                  <Shield className="h-4 w-4 mr-1" />
-                  Verify
-                </Button>
+              <div>
+                <IPActionsButtons certificate={certificate} />
               </div>
             </div>
           </CardContent>
@@ -565,11 +534,11 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                   </CardContent>
                 </Card>
                 
-                <Card className="border-orange-200 bg-orange-50 hover:shadow-md transition-shadow cursor-pointer">
+                <Card className="border-orange-200 bg-orange-50 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setShowAdvancedSearchModal(true)}>
                   <CardContent className="p-4 text-center">
                     <Zap className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                    <h4 className="font-medium text-orange-900">Quick Analysis</h4>
-                    <p className="text-sm text-orange-700">Instant IP insights</p>
+                    <h4 className="font-medium text-orange-900">Advanced Search</h4>
+                    <p className="text-sm text-orange-700">AI-powered search filters</p>
                   </CardContent>
                 </Card>
               </div>
@@ -681,6 +650,11 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
         onClose={() => setShowVerificationModal(false)}
         certificateId={verificationCertificateId}
         certificateTitle={verificationCertificateTitle}
+      />
+      
+      <AdvancedSearchModal
+        isOpen={showAdvancedSearchModal}
+        onClose={() => setShowAdvancedSearchModal(false)}
       />
     </div>
   );

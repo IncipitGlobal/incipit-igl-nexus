@@ -17,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 interface Transaction {
   id: string;
-  type: "send" | "receive" | "exchange" | "topup" | "donate" | "purchase" | "burn" | "trading_fee" | "transaction_fee" | "reward_earned" | "fan_challenge_win" | "referral_bonus" | "loyalty_milestone" | "royalty_received" | "royalty_sent";
+  type: "send" | "receive" | "exchange" | "topup" | "donate" | "purchase" | "burn" | "trading_fee" | "transaction_fee" | "reward_earned" | "fan_challenge_win" | "referral_bonus" | "loyalty_milestone" | "royalty_received" | "royalty_sent" | "farming_stake" | "farming_unstake" | "farming_claim" | "savings_deposit" | "savings_withdraw" | "savings_interest";
   amount: number;
   token: string;
   from?: string;
@@ -26,7 +26,10 @@ interface Transaction {
   iglAmount?: number;
   timestamp: string;
   status: "pending" | "completed" | "failed";
-  category?: "token_transaction" | "rewards_incentives" | "royalty_events";
+  category?: "token_transaction" | "rewards_incentives" | "royalty_events" | "farming" | "savings";
+  poolName?: string;
+  accountType?: string;
+  apyRate?: number;
 }
 
 interface TransactionHistoryProps {
@@ -84,6 +87,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
       case "send":
       case "donate":
       case "royalty_sent":
+      case "farming_unstake":
+      case "savings_withdraw":
         return <ArrowUpRight className="size-4 text-red-500" />;
       case "receive":
       case "royalty_received":
@@ -91,11 +96,15 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
       case "fan_challenge_win":
       case "referral_bonus":
       case "loyalty_milestone":
+      case "farming_claim":
+      case "savings_interest":
         return <ArrowDownLeft className="size-4 text-green-500" />;
       case "exchange":
         return <RefreshCcw className="size-4 text-blue-500" />;
       case "topup":
       case "purchase":
+      case "farming_stake":
+      case "savings_deposit":
         return <Plus className="size-4 text-purple-500" />;
       case "burn":
         return <TrendingUp className="size-4 text-orange-500" />;
@@ -144,6 +153,18 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
         return `Received ${transaction.amount} ${transaction.token} royalty payment`;
       case "royalty_sent":
         return `Sent ${transaction.amount} ${transaction.token} royalty payment`;
+      case "farming_stake":
+        return `Staked ${transaction.amount} ${transaction.token} in ${transaction.poolName}`;
+      case "farming_unstake":
+        return `Unstaked ${transaction.amount} ${transaction.token} from ${transaction.poolName}`;
+      case "farming_claim":
+        return `Claimed ${transaction.amount} ${transaction.token} farming rewards`;
+      case "savings_deposit":
+        return `Deposited ${transaction.amount} ${transaction.token} to ${transaction.accountType} savings`;
+      case "savings_withdraw":
+        return `Withdrew ${transaction.amount} ${transaction.token} from ${transaction.accountType} savings`;
+      case "savings_interest":
+        return `Earned ${transaction.amount} ${transaction.token} savings interest`;
       default:
         return `${transaction.type} ${transaction.amount} ${transaction.token}`;
     }
@@ -272,6 +293,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions })
                       <SelectItem value="royalty_received">Royalty Received</SelectItem>
                       <SelectItem value="royalty_sent">Royalty Sent</SelectItem>
                       <SelectItem value="donate">Donations</SelectItem>
+                      <SelectItem value="farming_stake">Farming Stake</SelectItem>
+                      <SelectItem value="farming_unstake">Farming Unstake</SelectItem>
+                      <SelectItem value="farming_claim">Farming Claim</SelectItem>
+                      <SelectItem value="savings_deposit">Savings Deposit</SelectItem>
+                      <SelectItem value="savings_withdraw">Savings Withdraw</SelectItem>
+                      <SelectItem value="savings_interest">Savings Interest</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

@@ -643,7 +643,8 @@ const IPProfile: React.FC = () => {
         event={selectedEvent}
       />
       
-      <IPComparisonModal 
+      {/* IP Comparison Modal */}
+      <IPComparisonModal
         isOpen={showComparisonModal}
         onClose={() => setShowComparisonModal(false)}
         ipData={ipData}
