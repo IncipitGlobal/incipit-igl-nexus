@@ -19,9 +19,17 @@ import {
   Globe,
   Calendar
 } from 'lucide-react';
+import ExploreIPModal from './ExploreIPModal';
+import ViewIPsModal from './ViewIPsModal';
+import AIReportModal from './AIReportModal';
+import { toast } from '@/hooks/use-toast';
 
 const SmartRecommendations: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('trending');
+  const [showExploreModal, setShowExploreModal] = useState(false);
+  const [showViewIPsModal, setShowViewIPsModal] = useState(false);
+  const [showAIReport, setShowAIReport] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
 
   const mockRecommendations = [
     {
@@ -101,6 +109,24 @@ const SmartRecommendations: React.FC = () => {
     }
   };
 
+  const handleExplore = (category: string) => {
+    setSelectedCategory(category);
+    setShowExploreModal(true);
+  };
+
+  const handleViewIPs = (category: string) => {
+    setSelectedCategory(category);
+    setShowViewIPsModal(true);
+  };
+
+  const handleFilterChange = (filterId: string) => {
+    setSelectedFilter(filterId);
+    toast({
+      title: "Filter Applied",
+      description: `Showing ${filterId.replace('-', ' ')} recommendations`,
+    });
+  };
+
   return (
     <Card className="h-full">
       <CardHeader className="pb-4">
@@ -131,7 +157,7 @@ const SmartRecommendations: React.FC = () => {
                 key={filter.id}
                 variant={selectedFilter === filter.id ? "default" : "outline"}
                 size="sm"
-                onClick={() => setSelectedFilter(filter.id)}
+                onClick={() => handleFilterChange(filter.id)}
                 className="flex items-center justify-center h-9"
               >
                 <filter.icon className="h-3 w-3 mr-1" />
@@ -228,11 +254,11 @@ const SmartRecommendations: React.FC = () => {
                       <span>Recommendation Score: {rec.trendScore}/100</span>
                     </div>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleExplore(rec.category)}>
                         <Eye className="h-3 w-3 mr-1" />
                         Explore
                       </Button>
-                      <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => handleViewIPs(rec.category)}>
                         <ArrowRight className="h-3 w-3 mr-1" />
                         View IPs
                       </Button>
@@ -255,13 +281,34 @@ const SmartRecommendations: React.FC = () => {
               Based on your portfolio and market trends, we recommend focusing on sustainable technology 
               and AI-powered healthcare for the next quarter.
             </p>
-            <Button variant="outline" size="sm" className="border-green-300 text-green-700 hover:bg-green-100">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="border-green-300 text-green-700 hover:bg-green-100"
+              onClick={() => setShowAIReport(true)}
+            >
               <BarChart3 className="h-4 w-4 mr-2" />
-              View Detailed Analysis
+              View Full AI Report
             </Button>
           </CardContent>
         </Card>
       </CardContent>
+
+      <ExploreIPModal 
+        isOpen={showExploreModal} 
+        onClose={() => setShowExploreModal(false)}
+      />
+
+      <ViewIPsModal
+        isOpen={showViewIPsModal}
+        onClose={() => setShowViewIPsModal(false)}
+        category={selectedCategory}
+      />
+
+      <AIReportModal
+        isOpen={showAIReport}
+        onClose={() => setShowAIReport(false)}
+      />
     </Card>
   );
 };

@@ -20,10 +20,13 @@ import {
   Download,
   RefreshCw
 } from 'lucide-react';
+import InvestmentReportModal from './InvestmentReportModal';
+import { toast } from '@/hooks/use-toast';
 
 const MarketAnalytics: React.FC = () => {
   const [selectedTimeframe, setSelectedTimeframe] = useState('6months');
   const [selectedMetric, setSelectedMetric] = useState('volume');
+  const [showInvestmentReport, setShowInvestmentReport] = useState(false);
 
   const marketMetrics = [
     {
@@ -79,6 +82,20 @@ const MarketAnalytics: React.FC = () => {
     { id: 'all', label: 'All' }
   ];
 
+  const handleRefresh = () => {
+    toast({
+      title: "Data Refreshed",
+      description: "Market data has been updated with the latest information.",
+    });
+  };
+
+  const handleExport = () => {
+    toast({
+      title: "Export Started",
+      description: "Your analytics report is being generated...",
+    });
+  };
+
   return (
     <Card className="h-full">
       <CardHeader className="pb-4">
@@ -116,11 +133,11 @@ const MarketAnalytics: React.FC = () => {
             ))}
           </div>
           <div className="flex space-x-2">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleRefresh}>
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleExport}>
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
@@ -224,13 +241,60 @@ const MarketAnalytics: React.FC = () => {
               <p>• Average transaction values increasing across all regions</p>
               <p>• North American market maintains dominance with 42.3% share</p>
             </div>
-            <Button variant="outline" size="sm" className="mt-3 border-green-300 text-green-700 hover:bg-green-100">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="mt-3 border-green-300 text-green-700 hover:bg-green-100"
+              onClick={() => setShowInvestmentReport(true)}
+            >
               <LineChart className="h-4 w-4 mr-2" />
               View Detailed Report
             </Button>
           </CardContent>
         </Card>
+
+        {/* Market Predictions Card */}
+        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="font-bold text-lg flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-blue-600" />
+                  Market Predictions
+                </h3>
+                <p className="text-sm text-muted-foreground">12-Month Forecast</p>
+              </div>
+              <Badge className="bg-blue-600">AI Powered</Badge>
+            </div>
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="text-center p-3 bg-white rounded-lg">
+                <div className="text-2xl font-bold text-green-600">+45%</div>
+                <div className="text-xs text-muted-foreground">AI Sector Growth</div>
+              </div>
+              <div className="text-center p-3 bg-white rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">$15.8B</div>
+                <div className="text-xs text-muted-foreground">Projected Volume</div>
+              </div>
+              <div className="text-center p-3 bg-white rounded-lg">
+                <div className="text-2xl font-bold text-purple-600">5.2K</div>
+                <div className="text-xs text-muted-foreground">New IPs/Month</div>
+              </div>
+            </div>
+            <Button 
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+              onClick={() => setShowInvestmentReport(true)}
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Generate Investment Report
+            </Button>
+          </CardContent>
+        </Card>
       </CardContent>
+
+      <InvestmentReportModal
+        isOpen={showInvestmentReport}
+        onClose={() => setShowInvestmentReport(false)}
+      />
     </Card>
   );
 };

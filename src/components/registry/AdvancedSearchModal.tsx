@@ -149,11 +149,12 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
                     {dateRange.from ? format(dateRange.from, 'PPP') : 'From date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent>
+                <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
                   <Calendar
                     mode="single"
                     selected={dateRange.from}
                     onSelect={(date) => setDateRange({ ...dateRange, from: date })}
+                    className="pointer-events-auto"
                   />
                 </PopoverContent>
               </Popover>
@@ -164,11 +165,12 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
                     {dateRange.to ? format(dateRange.to, 'PPP') : 'To date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent>
+                <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
                   <Calendar
                     mode="single"
                     selected={dateRange.to}
                     onSelect={(date) => setDateRange({ ...dateRange, to: date })}
+                    className="pointer-events-auto"
                   />
                 </PopoverContent>
               </Popover>

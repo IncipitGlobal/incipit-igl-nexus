@@ -18,11 +18,19 @@ import {
   User,
   Loader2
 } from 'lucide-react';
+import CompareIPsModal from './CompareIPsModal';
+import ExploreIPModal from './ExploreIPModal';
+import AdvancedSearchModal from './AdvancedSearchModal';
+import { toast } from '@/hooks/use-toast';
 
 const AISimilarIPs: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showCompareModal, setShowCompareModal] = useState(false);
+  const [showExploreModal, setShowExploreModal] = useState(false);
+  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
+  const [selectedIP, setSelectedIP] = useState<any>(null);
 
   const mockSimilarIPs = [
     {
@@ -64,10 +72,25 @@ const AISimilarIPs: React.FC = () => {
   ];
 
   const handleAnalyze = () => {
+    if (!searchTerm.trim()) return;
     setIsAnalyzing(true);
     setTimeout(() => {
       setIsAnalyzing(false);
+      toast({
+        title: "Analysis Complete",
+        description: `Found ${mockSimilarIPs.length} similar IPs with high confidence matches.`,
+      });
     }, 2000);
+  };
+
+  const handleViewDetails = (ip: any) => {
+    setSelectedIP(ip);
+    setShowExploreModal(true);
+  };
+
+  const handleCompare = (ip: any) => {
+    setSelectedIP(ip);
+    setShowCompareModal(true);
   };
 
   const getSimilarityColor = (similarity: number) => {
@@ -246,11 +269,11 @@ const AISimilarIPs: React.FC = () => {
                       AI Confidence Score: {ip.similarity}%
                     </div>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleViewDetails(ip)}>
                         <Eye className="h-3 w-3 mr-1" />
                         View Details
                       </Button>
-                      <Button size="sm" className="bg-purple-600 hover:bg-purple-700">
+                      <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => handleCompare(ip)}>
                         Compare
                       </Button>
                     </div>
@@ -269,7 +292,12 @@ const AISimilarIPs: React.FC = () => {
               <p className="text-sm text-purple-700">
                 Upload documents, images, or provide detailed descriptions for deeper similarity analysis
               </p>
-              <Button variant="outline" size="sm" className="border-purple-300 text-purple-700 hover:bg-purple-100">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="border-purple-300 text-purple-700 hover:bg-purple-100"
+                onClick={() => setShowAdvancedSearch(true)}
+              >
                 <TrendingUp className="h-4 w-4 mr-2" />
                 Advanced Search
               </Button>
@@ -277,6 +305,23 @@ const AISimilarIPs: React.FC = () => {
           </CardContent>
         </Card>
       </CardContent>
+
+      <CompareIPsModal 
+        isOpen={showCompareModal} 
+        onClose={() => setShowCompareModal(false)}
+        selectedIPs={selectedIP ? [selectedIP] : []}
+      />
+      
+      <ExploreIPModal 
+        isOpen={showExploreModal} 
+        onClose={() => setShowExploreModal(false)}
+        ipData={selectedIP}
+      />
+
+      <AdvancedSearchModal
+        isOpen={showAdvancedSearch}
+        onClose={() => setShowAdvancedSearch(false)}
+      />
     </Card>
   );
 };
