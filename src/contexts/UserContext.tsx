@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
-import { useAuth } from './AuthContext';
+import { useLocalAuth } from './LocalAuthContext';
 
 type User = {
   id: string;
@@ -23,7 +23,7 @@ const UserContext = createContext<UserContextType | null>(null);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const { user: authUser, profile } = useAuth();
+  const { user: authUser, profile } = useLocalAuth();
 
   // Sync with auth context and create IGL user profile
   useEffect(() => {
