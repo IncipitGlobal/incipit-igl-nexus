@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { Plus, Edit, Trash, Trophy, Calendar, Clock, Target } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 
 interface Mission {
   id: string;
@@ -47,20 +46,12 @@ const AdminMissions = () => {
     fetchMissions();
   }, []);
 
-  const fetchMissions = async () => {
+  const fetchMissions = () => {
     try {
-      const { data, error } = await supabase
-        .from('missions')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      const typedData = (data || []).map(item => ({
-        ...item,
-        difficulty: item.difficulty as 'Easy' | 'Medium' | 'Hard',
-        requirements: (item.requirements || []) as any[]
-      }));
-      setMissions(typedData);
+      const storedMissions = localStorage.getItem('admin_missions');
+      if (storedMissions) {
+        setMissions(JSON.parse(storedMissions));
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -72,22 +63,25 @@ const AdminMissions = () => {
     }
   };
 
-  const handleCreateMission = async () => {
+  const handleCreateMission = () => {
     try {
-      const { error } = await supabase.from('missions').insert([
-        {
-          title: formData.title,
-          description: formData.description,
-          brand: formData.brand,
-          reward: parseFloat(formData.reward),
-          category: formData.category,
-          difficulty: formData.difficulty,
-          duration_days: parseInt(formData.duration_days),
-          is_active: formData.is_active,
-        },
-      ]);
+      const newMission: Mission = {
+        id: 'mission_' + Math.random().toString(36).substring(2, 15),
+        title: formData.title,
+        description: formData.description,
+        brand: formData.brand,
+        reward: parseFloat(formData.reward),
+        category: formData.category,
+        difficulty: formData.difficulty,
+        duration_days: parseInt(formData.duration_days),
+        is_active: formData.is_active,
+        requirements: [],
+        created_at: new Date().toISOString(),
+      };
 
-      if (error) throw error;
+      const updatedMissions = [...missions, newMission];
+      localStorage.setItem('admin_missions', JSON.stringify(updatedMissions));
+      setMissions(updatedMissions);
 
       toast({
         title: 'Success',
@@ -96,7 +90,6 @@ const AdminMissions = () => {
 
       setIsCreateModalOpen(false);
       resetForm();
-      fetchMissions();
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -106,25 +99,28 @@ const AdminMissions = () => {
     }
   };
 
-  const handleUpdateMission = async () => {
+  const handleUpdateMission = () => {
     if (!editingMission) return;
 
     try {
-      const { error } = await supabase
-        .from('missions')
-        .update({
-          title: formData.title,
-          description: formData.description,
-          brand: formData.brand,
-          reward: parseFloat(formData.reward),
-          category: formData.category,
-          difficulty: formData.difficulty,
-          duration_days: parseInt(formData.duration_days),
-          is_active: formData.is_active,
-        })
-        .eq('id', editingMission.id);
+      const updatedMissions = missions.map((m) =>
+        m.id === editingMission.id
+          ? {
+              ...m,
+              title: formData.title,
+              description: formData.description,
+              brand: formData.brand,
+              reward: parseFloat(formData.reward),
+              category: formData.category,
+              difficulty: formData.difficulty,
+              duration_days: parseInt(formData.duration_days),
+              is_active: formData.is_active,
+            }
+          : m
+      );
 
-      if (error) throw error;
+      localStorage.setItem('admin_missions', JSON.stringify(updatedMissions));
+      setMissions(updatedMissions);
 
       toast({
         title: 'Success',
@@ -133,7 +129,6 @@ const AdminMissions = () => {
 
       setEditingMission(null);
       resetForm();
-      fetchMissions();
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -143,20 +138,18 @@ const AdminMissions = () => {
     }
   };
 
-  const handleDeleteMission = async (id: string) => {
+  const handleDeleteMission = (id: string) => {
     if (!confirm('Are you sure you want to delete this mission?')) return;
 
     try {
-      const { error } = await supabase.from('missions').delete().eq('id', id);
-
-      if (error) throw error;
+      const updatedMissions = missions.filter((m) => m.id !== id);
+      localStorage.setItem('admin_missions', JSON.stringify(updatedMissions));
+      setMissions(updatedMissions);
 
       toast({
         title: 'Success',
         description: 'Mission deleted successfully',
       });
-
-      fetchMissions();
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -166,21 +159,19 @@ const AdminMissions = () => {
     }
   };
 
-  const handleToggleActive = async (mission: Mission) => {
+  const handleToggleActive = (mission: Mission) => {
     try {
-      const { error } = await supabase
-        .from('missions')
-        .update({ is_active: !mission.is_active })
-        .eq('id', mission.id);
+      const updatedMissions = missions.map((m) =>
+        m.id === mission.id ? { ...m, is_active: !m.is_active } : m
+      );
 
-      if (error) throw error;
+      localStorage.setItem('admin_missions', JSON.stringify(updatedMissions));
+      setMissions(updatedMissions);
 
       toast({
         title: 'Success',
         description: `Mission ${mission.is_active ? 'deactivated' : 'activated'}`,
       });
-
-      fetchMissions();
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -227,7 +218,7 @@ const AdminMissions = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Mission Management</h1>

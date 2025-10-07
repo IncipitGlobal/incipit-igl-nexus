@@ -1,6 +1,5 @@
-
 import React, { useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 
 interface ProtectedRouteProps {
@@ -12,7 +11,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children, 
   requireRole 
 }) => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading } = useLocalAuth();
   const navigate = useNavigate();
 
   useEffect(() => {

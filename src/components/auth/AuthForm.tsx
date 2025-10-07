@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,12 +17,12 @@ import {
   ArrowRight,
   UserPlus
 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 export const AuthForm: React.FC = () => {
-  const { signIn, signUp, loading } = useAuth();
+  const { signIn, signUp, loading } = useLocalAuth();
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({

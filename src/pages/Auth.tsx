@@ -1,11 +1,10 @@
-
 import React, { useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 import { AuthForm } from '@/components/auth/AuthForm';
 
 const Auth: React.FC = () => {
-  const { user, loading } = useAuth();
+  const { user, loading } = useLocalAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
