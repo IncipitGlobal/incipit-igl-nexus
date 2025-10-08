@@ -3,6 +3,9 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import MonitoringAlertModal from './MonitoringAlertModal';
+import MonitoredIPDetailsModal from './MonitoredIPDetailsModal';
+import { toast } from '@/hooks/use-toast';
 import { 
   Shield, 
   AlertTriangle, 
@@ -24,6 +27,10 @@ import {
 
 const IPMonitoring: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const [showAlertModal, setShowAlertModal] = useState(false);
+  const [alertModalType, setAlertModalType] = useState<'all' | 'high' | 'active'>('all');
+  const [showIPDetailsModal, setShowIPDetailsModal] = useState(false);
+  const [selectedIPName, setSelectedIPName] = useState('');
 
   const monitoringAlerts = [
     {
@@ -94,7 +101,32 @@ const IPMonitoring: React.FC = () => {
     }
   };
 
+  const handleFilterClick = (filterType: 'all' | 'high' | 'active') => {
+    setAlertModalType(filterType);
+    setShowAlertModal(true);
+  };
+
+  const handleViewIPDetails = (ipName: string) => {
+    setSelectedIPName(ipName);
+    setShowIPDetailsModal(true);
+  };
+
+  const handleRefresh = () => {
+    toast({
+      title: "Data Refreshed",
+      description: "Monitoring data has been updated with the latest information.",
+    });
+  };
+
+  const handleConfigure = () => {
+    toast({
+      title: "Configuration",
+      description: "Opening monitoring configuration settings...",
+    });
+  };
+
   return (
+    <>
     <Card className="h-full">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
@@ -121,31 +153,31 @@ const IPMonitoring: React.FC = () => {
             <Button
               variant={selectedFilter === 'all' ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedFilter('all')}
+              onClick={() => handleFilterClick('all')}
             >
               All Alerts
             </Button>
             <Button
               variant={selectedFilter === 'high' ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedFilter('high')}
+              onClick={() => handleFilterClick('high')}
             >
               High Priority
             </Button>
             <Button
               variant={selectedFilter === 'active' ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedFilter('active')}
+              onClick={() => handleFilterClick('active')}
             >
               Active Issues
             </Button>
           </div>
           <div className="flex space-x-2">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleRefresh}>
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleConfigure}>
               <Settings className="h-4 w-4 mr-2" />
               Configure
             </Button>
@@ -239,7 +271,11 @@ const IPMonitoring: React.FC = () => {
                   <Badge variant="outline" className="text-xs">
                     {ip.status.replace('-', ' ').toUpperCase()}
                   </Badge>
-                  <Button variant="ghost" size="sm">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => handleViewIPDetails(ip.name)}
+                  >
                     <Eye className="h-4 w-4" />
                   </Button>
                 </div>
@@ -269,6 +305,19 @@ const IPMonitoring: React.FC = () => {
         </Card>
       </CardContent>
     </Card>
+
+      <MonitoringAlertModal
+        isOpen={showAlertModal}
+        onClose={() => setShowAlertModal(false)}
+        alertType={alertModalType}
+      />
+
+      <MonitoredIPDetailsModal
+        isOpen={showIPDetailsModal}
+        onClose={() => setShowIPDetailsModal(false)}
+        ipName={selectedIPName}
+      />
+    </>
   );
 };
 
