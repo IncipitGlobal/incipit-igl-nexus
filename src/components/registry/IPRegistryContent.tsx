@@ -30,11 +30,14 @@ import {
   XCircle,
   Download
 } from 'lucide-react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useNavigate } from 'react-router-dom';
 import CertificateVerificationModal from '@/components/verification/CertificateVerificationModal';
 import RegistryCertificateModal from '@/components/registry/RegistryCertificateModal';
 import IPActionsButtons from '@/components/registry/IPActionsButtons';
 import AdvancedSearchModal from '@/components/registry/AdvancedSearchModal';
+import AISimilarIPs from '@/components/registry/AISimilarIPs';
+import SmartRecommendations from '@/components/registry/SmartRecommendations';
 
 interface IPRegistryContentProps {
   isDashboard: boolean;
@@ -58,6 +61,8 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
   const [verificationCertificateId, setVerificationCertificateId] = useState('');
   const [verificationCertificateTitle, setVerificationCertificateTitle] = useState('');
   const [showAdvancedSearchModal, setShowAdvancedSearchModal] = useState(false);
+  const [showAISimilarModal, setShowAISimilarModal] = useState(false);
+  const [showSmartRecsModal, setShowSmartRecsModal] = useState(false);
 
   // Mock registry data
   const publicCertificates = [
@@ -518,7 +523,10 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
 
               {/* AI-Powered Features */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="border-purple-200 bg-purple-50 hover:shadow-md transition-shadow cursor-pointer">
+                <Card 
+                  className="border-purple-200 bg-purple-50 hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => setShowAISimilarModal(true)}
+                >
                   <CardContent className="p-4 text-center">
                     <Brain className="h-8 w-8 text-purple-600 mx-auto mb-2" />
                     <h4 className="font-medium text-purple-900">AI Similar IPs</h4>
@@ -526,7 +534,10 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
                   </CardContent>
                 </Card>
                 
-                <Card className="border-green-200 bg-green-50 hover:shadow-md transition-shadow cursor-pointer">
+                <Card 
+                  className="border-green-200 bg-green-50 hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => setShowSmartRecsModal(true)}
+                >
                   <CardContent className="p-4 text-center">
                     <Sparkles className="h-8 w-8 text-green-600 mx-auto mb-2" />
                     <h4 className="font-medium text-green-900">Smart Recommendations</h4>
@@ -656,6 +667,23 @@ const IPRegistryContent: React.FC<IPRegistryContentProps> = ({ isDashboard }) =>
         isOpen={showAdvancedSearchModal}
         onClose={() => setShowAdvancedSearchModal(false)}
       />
+
+      {/* AI Features Modals - Full page overlays */}
+      {showAISimilarModal && (
+        <Dialog open={showAISimilarModal} onOpenChange={setShowAISimilarModal}>
+          <DialogContent className="max-w-7xl max-h-[95vh] overflow-y-auto">
+            <AISimilarIPs />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {showSmartRecsModal && (
+        <Dialog open={showSmartRecsModal} onOpenChange={setShowSmartRecsModal}>
+          <DialogContent className="max-w-7xl max-h-[95vh] overflow-y-auto">
+            <SmartRecommendations />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 };

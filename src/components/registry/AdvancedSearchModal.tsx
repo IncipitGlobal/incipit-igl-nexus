@@ -152,7 +152,7 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
                     {dateRange.from ? format(dateRange.from, 'PPP') : 'From date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 pointer-events-auto z-50" align="start">
+              <PopoverContent className="w-auto p-0 pointer-events-auto z-50" align="start">
                   <Calendar
                     mode="single"
                     selected={dateRange.from}
@@ -161,6 +161,7 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
                       setFromDateOpen(false);
                     }}
                     initialFocus
+                    className="pointer-events-auto"
                   />
                 </PopoverContent>
               </Popover>
@@ -182,6 +183,7 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
                     }}
                     initialFocus
                     disabled={(date) => dateRange.from ? date < dateRange.from : false}
+                    className="pointer-events-auto"
                   />
                 </PopoverContent>
               </Popover>

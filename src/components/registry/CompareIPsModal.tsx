@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,8 +15,12 @@ import {
   Globe,
   Shield,
   Zap,
-  Award
+  Award,
+  Search,
+  GitCompare,
+  Download
 } from 'lucide-react';
+import IPCatalogBrowserModal from './IPCatalogBrowserModal';
 
 interface CompareIPsModalProps {
   isOpen: boolean;
@@ -24,8 +28,61 @@ interface CompareIPsModalProps {
   selectedIPs?: any[];
 }
 
-const CompareIPsModal: React.FC<CompareIPsModalProps> = ({ isOpen, onClose, selectedIPs = [] }) => {
+const CompareIPsModal: React.FC<CompareIPsModalProps> = ({ isOpen, onClose, selectedIPs: initialSelectedIPs }) => {
   const [activeTab, setActiveTab] = useState('overview');
+  const [showCatalogBrowser, setShowCatalogBrowser] = useState(false);
+  const [selectedIPs, setSelectedIPs] = useState<any[]>(initialSelectedIPs || []);
+
+  const handleSelectIP = (payload: { type: 'add' | 'remove', ip: any, allSelected: any[] }) => {
+    setSelectedIPs(payload.allSelected);
+    if (payload.allSelected.length >= 2) {
+      setShowCatalogBrowser(false);
+    }
+  };
+
+  // If no IPs selected, show selection screen
+  if (selectedIPs.length === 0) {
+    return (
+      <>
+        <Dialog open={isOpen} onOpenChange={onClose}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <GitCompare className="h-5 w-5 text-primary" />
+                IP Comparison Tool
+              </DialogTitle>
+              <DialogDescription>
+                Compare this IP with others in the Incipit catalog
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="text-center py-12">
+              <GitCompare className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Select IPs to Compare</h3>
+              <p className="text-muted-foreground mb-6">
+                Choose similar IPs from the catalog to see detailed performance comparisons
+              </p>
+              <Button 
+                size="lg"
+                onClick={() => setShowCatalogBrowser(true)}
+              >
+                <Search className="h-4 w-4 mr-2" />
+                Browse Catalog
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <IPCatalogBrowserModal
+          isOpen={showCatalogBrowser}
+          onClose={() => setShowCatalogBrowser(false)}
+          onSelectIP={handleSelectIP}
+          selectedIPs={selectedIPs}
+          maxSelection={5}
+        />
+      </>
+    );
+  }
 
   const mockComparisonData = [
     {
@@ -73,14 +130,15 @@ const CompareIPsModal: React.FC<CompareIPsModalProps> = ({ isOpen, onClose, sele
   ];
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            IP Comparison Analysis
-          </DialogTitle>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-primary" />
+              IP Comparison Analysis
+            </DialogTitle>
+          </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
@@ -271,15 +329,35 @@ const CompareIPsModal: React.FC<CompareIPsModalProps> = ({ isOpen, onClose, sele
           </TabsContent>
         </Tabs>
 
-        <div className="flex justify-end gap-2 mt-6">
-          <Button variant="outline" onClick={onClose}>Close</Button>
-          <Button>
-            <BarChart3 className="h-4 w-4 mr-2" />
-            Export Comparison Report
+        <div className="flex justify-between items-center mt-6">
+          <Button 
+            variant="outline"
+            onClick={() => setShowCatalogBrowser(true)}
+          >
+            <Search className="h-4 w-4 mr-2" />
+            Add More IPs
           </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={onClose}>
+              Close
+            </Button>
+            <Button>
+              <Download className="h-4 w-4 mr-2" />
+              Export Comparison Report
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
+
+    <IPCatalogBrowserModal
+      isOpen={showCatalogBrowser}
+      onClose={() => setShowCatalogBrowser(false)}
+      onSelectIP={handleSelectIP}
+      selectedIPs={selectedIPs}
+      maxSelection={5}
+    />
+    </>
   );
 };
 

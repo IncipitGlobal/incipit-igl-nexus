@@ -49,12 +49,29 @@ const StakingDashboard: React.FC<StakingDashboardProps> = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
-    if (user) {
+    if (user?.id) {
       loadStakingData();
     }
   }, [user]);
 
   const loadStakingData = async () => {
+    if (!user?.id) {
+      console.error('No valid user ID for staking data');
+      return;
+    }
+
+    // Validate user ID is a UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(user.id)) {
+      console.error('Invalid user ID format:', user.id);
+      toast({
+        title: "Authentication Error",
+        description: "Please log in again to access staking features",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
       setLoading(true);
       
@@ -74,7 +91,7 @@ const StakingDashboard: React.FC<StakingDashboardProps> = ({ onNavigate }) => {
           *,
           pool:staking_pools(*)
         `)
-        .eq('user_id', user?.id)
+        .eq('user_id', user.id)
         .eq('is_active', true);
 
       if (stakesError) throw stakesError;
@@ -88,6 +105,7 @@ const StakingDashboard: React.FC<StakingDashboardProps> = ({ onNavigate }) => {
       setTotalRewards(totalRewardsAmount);
 
     } catch (error: any) {
+      console.error('Staking data error:', error);
       toast({
         title: "Error loading staking data",
         description: error.message,
