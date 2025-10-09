@@ -101,6 +101,24 @@ const Wallet = () => {
         { date: 'Yesterday', value: 0.24 },
         { date: 'Today', value: 0.25 }
       ]
+    },
+    { 
+      id: "brm-4", 
+      name: "Auto Token", 
+      symbol: "AUTO", 
+      balance: 300, 
+      icon: "🚗",
+      exchangeRate: 0.75, // 1 AUTO = 0.75 IGL
+      priceHistory: [
+        { date: '1 week ago', value: 0.72 },
+        { date: '6 days ago', value: 0.74 },
+        { date: '5 days ago', value: 0.73 },
+        { date: '4 days ago', value: 0.75 },
+        { date: '3 days ago', value: 0.76 },
+        { date: '2 days ago', value: 0.74 },
+        { date: 'Yesterday', value: 0.75 },
+        { date: 'Today', value: 0.75 }
+      ]
     }
   ]);
   

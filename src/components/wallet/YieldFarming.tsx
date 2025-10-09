@@ -72,6 +72,19 @@ const YieldFarming: React.FC<YieldFarmingProps> = ({ iglBalance, onFarm }) => {
       risk: 'High',
       icon: "🚀"
     },
+    {
+      id: "pool-4",
+      name: "AUTO-IGL Farm",
+      pair: "AUTO/IGL",
+      apy: 68.5,
+      tvl: 720000,
+      yourStake: 0,
+      earned: 0,
+      minStake: 150,
+      lockPeriod: "45 days",
+      risk: 'Medium',
+      icon: "🚗"
+    },
   ];
 
   const handleStake = (poolId: string) => {

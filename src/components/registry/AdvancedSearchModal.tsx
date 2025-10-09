@@ -27,6 +27,8 @@ interface AdvancedSearchModalProps {
 
 const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClose }) => {
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
+  const [fromDateOpen, setFromDateOpen] = useState(false);
+  const [toDateOpen, setToDateOpen] = useState(false);
   const [valueRange, setValueRange] = useState([0, 1000000]);
   const [filters, setFilters] = useState({
     ipType: '',
@@ -142,35 +144,44 @@ const AdvancedSearchModal: React.FC<AdvancedSearchModalProps> = ({ isOpen, onClo
               <CalendarIcon className="h-4 w-4" />
               Registration Date Range
             </Label>
-            <div className="flex gap-2">
-              <Popover>
+            <div className="grid grid-cols-2 gap-2">
+              <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="flex-1">
+                  <Button variant="outline" className="w-full justify-start text-left font-normal">
+                    <CalendarIcon className="mr-2 h-4 w-4" />
                     {dateRange.from ? format(dateRange.from, 'PPP') : 'From date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
+                <PopoverContent className="w-auto p-0 pointer-events-auto z-50" align="start">
                   <Calendar
                     mode="single"
                     selected={dateRange.from}
-                    onSelect={(date) => setDateRange({ ...dateRange, from: date })}
-                    className="pointer-events-auto"
+                    onSelect={(date) => {
+                      setDateRange({ ...dateRange, from: date });
+                      setFromDateOpen(false);
+                    }}
+                    initialFocus
                   />
                 </PopoverContent>
               </Popover>
 
-              <Popover>
+              <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="flex-1">
+                  <Button variant="outline" className="w-full justify-start text-left font-normal">
+                    <CalendarIcon className="mr-2 h-4 w-4" />
                     {dateRange.to ? format(dateRange.to, 'PPP') : 'To date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
+                <PopoverContent className="w-auto p-0 pointer-events-auto z-50" align="start">
                   <Calendar
                     mode="single"
                     selected={dateRange.to}
-                    onSelect={(date) => setDateRange({ ...dateRange, to: date })}
-                    className="pointer-events-auto"
+                    onSelect={(date) => {
+                      setDateRange({ ...dateRange, to: date });
+                      setToDateOpen(false);
+                    }}
+                    initialFocus
+                    disabled={(date) => dateRange.from ? date < dateRange.from : false}
                   />
                 </PopoverContent>
               </Popover>

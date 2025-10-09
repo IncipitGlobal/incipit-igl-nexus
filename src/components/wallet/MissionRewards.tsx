@@ -161,6 +161,57 @@ const MissionRewards = () => {
       isCompleted: false,
       isLocked: true,
       category: "engagement"
+    },
+    {
+      id: "7",
+      title: "Drive with AUTO",
+      description: "Test drive the new AUTO token features and earn rewards",
+      brand: "AUTO Network",
+      brandIcon: "🚗",
+      reward: 75,
+      token: "AUTO",
+      difficulty: "Easy",
+      duration: "15 minutes",
+      progress: 0,
+      maxProgress: 1,
+      type: "daily",
+      isCompleted: false,
+      isLocked: false,
+      category: "engagement"
+    },
+    {
+      id: "8",
+      title: "Stake AUTO Tokens",
+      description: "Stake at least 100 AUTO tokens in the AUTO-IGL farm",
+      brand: "AUTO Network",
+      brandIcon: "🚗",
+      reward: 100,
+      token: "AUTO",
+      difficulty: "Medium",
+      duration: "5 minutes",
+      progress: 0,
+      maxProgress: 100,
+      type: "weekly",
+      isCompleted: false,
+      isLocked: false,
+      category: "staking"
+    },
+    {
+      id: "9",
+      title: "AUTO Referral Challenge",
+      description: "Refer 3 friends to use AUTO tokens and earn bonus rewards",
+      brand: "AUTO Network",
+      brandIcon: "🚗",
+      reward: 150,
+      token: "AUTO",
+      difficulty: "Hard",
+      duration: "1 week",
+      progress: 0,
+      maxProgress: 3,
+      type: "special",
+      isCompleted: false,
+      isLocked: false,
+      category: "social"
     }
   ];
 
@@ -191,6 +242,15 @@ const MissionRewards = () => {
       completedMissions: 1,
       totalMissions: 3,
       tier: "Bronze"
+    },
+    {
+      id: "4",
+      name: "AUTO Network",
+      icon: "🚗",
+      totalRewards: 325,
+      completedMissions: 0,
+      totalMissions: 3,
+      tier: "Silver"
     }
   ];
 

@@ -67,6 +67,28 @@ const SavingsAccount: React.FC<SavingsAccountProps> = ({ iglBalance, onDeposit, 
       daysRemaining: 60,
       icon: "💎"
     },
+    {
+      id: "auto-flex",
+      name: "AUTO Flexible Savings",
+      type: "flexible",
+      balance: 800,
+      apy: 7.5,
+      interestEarned: 60,
+      minDeposit: 50,
+      icon: "🚗"
+    },
+    {
+      id: "auto-fixed",
+      name: "AUTO 60-Day Boost",
+      type: "fixed",
+      balance: 1500,
+      apy: 15.0,
+      interestEarned: 225,
+      minDeposit: 200,
+      lockPeriod: "60 days",
+      daysRemaining: 30,
+      icon: "🚀"
+    },
   ];
 
   const totalSavings = accounts.reduce((sum, acc) => sum + acc.balance, 0);
