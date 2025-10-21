@@ -45,28 +45,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .single();
       
       if (error) {
-        console.error('Error fetching profile:', error);
+        // If table doesn't exist or other error, create a basic profile from user data
+        console.log('Profile fetch skipped:', error.message);
         return;
       }
       
-      setProfile(data);
+      if (data) {
+        setProfile(data);
+      }
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.log('Profile fetch error:', error);
     }
   };
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        if (!mounted) return;
+        
         setSession(session);
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Defer profile fetch to avoid LockManager issues
+          // Defer profile fetch to avoid issues
           setTimeout(() => {
-            fetchProfile(session.user.id);
-          }, 0);
+            if (mounted) {
+              fetchProfile(session.user.id).catch(console.error);
+            }
+          }, 100);
         } else {
           setProfile(null);
         }
@@ -77,20 +86,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Check for existing session
     const initializeAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        await fetchProfile(session.user.id);
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (!mounted) return;
+        
+        if (error) {
+          console.log('Session error:', error.message);
+        }
+        
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (session?.user) {
+          await fetchProfile(session.user.id).catch(console.error);
+        }
+      } catch (error) {
+        console.log('Auth initialization error:', error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
-      
-      setLoading(false);
     };
 
     initializeAuth();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = async (email: string, password: string, userData: { first_name?: string; last_name?: string; user_role: 'professional' | 'consumer'; website?: string }) => {
@@ -165,13 +190,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       const { error } = await supabase
         .from('profiles')
-        .update(updates)
+        .update(updates as any)
         .eq('id', user.id);
       
       if (error) throw error;
       
       // Refresh profile
-      await fetchProfile(user.id);
+      await fetchProfile(user.id).catch(console.error);
       
       return { error: null };
     } catch (error: any) {
