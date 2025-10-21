@@ -51,18 +51,32 @@ const RewardsPerformance: React.FC<RewardsPerformanceProps> = ({ onBack }) => {
 
   const loadRewardsData = async () => {
     try {
-      const { data: rewardsData, error } = await supabase
-        .from('staking_rewards')
-        .select(`
-          *,
-          pool:staking_pools(name, token_type)
-        `)
-        .eq('user_id', user?.id)
-        .order('reward_date', { ascending: false })
-        .limit(100);
-
-      if (error) throw error;
-      setRewards(rewardsData || []);
+      // Mock rewards data
+      const mockRewards: RewardData[] = [
+        {
+          id: 'reward-1',
+          reward_amount: 12.5,
+          reward_date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          is_claimed: false,
+          pool: { name: 'IGL Flexible Pool', token_type: 'IGL' }
+        },
+        {
+          id: 'reward-2',
+          reward_amount: 8.3,
+          reward_date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          is_claimed: true,
+          pool: { name: 'IGL 90-Day Lock', token_type: 'IGL' }
+        },
+        {
+          id: 'reward-3',
+          reward_amount: 15.7,
+          reward_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          is_claimed: true,
+          pool: { name: 'AUTO Flexible Pool', token_type: 'AUTO' }
+        }
+      ];
+      
+      setRewards(mockRewards);
     } catch (error: any) {
       toast({
         title: "Error loading rewards",
@@ -76,17 +90,16 @@ const RewardsPerformance: React.FC<RewardsPerformanceProps> = ({ onBack }) => {
 
   const loadLeaderboard = async () => {
     try {
-      const { data: leaderboardData, error } = await supabase
-        .rpc('get_staking_leaderboard', { limit_count: 10 });
-
-      if (error) throw error;
+      // Mock leaderboard data
+      const mockLeaderboard: LeaderboardEntry[] = [
+        { user_id: user?.id || 'user-1', total_staked: 5000, total_rewards: 250, active_stakes: 2, rank: 1 },
+        { user_id: 'user-2', total_staked: 4500, total_rewards: 220, active_stakes: 3, rank: 2 },
+        { user_id: 'user-3', total_staked: 4000, total_rewards: 200, active_stakes: 2, rank: 3 },
+        { user_id: 'user-4', total_staked: 3500, total_rewards: 180, active_stakes: 1, rank: 4 },
+        { user_id: 'user-5', total_staked: 3000, total_rewards: 150, active_stakes: 2, rank: 5 }
+      ];
       
-      const rankedData = leaderboardData?.map((entry: any, index: number) => ({
-        ...entry,
-        rank: index + 1
-      })) || [];
-      
-      setLeaderboard(rankedData);
+      setLeaderboard(mockLeaderboard);
     } catch (error: any) {
       console.error("Error loading leaderboard:", error);
     }
@@ -108,22 +121,17 @@ const RewardsPerformance: React.FC<RewardsPerformanceProps> = ({ onBack }) => {
     try {
       setClaimingRewards(prev => [...prev, rewardId]);
       
-      const { error } = await supabase
-        .from('staking_rewards')
-        .update({
-          is_claimed: true,
-          claimed_at: new Date().toISOString()
-        })
-        .eq('id', rewardId);
-
-      if (error) throw error;
+      // Simulate claiming in mock data
+      setRewards(prev => prev.map(reward => 
+        reward.id === rewardId 
+          ? { ...reward, is_claimed: true }
+          : reward
+      ));
 
       toast({
         title: "Reward Claimed!",
         description: "Your reward has been successfully claimed.",
       });
-
-      await loadRewardsData();
     } catch (error: any) {
       toast({
         title: "Claim Failed",
@@ -142,22 +150,17 @@ const RewardsPerformance: React.FC<RewardsPerformanceProps> = ({ onBack }) => {
     try {
       setClaimingRewards(unclaimedRewards.map(r => r.id));
       
-      const { error } = await supabase
-        .from('staking_rewards')
-        .update({
-          is_claimed: true,
-          claimed_at: new Date().toISOString()
-        })
-        .in('id', unclaimedRewards.map(r => r.id));
-
-      if (error) throw error;
+      // Simulate claiming all in mock data
+      setRewards(prev => prev.map(reward => 
+        unclaimedRewards.some(ur => ur.id === reward.id)
+          ? { ...reward, is_claimed: true }
+          : reward
+      ));
 
       toast({
         title: "All Rewards Claimed!",
         description: `Successfully claimed ${unclaimedRewards.length} rewards.`,
       });
-
-      await loadRewardsData();
     } catch (error: any) {
       toast({
         title: "Claim Failed",

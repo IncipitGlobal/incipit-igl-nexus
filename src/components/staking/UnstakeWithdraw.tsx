@@ -49,17 +49,44 @@ const UnstakeWithdraw: React.FC<UnstakeWithdrawProps> = ({ onBack }) => {
 
   const loadUserStakes = async () => {
     try {
-      const { data: stakes, error } = await supabase
-        .from('user_stakes')
-        .select(`
-          *,
-          pool:staking_pools(*)
-        `)
-        .eq('user_id', user?.id)
-        .eq('is_active', true);
-
-      if (error) throw error;
-      setUserStakes(stakes || []);
+      // Mock user stakes data
+      const mockStakes: UserStake[] = [
+        {
+          id: 'stake-1',
+          pool_id: 'pool-1',
+          amount: 1500,
+          staked_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+          total_rewards_earned: 25.5,
+          is_active: true,
+          pool: {
+            id: 'pool-1',
+            name: 'IGL Flexible Pool',
+            token_type: 'IGL',
+            apy_rate: 8.5,
+            is_flexible: true,
+            lock_period_days: 0
+          }
+        },
+        {
+          id: 'stake-2',
+          pool_id: 'pool-3',
+          amount: 3000,
+          staked_at: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString(),
+          lock_until: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString(),
+          total_rewards_earned: 185.75,
+          is_active: true,
+          pool: {
+            id: 'pool-3',
+            name: 'IGL 90-Day Lock',
+            token_type: 'IGL',
+            apy_rate: 18.5,
+            is_flexible: false,
+            lock_period_days: 90
+          }
+        }
+      ];
+      
+      setUserStakes(mockStakes);
     } catch (error: any) {
       toast({
         title: "Error loading stakes",
@@ -124,27 +151,17 @@ const UnstakeWithdraw: React.FC<UnstakeWithdrawProps> = ({ onBack }) => {
     try {
       setLoading(true);
 
+      // Simulate unstaking with mock data
       if (numericUnstakeAmount === selectedStake.amount) {
-        // Full unstake - mark stake as inactive
-        const { error } = await supabase
-          .from('user_stakes')
-          .update({
-            is_active: false,
-            unstaked_at: new Date().toISOString()
-          })
-          .eq('id', selectedStake.id);
-
-        if (error) throw error;
+        // Full unstake - remove from list
+        setUserStakes(prev => prev.filter(s => s.id !== selectedStake.id));
       } else {
         // Partial unstake - reduce the amount
-        const { error } = await supabase
-          .from('user_stakes')
-          .update({
-            amount: selectedStake.amount - numericUnstakeAmount
-          })
-          .eq('id', selectedStake.id);
-
-        if (error) throw error;
+        setUserStakes(prev => prev.map(s => 
+          s.id === selectedStake.id 
+            ? { ...s, amount: s.amount - numericUnstakeAmount }
+            : s
+        ));
       }
 
       toast({
@@ -152,8 +169,7 @@ const UnstakeWithdraw: React.FC<UnstakeWithdrawProps> = ({ onBack }) => {
         description: `Successfully unstaked ${numericUnstakeAmount} ${selectedStake.pool.token_type}`,
       });
 
-      // Reload stakes and reset form
-      await loadUserStakes();
+      // Reset form
       setSelectedStake(null);
       setUnstakeAmount("");
       

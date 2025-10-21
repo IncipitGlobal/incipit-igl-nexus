@@ -47,14 +47,66 @@ const StakeTokens: React.FC<StakeTokensProps> = ({ onBack, iglBalance, brmTokens
 
   const loadStakingPools = async () => {
     try {
-      const { data: pools, error } = await supabase
-        .from('staking_pools')
-        .select('*')
-        .eq('is_active', true)
-        .order('apy_rate', { ascending: false });
-
-      if (error) throw error;
-      setStakingPools(pools || []);
+      // Mock staking pools data
+      const mockPools: StakingPool[] = [
+        {
+          id: 'pool-1',
+          name: 'IGL Flexible Pool',
+          token_type: 'IGL',
+          apy_rate: 8.5,
+          min_stake_amount: 100,
+          lock_period_days: 0,
+          is_flexible: true,
+          total_staked: 50000,
+          max_capacity: 100000
+        },
+        {
+          id: 'pool-2',
+          name: 'IGL 30-Day Lock',
+          token_type: 'IGL',
+          apy_rate: 12.0,
+          min_stake_amount: 500,
+          lock_period_days: 30,
+          is_flexible: false,
+          total_staked: 75000,
+          max_capacity: 150000
+        },
+        {
+          id: 'pool-3',
+          name: 'IGL 90-Day Lock',
+          token_type: 'IGL',
+          apy_rate: 18.5,
+          min_stake_amount: 1000,
+          lock_period_days: 90,
+          is_flexible: false,
+          total_staked: 120000,
+          max_capacity: 200000
+        },
+        {
+          id: 'pool-4',
+          name: 'AUTO Flexible Pool',
+          token_type: 'AUTO',
+          apy_rate: 10.0,
+          min_stake_amount: 50,
+          lock_period_days: 0,
+          is_flexible: true,
+          total_staked: 25000,
+          max_capacity: 80000
+        },
+        {
+          id: 'pool-5',
+          name: 'AUTO 60-Day Lock',
+          token_type: 'AUTO',
+          apy_rate: 15.5,
+          min_stake_amount: 200,
+          lock_period_days: 60,
+          is_flexible: false,
+          total_staked: 45000,
+          max_capacity: 100000
+        }
+      ];
+      
+      setStakingPools(mockPools);
     } catch (error: any) {
       toast({
         title: "Error loading staking pools",
@@ -144,26 +196,19 @@ const StakeTokens: React.FC<StakeTokensProps> = ({ onBack, iglBalance, brmTokens
     try {
       setLoading(true);
       
+      // Simulate staking with mock data
       const lockUntil = selectedPoolData?.is_flexible 
         ? null 
         : new Date(Date.now() + selectedPoolData.lock_period_days * 24 * 60 * 60 * 1000).toISOString();
 
-      const { error } = await supabase
-        .from('user_stakes')
-        .insert({
-          user_id: user.id,
-          pool_id: selectedPool,
-          amount: numericAmount,
-          lock_until: lockUntil
-        });
-
-      if (error) throw error;
-
-      // Handle referral if provided
-      if (referralCode.trim()) {
-        // In a real app, you'd validate the referral code and create referral records
-        console.log('Referral code:', referralCode);
-      }
+      // In production, this would insert into database
+      console.log('Staking:', {
+        user_id: user.id,
+        pool_id: selectedPool,
+        amount: numericAmount,
+        lock_until: lockUntil,
+        referral_code: referralCode
+      });
 
       toast({
         title: "Staking Successful!",

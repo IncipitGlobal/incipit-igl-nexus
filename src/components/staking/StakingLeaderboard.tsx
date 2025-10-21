@@ -33,17 +33,21 @@ const StakingLeaderboard: React.FC<StakingLeaderboardProps> = ({ onNavigateToSta
 
   const loadLeaderboard = async () => {
     try {
-      const { data: leaderboardData, error } = await supabase
-        .rpc('get_staking_leaderboard', { limit_count: 50 });
-
-      if (error) throw error;
+      // Mock leaderboard data
+      const mockLeaderboard: LeaderboardEntry[] = [
+        { user_id: user?.id || 'user-1', total_staked: 5000, total_rewards: 250, active_stakes: 2, rank: 1 },
+        { user_id: 'user-2', total_staked: 4500, total_rewards: 220, active_stakes: 3, rank: 2 },
+        { user_id: 'user-3', total_staked: 4000, total_rewards: 200, active_stakes: 2, rank: 3 },
+        { user_id: 'user-4', total_staked: 3500, total_rewards: 180, active_stakes: 1, rank: 4 },
+        { user_id: 'user-5', total_staked: 3000, total_rewards: 150, active_stakes: 2, rank: 5 },
+        { user_id: 'user-6', total_staked: 2500, total_rewards: 125, active_stakes: 1, rank: 6 },
+        { user_id: 'user-7', total_staked: 2000, total_rewards: 100, active_stakes: 3, rank: 7 },
+        { user_id: 'user-8', total_staked: 1800, total_rewards: 90, active_stakes: 2, rank: 8 },
+        { user_id: 'user-9', total_staked: 1500, total_rewards: 75, active_stakes: 1, rank: 9 },
+        { user_id: 'user-10', total_staked: 1200, total_rewards: 60, active_stakes: 2, rank: 10 }
+      ];
       
-      const rankedData = leaderboardData?.map((entry: any, index: number) => ({
-        ...entry,
-        rank: index + 1
-      })) || [];
-      
-      setLeaderboard(rankedData);
+      setLeaderboard(mockLeaderboard);
     } catch (error: any) {
       toast({
         title: "Error loading leaderboard",
