@@ -7,7 +7,6 @@ import { Progress } from "@/components/ui/progress";
 import { TrendingUp, TrendingDown, Coins, Clock, Users, DollarSign, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
-import { supabase } from "@/integrations/supabase/client";
 
 interface StakingPool {
   id: string;
@@ -55,62 +54,108 @@ const StakingDashboard: React.FC<StakingDashboardProps> = ({ onNavigate }) => {
   }, [user]);
 
   const loadStakingData = async () => {
-    if (!user?.id) {
-      console.error('No valid user ID for staking data');
-      return;
-    }
-
-    // Validate user ID is a UUID
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(user.id)) {
-      console.error('Invalid user ID format:', user.id);
-      toast({
-        title: "Authentication Error",
-        description: "Please log in again to access staking features",
-        variant: "destructive"
-      });
-      return;
-    }
-
     try {
       setLoading(true);
       
-      // Load staking pools
-      const { data: pools, error: poolsError } = await supabase
-        .from('staking_pools')
-        .select('*')
-        .eq('is_active', true);
+      // Mock staking pools data
+      const mockPools: StakingPool[] = [
+        {
+          id: 'pool-1',
+          name: 'IGL Flexible Pool',
+          token_type: 'IGL',
+          apy_rate: 8.5,
+          min_stake_amount: 100,
+          lock_period_days: 0,
+          is_flexible: true,
+          total_staked: 50000,
+          max_capacity: 100000,
+          is_active: true
+        },
+        {
+          id: 'pool-2',
+          name: 'IGL 30-Day Lock',
+          token_type: 'IGL',
+          apy_rate: 12.0,
+          min_stake_amount: 500,
+          lock_period_days: 30,
+          is_flexible: false,
+          total_staked: 75000,
+          max_capacity: 150000,
+          is_active: true
+        },
+        {
+          id: 'pool-3',
+          name: 'IGL 90-Day Lock',
+          token_type: 'IGL',
+          apy_rate: 18.5,
+          min_stake_amount: 1000,
+          lock_period_days: 90,
+          is_flexible: false,
+          total_staked: 120000,
+          max_capacity: 200000,
+          is_active: true
+        },
+        {
+          id: 'pool-4',
+          name: 'AUTO Flexible Pool',
+          token_type: 'AUTO',
+          apy_rate: 10.0,
+          min_stake_amount: 50,
+          lock_period_days: 0,
+          is_flexible: true,
+          total_staked: 25000,
+          max_capacity: 80000,
+          is_active: true
+        },
+        {
+          id: 'pool-5',
+          name: 'AUTO 60-Day Lock',
+          token_type: 'AUTO',
+          apy_rate: 15.5,
+          min_stake_amount: 200,
+          lock_period_days: 60,
+          is_flexible: false,
+          total_staked: 45000,
+          max_capacity: 100000,
+          is_active: true
+        }
+      ];
 
-      if (poolsError) throw poolsError;
-      setStakingPools(pools || []);
+      // Mock user stakes
+      const mockStakes: UserStake[] = [
+        {
+          id: 'stake-1',
+          pool_id: 'pool-1',
+          amount: 1500,
+          staked_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+          total_rewards_earned: 25.5,
+          is_active: true,
+          pool: mockPools[0]
+        },
+        {
+          id: 'stake-2',
+          pool_id: 'pool-3',
+          amount: 3000,
+          staked_at: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString(),
+          lock_until: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString(),
+          total_rewards_earned: 185.75,
+          is_active: true,
+          pool: mockPools[2]
+        }
+      ];
 
-      // Load user stakes
-      const { data: stakes, error: stakesError } = await supabase
-        .from('user_stakes')
-        .select(`
-          *,
-          pool:staking_pools(*)
-        `)
-        .eq('user_id', user.id)
-        .eq('is_active', true);
-
-      if (stakesError) throw stakesError;
-      setUserStakes(stakes || []);
+      setStakingPools(mockPools);
+      setUserStakes(mockStakes);
 
       // Calculate totals
-      const totalStakedAmount = stakes?.reduce((sum, stake) => sum + stake.amount, 0) || 0;
-      const totalRewardsAmount = stakes?.reduce((sum, stake) => sum + stake.total_rewards_earned, 0) || 0;
+      const totalStakedAmount = mockStakes.reduce((sum, stake) => sum + stake.amount, 0);
+      const totalRewardsAmount = mockStakes.reduce((sum, stake) => sum + stake.total_rewards_earned, 0);
       
       setTotalStaked(totalStakedAmount);
       setTotalRewards(totalRewardsAmount);
 
     } catch (error: any) {
       console.error('Staking data error:', error);
-      toast({
-        title: "Error loading staking data",
-        description: error.message,
-        variant: "destructive"
-      });
     } finally {
       setLoading(false);
     }
