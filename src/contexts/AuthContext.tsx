@@ -37,25 +37,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Fetch user profile from our profiles table
   const fetchProfile = async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-      
-      if (error) {
-        // If table doesn't exist or other error, create a basic profile from user data
-        console.log('Profile fetch skipped:', error.message);
-        return;
-      }
-      
-      if (data) {
-        setProfile(data);
-      }
-    } catch (error) {
-      console.log('Profile fetch error:', error);
-    }
+    // Profile table not yet created in database
+    console.log('Profile fetch skipped - table not configured');
+    return;
   };
 
   useEffect(() => {
@@ -185,24 +169,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateProfile = async (updates: Partial<UserProfile>) => {
-    try {
-      if (!user) throw new Error('No user found');
-      
-      const { error } = await supabase
-        .from('profiles')
-        .update(updates as any)
-        .eq('id', user.id);
-      
-      if (error) throw error;
-      
-      // Refresh profile
-      await fetchProfile(user.id).catch(console.error);
-      
-      return { error: null };
-    } catch (error: any) {
-      console.error('Update profile error:', error);
-      return { error };
-    }
+    console.log('Profile update skipped - table not configured');
+    return { error: 'Profile table not configured' };
   };
 
   return (
