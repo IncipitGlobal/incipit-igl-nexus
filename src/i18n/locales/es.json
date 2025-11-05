@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "features": "Características",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "login": "Iniciar sesión",
+    "signup": "Registrarse",
+    "dashboard": "Panel",
+    "profile": "Perfil",
+    "logout": "Cerrar sesión"
+  },
+  "hero": {
+    "title": "IGL Nexus",
+    "subtitle": "Transforma tu IP en activos digitales",
+    "cta": "Comenzar"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "submit": "Enviar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito"
+  },
+  "auth": {
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "signIn": "Iniciar sesión",
+    "signUp": "Registrarse",
+    "signOut": "Cerrar sesión",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "rememberMe": "Recuérdame",
+    "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+    "dontHaveAccount": "¿No tienes una cuenta?",
+    "selectRole": "Selecciona tu rol",
+    "roles": {
+      "licensor": "Licenciante",
+      "licensee": "Licenciatario",
+      "service_provider": "Proveedor de servicios",
+      "factory": "Fábrica",
+      "consumer": "Consumidor",
+      "professional": "Profesional"
+    }
+  },
+  "roles": {
+    "licensor": "Licenciante",
+    "licensee": "Licenciatario",
+    "serviceProvider": "Proveedor de servicios",
+    "factory": "Fábrica",
+    "consumer": "Consumidor",
+    "professional": "Profesional"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "홈",
+    "features": "기능",
+    "about": "소개",
+    "contact": "연락처",
+    "login": "로그인",
+    "signup": "회원가입",
+    "dashboard": "대시보드",
+    "profile": "프로필",
+    "logout": "로그아웃"
+  },
+  "hero": {
+    "title": "IGL Nexus",
+    "subtitle": "IP를 디지털 자산으로 변환",
+    "cta": "시작하기"
+  },
+  "common": {
+    "save": "저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "edit": "편집",
+    "submit": "제출",
+    "loading": "로딩 중...",
+    "error": "오류",
+    "success": "성공"
+  },
+  "auth": {
+    "email": "이메일",
+    "password": "비밀번호",
+    "firstName": "이름",
+    "lastName": "성",
+    "signIn": "로그인",
+    "signUp": "회원가입",
+    "signOut": "로그아웃",
+    "forgotPassword": "비밀번호를 잊으셨나요?",
+    "rememberMe": "로그인 상태 유지",
+    "alreadyHaveAccount": "이미 계정이 있으신가요?",
+    "dontHaveAccount": "계정이 없으신가요?",
+    "selectRole": "역할 선택",
+    "roles": {
+      "licensor": "라이센서",
+      "licensee": "라이센시",
+      "service_provider": "서비스 제공자",
+      "factory": "공장",
+      "consumer": "소비자",
+      "professional": "전문가"
+    }
+  },
+  "roles": {
+    "licensor": "라이센서",
+    "licensee": "라이센시",
+    "serviceProvider": "서비스 제공자",
+    "factory": "공장",
+    "consumer": "소비자",
+    "professional": "전문가"
+  }
+}

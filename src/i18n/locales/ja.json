@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "ホーム",
+    "features": "機能",
+    "about": "について",
+    "contact": "お問い合わせ",
+    "login": "ログイン",
+    "signup": "登録",
+    "dashboard": "ダッシュボード",
+    "profile": "プロフィール",
+    "logout": "ログアウト"
+  },
+  "hero": {
+    "title": "IGL Nexus",
+    "subtitle": "IPをデジタル資産に変換",
+    "cta": "始める"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "edit": "編集",
+    "submit": "送信",
+    "loading": "読み込み中...",
+    "error": "エラー",
+    "success": "成功"
+  },
+  "auth": {
+    "email": "メール",
+    "password": "パスワード",
+    "firstName": "名",
+    "lastName": "姓",
+    "signIn": "ログイン",
+    "signUp": "登録",
+    "signOut": "ログアウト",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "rememberMe": "ログイン状態を保持",
+    "alreadyHaveAccount": "アカウントをお持ちですか？",
+    "dontHaveAccount": "アカウントをお持ちでないですか？",
+    "selectRole": "役割を選択",
+    "roles": {
+      "licensor": "ライセンサー",
+      "licensee": "ライセンシー",
+      "service_provider": "サービスプロバイダー",
+      "factory": "工場",
+      "consumer": "消費者",
+      "professional": "プロフェッショナル"
+    }
+  },
+  "roles": {
+    "licensor": "ライセンサー",
+    "licensee": "ライセンシー",
+    "serviceProvider": "サービスプロバイダー",
+    "factory": "工場",
+    "consumer": "消費者",
+    "professional": "プロフェッショナル"
+  }
+}

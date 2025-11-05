@@ -1,6 +1,5 @@
-
-import React, { useState } from "react";
 import { Globe } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,19 +12,16 @@ const languages = [
   { code: "es", name: "Español" },
   { code: "fr", name: "Français" },
   { code: "it", name: "Italiano" },
-  { code: "pt", name: "Português" },
   { code: "ko", name: "한국어" },
   { code: "ja", name: "日本語" },
   { code: "zh", name: "中文" },
 ];
 
 const LanguageSwitcher = () => {
-  const [currentLang, setCurrentLang] = useState("en");
+  const { i18n } = useTranslation();
 
   const handleLanguageChange = (langCode: string) => {
-    setCurrentLang(langCode);
-    // In a real implementation, this would change the app's language
-    console.log(`Language changed to: ${langCode}`);
+    i18n.changeLanguage(langCode);
   };
 
   return (
@@ -33,7 +29,7 @@ const LanguageSwitcher = () => {
       <DropdownMenuTrigger className="flex items-center gap-1 p-2 rounded-lg hover:bg-gray-100 transition-colors">
         <Globe size={18} />
         <span className="hidden md:inline ml-1 text-sm">
-          {languages.find(lang => lang.code === currentLang)?.name || "English"}
+          {languages.find(lang => lang.code === i18n.language)?.name || "English"}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
@@ -41,7 +37,7 @@ const LanguageSwitcher = () => {
           <DropdownMenuItem 
             key={lang.code} 
             onClick={() => handleLanguageChange(lang.code)}
-            className={`cursor-pointer ${currentLang === lang.code ? 'bg-secondary' : ''}`}
+            className={`cursor-pointer ${i18n.language === lang.code ? 'bg-secondary' : ''}`}
           >
             {lang.name}
           </DropdownMenuItem>

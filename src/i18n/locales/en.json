@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Login",
+    "signup": "Sign Up",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "hero": {
+    "title": "IGL Nexus",
+    "subtitle": "Transform your IP into digital assets",
+    "cta": "Get Started"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "forgotPassword": "Forgot Password?",
+    "rememberMe": "Remember Me",
+    "alreadyHaveAccount": "Already have an account?",
+    "dontHaveAccount": "Don't have an account?",
+    "selectRole": "Select Your Role",
+    "roles": {
+      "licensor": "Licensor",
+      "licensee": "Licensee",
+      "service_provider": "Service Provider",
+      "factory": "Factory",
+      "consumer": "Consumer",
+      "professional": "Professional"
+    }
+  },
+  "roles": {
+    "licensor": "Licensor",
+    "licensee": "Licensee",
+    "serviceProvider": "Service Provider",
+    "factory": "Factory",
+    "consumer": "Consumer",
+    "professional": "Professional"
+  }
+}
