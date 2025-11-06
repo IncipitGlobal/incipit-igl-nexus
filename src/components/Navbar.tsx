@@ -4,14 +4,16 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Link } from "react-router-dom";
-import { useLocalAuth } from "@/contexts/LocalAuthContext";
+import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { AuthButton } from "@/components/auth/AuthButton";
+import { useTranslation } from "react-i18next";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, profile, loading } = useLocalAuth();
+  const { user, profile, loading } = useMultiRoleAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -74,14 +76,14 @@ const Navbar = () => {
           variant="outline"
           className="border-igl-purple text-igl-purple hover:bg-igl-purple/10"
         >
-          Sign In
+          {t('nav.login')}
         </AuthButton>
         <AuthButton
           mode="signup"
           variant="default"
           className="bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white"
         >
-          Sign Up
+          {t('nav.signup')}
         </AuthButton>
       </div>
     );
@@ -200,14 +202,14 @@ const Navbar = () => {
                       variant="outline"
                       className="w-full border-igl-purple text-igl-purple"
                     >
-                      Sign In
+                      {t('nav.login')}
                     </AuthButton>
                     <AuthButton
                       mode="signup"
                       variant="default"
                       className="w-full bg-gradient-to-r from-igl-purple to-igl-blue"
                     >
-                      Sign Up
+                      {t('nav.signup')}
                     </AuthButton>
                   </div>
                 </div>

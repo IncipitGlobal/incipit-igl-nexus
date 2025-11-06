@@ -1,17 +1,21 @@
 import React, { useEffect } from 'react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useNavigate } from 'react-router-dom';
+
+type AppRole = 'admin' | 'licensor' | 'licensee' | 'service_provider' | 'factory' | 'consumer' | 'professional';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requireRole?: 'professional' | 'consumer' | 'admin';
+  requireRole?: AppRole;
+  requireAnyRole?: AppRole[];
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
   children, 
-  requireRole 
+  requireRole,
+  requireAnyRole
 }) => {
-  const { user, profile, loading } = useLocalAuth();
+  const { user, loading, hasRole, hasAnyRole } = useMultiRoleAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,12 +25,17 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         return;
       }
       
-      if (requireRole && profile && profile.user_role !== requireRole) {
+      if (requireRole && !hasRole(requireRole)) {
+        navigate('/dashboard');
+        return;
+      }
+
+      if (requireAnyRole && !hasAnyRole(requireAnyRole)) {
         navigate('/dashboard');
         return;
       }
     }
-  }, [user, profile, loading, navigate, requireRole]);
+  }, [user, loading, navigate, requireRole, requireAnyRole, hasRole, hasAnyRole]);
 
   if (loading) {
     return (
@@ -43,7 +52,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return null;
   }
 
-  if (requireRole && profile && profile.user_role !== requireRole) {
+  if (requireRole && !hasRole(requireRole)) {
+    return null;
+  }
+
+  if (requireAnyRole && !hasAnyRole(requireAnyRole)) {
     return null;
   }
 

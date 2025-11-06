@@ -17,12 +17,14 @@ import {
   ArrowRight,
   UserPlus
 } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
+import { useTranslation } from 'react-i18next';
 
 export const AuthForm: React.FC = () => {
-  const { signIn, signUp, loading } = useLocalAuth();
+  const { signIn, signUp, loading } = useMultiRoleAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
@@ -30,7 +32,7 @@ export const AuthForm: React.FC = () => {
     password: '',
     firstName: '',
     lastName: '',
-    userRole: 'consumer' as 'professional' | 'consumer'
+    role: 'consumer' as 'admin' | 'licensor' | 'licensee' | 'service_provider' | 'factory' | 'consumer' | 'professional'
   });
   
   const [adminFormData, setAdminFormData] = useState({
@@ -72,11 +74,22 @@ export const AuthForm: React.FC = () => {
     const { error } = await signUp(formData.email, formData.password, {
       first_name: formData.firstName,
       last_name: formData.lastName,
-      user_role: formData.userRole
+      role: formData.role
     });
     
     if (error) {
-      setError(error.message);
+      setError(error.message || 'Failed to sign up');
+      toast({
+        title: t('common.error'),
+        description: error.message || 'Failed to sign up',
+        variant: 'destructive'
+      });
+    } else {
+      toast({
+        title: t('common.success'),
+        description: 'Account created successfully! Please check your email.',
+      });
+      navigate('/dashboard');
     }
     
     setIsSubmitting(false);
@@ -91,34 +104,19 @@ export const AuthForm: React.FC = () => {
       const { error } = await signUp(adminFormData.email, adminFormData.password, {
         first_name: adminFormData.firstName,
         last_name: adminFormData.lastName,
-        user_role: 'professional' // We'll manually update this to admin in localStorage
+        role: 'admin'
       });
 
       if (error) {
         throw error;
       }
 
-      // Update the profile to admin role in localStorage
-      const profileData = {
-        id: 'admin_' + Math.random().toString(36).substring(2, 15),
-        email: adminFormData.email,
-        first_name: adminFormData.firstName,
-        last_name: adminFormData.lastName,
-        user_role: 'admin',
-        website: '',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      localStorage.setItem('local_auth_profile', JSON.stringify(profileData));
-
       toast({
         title: "Admin User Created!",
         description: `Admin user created successfully. You can now access the admin panel at /admin`,
       });
 
-      // Reload the page to update the auth context
-      window.location.reload();
+      navigate('/dashboard');
 
     } catch (error: any) {
       setError(error.message || "Failed to create admin user");
@@ -132,19 +130,19 @@ export const AuthForm: React.FC = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-gray-900">
-            Welcome to Incipit Global
+            {t('hero.title')}
           </CardTitle>
           <p className="text-gray-600 text-sm">
-            Your gateway to global intellectual property (Local Mode)
+            {t('hero.subtitle')}
           </p>
         </CardHeader>
         
         <CardContent>
           <Tabs defaultValue="signin" className="space-y-4">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-              <TabsTrigger value="admin">Admin Setup</TabsTrigger>
+              <TabsTrigger value="signin">{t('auth.signIn')}</TabsTrigger>
+              <TabsTrigger value="signup">{t('auth.signUp')}</TabsTrigger>
+              <TabsTrigger value="admin">Admin</TabsTrigger>
             </TabsList>
             
             {error && (
@@ -156,7 +154,7 @@ export const AuthForm: React.FC = () => {
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">{t('auth.email')}</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
@@ -172,7 +170,7 @@ export const AuthForm: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="signin-password">Password</Label>
+                  <Label htmlFor="signin-password">{t('auth.password')}</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
@@ -192,7 +190,7 @@ export const AuthForm: React.FC = () => {
                   className="w-full"
                   disabled={isSubmitting || loading}
                 >
-                  {isSubmitting ? "Signing in..." : "Sign In"}
+                  {isSubmitting ? t('common.loading') : t('auth.signIn')}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </form>
@@ -202,7 +200,7 @@ export const AuthForm: React.FC = () => {
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
+                    <Label htmlFor="firstName">{t('auth.firstName')}</Label>
                     <Input
                       id="firstName"
                       placeholder="John"
@@ -211,7 +209,7 @@ export const AuthForm: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
+                    <Label htmlFor="lastName">{t('auth.lastName')}</Label>
                     <Input
                       id="lastName"
                       placeholder="Doe"
@@ -222,7 +220,7 @@ export const AuthForm: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{t('auth.email')}</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
@@ -238,7 +236,7 @@ export const AuthForm: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
+                  <Label htmlFor="signup-password">{t('auth.password')}</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
@@ -255,10 +253,10 @@ export const AuthForm: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="userRole">Account Type</Label>
+                  <Label htmlFor="userRole">{t('auth.selectRole')}</Label>
                   <Select 
-                    value={formData.userRole} 
-                    onValueChange={(value: 'professional' | 'consumer') => handleInputChange('userRole', value)}
+                    value={formData.role} 
+                    onValueChange={(value) => handleInputChange('role', value)}
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -267,52 +265,49 @@ export const AuthForm: React.FC = () => {
                       <SelectItem value="consumer">
                         <div className="flex items-center space-x-2">
                           <UserCheck className="h-4 w-4" />
-                          <div>
-                            <div className="font-medium">Consumer</div>
-                            <div className="text-xs text-gray-500">Discover and follow IP</div>
-                          </div>
+                          <span>{t('auth.roles.consumer')}</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="professional">
                         <div className="flex items-center space-x-2">
                           <Building className="h-4 w-4" />
-                          <div>
-                            <div className="font-medium flex items-center">
-                              Professional 
-                              <Badge className="ml-2 bg-purple-600 text-white text-xs">
-                                <Sparkles className="h-3 w-3 mr-1" />
-                                Premium
-                              </Badge>
-                            </div>
-                            <div className="text-xs text-gray-500">Manage IP and teams</div>
-                          </div>
+                          <span>{t('auth.roles.professional')}</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="licensor">
+                        <div className="flex items-center space-x-2">
+                          <Building className="h-4 w-4" />
+                          <span>{t('auth.roles.licensor')}</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="licensee">
+                        <div className="flex items-center space-x-2">
+                          <Building className="h-4 w-4" />
+                          <span>{t('auth.roles.licensee')}</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="service_provider">
+                        <div className="flex items-center space-x-2">
+                          <Building className="h-4 w-4" />
+                          <span>{t('auth.roles.service_provider')}</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="factory">
+                        <div className="flex items-center space-x-2">
+                          <Building className="h-4 w-4" />
+                          <span>{t('auth.roles.factory')}</span>
                         </div>
                       </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 
-                {formData.userRole === 'professional' && (
-                  <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-3">
-                    <div className="flex items-center space-x-2 text-purple-700">
-                      <Shield className="h-4 w-4" />
-                      <span className="text-sm font-medium">Professional Features</span>
-                    </div>
-                    <ul className="text-xs text-purple-600 mt-1 space-y-1">
-                      <li>• Organization management</li>
-                      <li>• Team collaboration tools</li>
-                      <li>• Advanced IP analytics</li>
-                      <li>• Premium AI features</li>
-                    </ul>
-                  </div>
-                )}
-                
                 <Button 
                   type="submit" 
                   className="w-full"
                   disabled={isSubmitting || loading}
                 >
-                  {isSubmitting ? "Creating account..." : "Create Account"}
+                  {isSubmitting ? t('common.loading') : t('auth.signUp')}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </form>
@@ -329,8 +324,8 @@ export const AuthForm: React.FC = () => {
               
               <form onSubmit={handleCreateAdmin} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="admin-firstName">First Name</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="admin-firstName">{t('auth.firstName')}</Label>
                     <Input
                       id="admin-firstName"
                       value={adminFormData.firstName}
@@ -339,7 +334,7 @@ export const AuthForm: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="admin-lastName">Last Name</Label>
+                    <Label htmlFor="admin-lastName">{t('auth.lastName')}</Label>
                     <Input
                       id="admin-lastName"
                       value={adminFormData.lastName}
@@ -350,7 +345,7 @@ export const AuthForm: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="admin-email">Email</Label>
+                  <Label htmlFor="admin-email">{t('auth.email')}</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
@@ -365,7 +360,7 @@ export const AuthForm: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="admin-password">Password</Label>
+                  <Label htmlFor="admin-password">{t('auth.password')}</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input

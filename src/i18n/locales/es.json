@@ -44,7 +44,8 @@
       "service_provider": "Proveedor de servicios",
       "factory": "Fábrica",
       "consumer": "Consumidor",
-      "professional": "Profesional"
+      "professional": "Profesional",
+      "admin": "Administrador"
     }
   },
   "roles": {
@@ -53,6 +54,7 @@
     "serviceProvider": "Proveedor de servicios",
     "factory": "Fábrica",
     "consumer": "Consumidor",
-    "professional": "Profesional"
+    "professional": "Profesional",
+    "admin": "Administrador"
   }
 }

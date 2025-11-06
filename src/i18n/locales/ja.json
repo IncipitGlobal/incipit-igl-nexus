@@ -44,7 +44,8 @@
       "service_provider": "サービスプロバイダー",
       "factory": "工場",
       "consumer": "消費者",
-      "professional": "プロフェッショナル"
+      "professional": "プロフェッショナル",
+      "admin": "管理者"
     }
   },
   "roles": {
@@ -53,6 +54,7 @@
     "serviceProvider": "サービスプロバイダー",
     "factory": "工場",
     "consumer": "消費者",
-    "professional": "プロフェッショナル"
+    "professional": "プロフェッショナル",
+    "admin": "管理者"
   }
 }

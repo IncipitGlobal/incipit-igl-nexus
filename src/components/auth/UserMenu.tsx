@@ -11,12 +11,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User, Settings, LogOut, Building2, UserCircle } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export const UserMenu: React.FC = () => {
-  const { user, profile, signOut } = useLocalAuth();
+  const { user, profile, signOut, roles } = useMultiRoleAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleSignOut = async () => {
     await signOut();
@@ -38,27 +40,22 @@ export const UserMenu: React.FC = () => {
   };
 
   const getRoleIcon = () => {
-    switch (profile?.user_role) {
-      case 'professional':
-        return <Building2 className="h-4 w-4" />;
-      case 'admin':
-        return <Settings className="h-4 w-4" />;
-      default:
-        return <UserCircle className="h-4 w-4" />;
+    if (roles.includes('admin')) {
+      return <Settings className="h-4 w-4" />;
+    } else if (roles.includes('professional') || roles.includes('licensor') || roles.includes('licensee')) {
+      return <Building2 className="h-4 w-4" />;
     }
+    return <UserCircle className="h-4 w-4" />;
   };
 
   const getRoleLabel = () => {
-    switch (profile?.user_role) {
-      case 'professional':
-        return 'Professional';
-      case 'consumer':
-        return 'Consumer';
-      case 'admin':
-        return 'Admin';
-      default:
-        return 'User';
-    }
+    if (roles.length === 0) return 'User';
+    if (roles.includes('admin')) return t('roles.admin', 'Admin');
+    
+    // Show first role
+    const role = roles[0];
+    const roleKey = role === 'service_provider' ? 'serviceProvider' : role;
+    return t(`roles.${roleKey}`, role);
   };
 
   return (
@@ -87,7 +84,7 @@ export const UserMenu: React.FC = () => {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
           <User className="mr-2 h-4 w-4" />
-          <span>Profile</span>
+          <span>{t('nav.profile')}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
           <Settings className="mr-2 h-4 w-4" />
@@ -96,7 +93,7 @@ export const UserMenu: React.FC = () => {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>{t('nav.logout')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useNavigate } from 'react-router-dom';
 import { AuthForm } from '@/components/auth/AuthForm';
 
 const Auth: React.FC = () => {
-  const { user, loading } = useLocalAuth();
+  const { user, loading } = useMultiRoleAuth();
   const navigate = useNavigate();
 
   useEffect(() => {

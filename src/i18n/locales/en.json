@@ -44,7 +44,8 @@
       "service_provider": "Service Provider",
       "factory": "Factory",
       "consumer": "Consumer",
-      "professional": "Professional"
+      "professional": "Professional",
+      "admin": "Admin"
     }
   },
   "roles": {
@@ -53,6 +54,7 @@
     "serviceProvider": "Service Provider",
     "factory": "Factory",
     "consumer": "Consumer",
-    "professional": "Professional"
+    "professional": "Professional",
+    "admin": "Admin"
   }
 }

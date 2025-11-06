@@ -44,7 +44,8 @@
       "service_provider": "서비스 제공자",
       "factory": "공장",
       "consumer": "소비자",
-      "professional": "전문가"
+      "professional": "전문가",
+      "admin": "관리자"
     }
   },
   "roles": {
@@ -53,6 +54,7 @@
     "serviceProvider": "서비스 제공자",
     "factory": "공장",
     "consumer": "소비자",
-    "professional": "전문가"
+    "professional": "전문가",
+    "admin": "관리자"
   }
 }

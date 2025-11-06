@@ -44,7 +44,8 @@
       "service_provider": "服务提供商",
       "factory": "工厂",
       "consumer": "消费者",
-      "professional": "专业人士"
+      "professional": "专业人士",
+      "admin": "管理员"
     }
   },
   "roles": {
@@ -53,6 +54,7 @@
     "serviceProvider": "服务提供商",
     "factory": "工厂",
     "consumer": "消费者",
-    "professional": "专业人士"
+    "professional": "专业人士",
+    "admin": "管理员"
   }
 }

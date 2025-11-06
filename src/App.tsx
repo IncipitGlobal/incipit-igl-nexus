@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { LocalAuthProvider } from "@/contexts/LocalAuthContext";
 import { UserProvider } from "@/contexts/UserContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
@@ -87,10 +86,9 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <LocalAuthProvider>
-      <UserProvider>
-        <BrowserRouter>
-          <TooltipProvider>
+    <UserProvider>
+      <BrowserRouter>
+        <TooltipProvider>
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Index />} />
@@ -204,7 +202,6 @@ const App = () => (
           </TooltipProvider>
         </BrowserRouter>
       </UserProvider>
-    </LocalAuthProvider>
   </QueryClientProvider>
 );
 
