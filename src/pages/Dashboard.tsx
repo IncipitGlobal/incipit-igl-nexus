@@ -1,5 +1,11 @@
 
 import React, { useState } from "react";
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
+import { AdminDashboard } from '@/components/dashboard/AdminDashboard';
+import { LicensorDashboard } from '@/components/dashboard/LicensorDashboard';
+import { LicenseeDashboard } from '@/components/dashboard/LicenseeDashboard';
+import { ServiceProviderDashboard } from '@/components/dashboard/ServiceProviderDashboard';
+import { FactoryDashboard } from '@/components/dashboard/FactoryDashboard';
 import {
   DndContext,
   closestCenter,
@@ -161,11 +167,53 @@ const Column = ({ id, items }) => {
 };
 
 const Dashboard = () => {
+  const { roles } = useMultiRoleAuth();
   const [columns, setColumns] = useState({
     0: initialWidgets.filter((w) => w.column === 0).map((w) => w.id),
     1: initialWidgets.filter((w) => w.column === 1).map((w) => w.id),
     2: initialWidgets.filter((w) => w.column === 2).map((w) => w.id),
   });
+
+  // Show role-specific dashboard
+  if (roles.includes('admin')) {
+    return (
+      <div className="space-y-6 pb-16 md:pb-0">
+        <AdminDashboard />
+      </div>
+    );
+  }
+
+  if (roles.includes('licensor')) {
+    return (
+      <div className="space-y-6 pb-16 md:pb-0">
+        <LicensorDashboard />
+      </div>
+    );
+  }
+
+  if (roles.includes('licensee')) {
+    return (
+      <div className="space-y-6 pb-16 md:pb-0">
+        <LicenseeDashboard />
+      </div>
+    );
+  }
+
+  if (roles.includes('service_provider')) {
+    return (
+      <div className="space-y-6 pb-16 md:pb-0">
+        <ServiceProviderDashboard />
+      </div>
+    );
+  }
+
+  if (roles.includes('factory')) {
+    return (
+      <div className="space-y-6 pb-16 md:pb-0">
+        <FactoryDashboard />
+      </div>
+    );
+  }
   
   const sensors = useSensors(
     useSensor(PointerSensor),

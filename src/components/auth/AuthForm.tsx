@@ -87,9 +87,16 @@ export const AuthForm: React.FC = () => {
     } else {
       toast({
         title: t('common.success'),
-        description: 'Account created successfully! Please check your email.',
+        description: 'Account created successfully!',
       });
-      navigate('/dashboard');
+      
+      // Redirect to profile setup for roles that need additional info
+      const rolesNeedingSetup = ['licensor', 'licensee', 'service_provider', 'factory'];
+      if (rolesNeedingSetup.includes(formData.role)) {
+        navigate('/profile-setup');
+      } else {
+        navigate('/dashboard');
+      }
     }
     
     setIsSubmitting(false);
@@ -113,7 +120,7 @@ export const AuthForm: React.FC = () => {
 
       toast({
         title: "Admin User Created!",
-        description: `Admin user created successfully. You can now access the admin panel at /admin`,
+        description: `Admin user created successfully.`,
       });
 
       navigate('/dashboard');

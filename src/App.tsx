@@ -35,6 +35,7 @@ import Pricing from "./pages/Pricing";
 import Services from "./pages/Services";
 import ServiceProviderProfile from "./pages/ServiceProviderProfile";
 import Auth from "./pages/Auth";
+import ProfileSetup from "./pages/ProfileSetup";
 import Dashboard from "./pages/Dashboard";
 import IPCatalog from "./pages/IPCatalog";
 import ServicesDashboard from "./pages/ServicesDashboard";
@@ -111,6 +112,11 @@ const App = () => (
               <Route path="/services" element={<Services />} />
               <Route path="/services/provider/:id" element={<ServiceProviderProfile />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/profile-setup" element={
+                <ProtectedRoute>
+                  <ProfileSetup />
+                </ProtectedRoute>
+              } />
               <Route path="/use-cases" element={<UseCases />} />
               <Route path="/global-ip-registry" element={<GlobalIPRegistry />} />
               <Route path="/ip-portfolio" element={<IPPortfolio />} />
