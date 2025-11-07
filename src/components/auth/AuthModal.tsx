@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Eye, EyeOff, Mail, Lock, User, Building2, Globe } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth, type AppRole } from '@/contexts/MultiRoleAuthContext';
 import { toast } from '@/hooks/use-toast';
 
 interface AuthModalProps {
@@ -18,7 +18,7 @@ interface AuthModalProps {
 type AuthMode = 'signin' | 'signup' | 'forgot';
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 'signin' }) => {
-  const { signIn, signUp } = useLocalAuth();
+  const { signIn, signUp } = useMultiRoleAuth();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -176,7 +176,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
         const userData = {
           first_name: formData.firstName.trim(),
           last_name: formData.lastName.trim(),
-          user_role: 'professional' as 'professional' | 'consumer',
+          role: 'professional' as AppRole,
           ...(formData.website.trim() && { website: formData.website.trim() })
         };
         

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation, Navigate } from 'react-router-dom';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -20,12 +20,12 @@ import {
 import { useState } from 'react';
 
 const AdminLayout: React.FC = () => {
-  const { profile, signOut } = useLocalAuth();
+  const { profile, signOut, hasRole } = useMultiRoleAuth();
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Check if user is admin
-  if (!profile || profile.user_role !== 'admin') {
+  if (!profile || !hasRole('admin')) {
     return <Navigate to="/auth" replace />;
   }
 

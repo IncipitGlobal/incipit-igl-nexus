@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Shield, UserPlus } from 'lucide-react';
-import { useLocalAuth } from '@/contexts/LocalAuthContext';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { toast } from '@/hooks/use-toast';
 
 const CreateAdminUser: React.FC = () => {
-  const { signUp } = useLocalAuth();
+  const { signUp } = useMultiRoleAuth();
   const [formData, setFormData] = useState({
     firstName: 'Admin',
     lastName: 'User',
@@ -25,7 +25,7 @@ const CreateAdminUser: React.FC = () => {
       const { error } = await signUp(formData.email, formData.password, {
         first_name: formData.firstName,
         last_name: formData.lastName,
-        user_role: 'professional' // We'll manually update this to admin in localStorage
+        role: 'admin'
       });
 
       if (error) {
