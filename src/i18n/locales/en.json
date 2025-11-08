@@ -52,9 +52,45 @@
     "licensor": "Licensor",
     "licensee": "Licensee",
     "serviceProvider": "Service Provider",
+    "service_provider": "Service Provider",
     "factory": "Factory",
     "consumer": "Consumer",
     "professional": "Professional",
     "admin": "Admin"
+  },
+  "dashboard": {
+    "switchRole": "Switch Role",
+    "admin": {
+      "title": "Admin Dashboard",
+      "subtitle": "Platform overview and management",
+      "totalUsers": "Total Users",
+      "organizations": "Organizations",
+      "ipAssets": "IP Assets",
+      "activeLicenses": "Active Licenses",
+      "userGrowth": "User Growth",
+      "ipAssetGrowth": "IP Asset Growth",
+      "recentActivities": "Recent Activities",
+      "latestActivities": "Latest platform activities",
+      "quickActions": "Quick Actions",
+      "adminTasks": "Common administrative tasks"
+    },
+    "licensor": {
+      "title": "Licensor Dashboard",
+      "subtitle": "Manage your IP portfolio and licensing",
+      "ipAssets": "IP Assets",
+      "activeLicenses": "Active Licenses",
+      "revenue": "Revenue",
+      "performance": "Performance",
+      "registerNewIP": "Register New IP",
+      "revenueOverTime": "Revenue Over Time",
+      "licensesOverTime": "Licenses Over Time",
+      "recentIPAssets": "Recent IP Assets",
+      "latestIP": "Your latest registered intellectual property",
+      "noIPAssets": "No IP assets yet",
+      "registerFirstIP": "Register your first IP",
+      "licenseRequests": "License Requests",
+      "pendingRequests": "Pending licensing requests",
+      "noPendingRequests": "No pending requests"
+    }
   }
 }

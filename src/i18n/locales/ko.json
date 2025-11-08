@@ -52,9 +52,45 @@
     "licensor": "라이센서",
     "licensee": "라이센시",
     "serviceProvider": "서비스 제공자",
+    "service_provider": "서비스 제공자",
     "factory": "공장",
     "consumer": "소비자",
     "professional": "전문가",
     "admin": "관리자"
+  },
+  "dashboard": {
+    "switchRole": "역할 전환",
+    "admin": {
+      "title": "관리자 대시보드",
+      "subtitle": "플랫폼 개요 및 관리",
+      "totalUsers": "총 사용자",
+      "organizations": "조직",
+      "ipAssets": "IP 자산",
+      "activeLicenses": "활성 라이선스",
+      "userGrowth": "사용자 증가",
+      "ipAssetGrowth": "IP 자산 증가",
+      "recentActivities": "최근 활동",
+      "latestActivities": "최신 플랫폼 활동",
+      "quickActions": "빠른 작업",
+      "adminTasks": "일반 관리 작업"
+    },
+    "licensor": {
+      "title": "라이센서 대시보드",
+      "subtitle": "IP 포트폴리오 및 라이선스 관리",
+      "ipAssets": "IP 자산",
+      "activeLicenses": "활성 라이선스",
+      "revenue": "수익",
+      "performance": "성과",
+      "registerNewIP": "새 IP 등록",
+      "revenueOverTime": "시간별 수익",
+      "licensesOverTime": "시간별 라이선스",
+      "recentIPAssets": "최근 IP 자산",
+      "latestIP": "최신 등록 지적 재산",
+      "noIPAssets": "아직 IP 자산이 없습니다",
+      "registerFirstIP": "첫 IP 등록",
+      "licenseRequests": "라이선스 요청",
+      "pendingRequests": "대기 중인 라이선스 요청",
+      "noPendingRequests": "대기 중인 요청 없음"
+    }
   }
 }

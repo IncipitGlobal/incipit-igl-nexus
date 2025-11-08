@@ -3,28 +3,54 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FileText, TrendingUp, DollarSign, Users, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { RoleSwitcher } from './RoleSwitcher';
+import { AnalyticsWidget } from './AnalyticsWidget';
+import { useTranslation } from 'react-i18next';
 
 export const LicensorDashboard: React.FC = () => {
+  const { t } = useTranslation();
+  
   const stats = [
-    { name: 'IP Assets', value: '12', icon: FileText, change: '+2 this month' },
-    { name: 'Active Licenses', value: '8', icon: Users, change: '3 pending' },
-    { name: 'Revenue', value: '$45,230', icon: DollarSign, change: '+18% this month' },
-    { name: 'Performance', value: '94%', icon: TrendingUp, change: '+5% vs last month' },
+    { name: t('dashboard.licensor.ipAssets'), value: '12', icon: FileText, change: '+2 this month' },
+    { name: t('dashboard.licensor.activeLicenses'), value: '8', icon: Users, change: '3 pending' },
+    { name: t('dashboard.licensor.revenue'), value: '$45,230', icon: DollarSign, change: '+18% this month' },
+    { name: t('dashboard.licensor.performance'), value: '94%', icon: TrendingUp, change: '+5% vs last month' },
+  ];
+
+  const revenueData = [
+    { name: 'Jan', value: 4000 },
+    { name: 'Feb', value: 3000 },
+    { name: 'Mar', value: 5000 },
+    { name: 'Apr', value: 4500 },
+    { name: 'May', value: 6000 },
+    { name: 'Jun', value: 5500 },
+  ];
+
+  const licenseData = [
+    { name: 'Jan', value: 5 },
+    { name: 'Feb', value: 7 },
+    { name: 'Mar', value: 6 },
+    { name: 'Apr', value: 8 },
+    { name: 'May', value: 9 },
+    { name: 'Jun', value: 8 },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Licensor Dashboard</h2>
-          <p className="text-muted-foreground">Manage your IP portfolio and licensing</p>
+          <h2 className="text-2xl font-bold">{t('dashboard.licensor.title')}</h2>
+          <p className="text-muted-foreground">{t('dashboard.licensor.subtitle')}</p>
         </div>
-        <Button asChild>
-          <Link to="/create-ip">
-            <Plus className="mr-2 h-4 w-4" />
-            Register New IP
-          </Link>
-        </Button>
+        <div className="flex items-center gap-3">
+          <RoleSwitcher />
+          <Button asChild>
+            <Link to="/create-ip">
+              <Plus className="mr-2 h-4 w-4" />
+              {t('dashboard.licensor.registerNewIP')}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -43,17 +69,30 @@ export const LicensorDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AnalyticsWidget 
+          title={t('dashboard.licensor.revenueOverTime')}
+          data={revenueData}
+          color="hsl(var(--primary))"
+        />
+        <AnalyticsWidget 
+          title={t('dashboard.licensor.licensesOverTime')}
+          data={licenseData}
+          color="hsl(var(--chart-2))"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Recent IP Assets</CardTitle>
-            <CardDescription>Your latest registered intellectual property</CardDescription>
+            <CardTitle>{t('dashboard.licensor.recentIPAssets')}</CardTitle>
+            <CardDescription>{t('dashboard.licensor.latestIP')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="text-center text-muted-foreground py-8">
               <FileText className="h-12 w-12 mx-auto mb-2 opacity-50" />
-              <p>No IP assets yet</p>
+              <p>{t('dashboard.licensor.noIPAssets')}</p>
               <Button asChild variant="link" className="mt-2">
-                <Link to="/create-ip">Register your first IP</Link>
+                <Link to="/create-ip">{t('dashboard.licensor.registerFirstIP')}</Link>
               </Button>
             </div>
           </CardContent>
@@ -61,13 +100,13 @@ export const LicensorDashboard: React.FC = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>License Requests</CardTitle>
-            <CardDescription>Pending licensing requests</CardDescription>
+            <CardTitle>{t('dashboard.licensor.licenseRequests')}</CardTitle>
+            <CardDescription>{t('dashboard.licensor.pendingRequests')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="text-center text-muted-foreground py-8">
               <Users className="h-12 w-12 mx-auto mb-2 opacity-50" />
-              <p>No pending requests</p>
+              <p>{t('dashboard.licensor.noPendingRequests')}</p>
             </div>
           </CardContent>
         </Card>

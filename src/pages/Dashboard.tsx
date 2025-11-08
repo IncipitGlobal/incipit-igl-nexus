@@ -167,15 +167,15 @@ const Column = ({ id, items }) => {
 };
 
 const Dashboard = () => {
-  const { roles } = useMultiRoleAuth();
+  const { roles, activeRole } = useMultiRoleAuth();
   const [columns, setColumns] = useState({
     0: initialWidgets.filter((w) => w.column === 0).map((w) => w.id),
     1: initialWidgets.filter((w) => w.column === 1).map((w) => w.id),
     2: initialWidgets.filter((w) => w.column === 2).map((w) => w.id),
   });
 
-  // Show role-specific dashboard
-  if (roles.includes('admin')) {
+  // Show role-specific dashboard based on active role
+  if (activeRole === 'admin') {
     return (
       <div className="space-y-6 pb-16 md:pb-0">
         <AdminDashboard />
@@ -183,7 +183,7 @@ const Dashboard = () => {
     );
   }
 
-  if (roles.includes('licensor')) {
+  if (activeRole === 'licensor') {
     return (
       <div className="space-y-6 pb-16 md:pb-0">
         <LicensorDashboard />
@@ -191,7 +191,7 @@ const Dashboard = () => {
     );
   }
 
-  if (roles.includes('licensee')) {
+  if (activeRole === 'licensee') {
     return (
       <div className="space-y-6 pb-16 md:pb-0">
         <LicenseeDashboard />
@@ -199,7 +199,7 @@ const Dashboard = () => {
     );
   }
 
-  if (roles.includes('service_provider')) {
+  if (activeRole === 'service_provider') {
     return (
       <div className="space-y-6 pb-16 md:pb-0">
         <ServiceProviderDashboard />
@@ -207,7 +207,7 @@ const Dashboard = () => {
     );
   }
 
-  if (roles.includes('factory')) {
+  if (activeRole === 'factory') {
     return (
       <div className="space-y-6 pb-16 md:pb-0">
         <FactoryDashboard />

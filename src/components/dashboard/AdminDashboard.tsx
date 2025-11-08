@@ -1,15 +1,20 @@
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building2, FileText, Shield, TrendingUp, AlertCircle } from 'lucide-react';
+import { Users, Building2, FileText, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { RoleSwitcher } from './RoleSwitcher';
+import { AnalyticsWidget } from './AnalyticsWidget';
+import { useTranslation } from 'react-i18next';
 
 export const AdminDashboard: React.FC = () => {
+  const { t } = useTranslation();
+  
   const stats = [
-    { name: 'Total Users', value: '1,234', icon: Users, change: '+12%', trend: 'up' },
-    { name: 'Organizations', value: '156', icon: Building2, change: '+8%', trend: 'up' },
-    { name: 'IP Assets', value: '2,456', icon: FileText, change: '+15%', trend: 'up' },
-    { name: 'Active Licenses', value: '789', icon: Shield, change: '+5%', trend: 'up' },
+    { name: t('dashboard.admin.totalUsers'), value: '1,234', icon: Users, change: '+12%', trend: 'up' },
+    { name: t('dashboard.admin.organizations'), value: '156', icon: Building2, change: '+8%', trend: 'up' },
+    { name: t('dashboard.admin.ipAssets'), value: '2,456', icon: FileText, change: '+15%', trend: 'up' },
+    { name: t('dashboard.admin.activeLicenses'), value: '789', icon: Shield, change: '+5%', trend: 'up' },
   ];
 
   const recentActivities = [
@@ -18,14 +23,35 @@ export const AdminDashboard: React.FC = () => {
     { user: 'Acme Corp', action: 'signed license agreement', time: '6 hours ago' },
   ];
 
+  const userGrowthData = [
+    { name: 'Jan', value: 850 },
+    { name: 'Feb', value: 920 },
+    { name: 'Mar', value: 1050 },
+    { name: 'Apr', value: 1150 },
+    { name: 'May', value: 1200 },
+    { name: 'Jun', value: 1234 },
+  ];
+
+  const ipAssetsData = [
+    { name: 'Jan', value: 1800 },
+    { name: 'Feb', value: 2000 },
+    { name: 'Mar', value: 2200 },
+    { name: 'Apr', value: 2350 },
+    { name: 'May', value: 2400 },
+    { name: 'Jun', value: 2456 },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold flex items-center space-x-2">
-          <Shield className="h-6 w-6" />
-          <span>Admin Dashboard</span>
-        </h2>
-        <p className="text-muted-foreground">Platform overview and management</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold flex items-center space-x-2">
+            <Shield className="h-6 w-6" />
+            <span>{t('dashboard.admin.title')}</span>
+          </h2>
+          <p className="text-muted-foreground">{t('dashboard.admin.subtitle')}</p>
+        </div>
+        <RoleSwitcher />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -49,10 +75,23 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AnalyticsWidget 
+          title={t('dashboard.admin.userGrowth')}
+          data={userGrowthData}
+          color="hsl(var(--primary))"
+        />
+        <AnalyticsWidget 
+          title={t('dashboard.admin.ipAssetGrowth')}
+          data={ipAssetsData}
+          color="hsl(var(--chart-3))"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activities</CardTitle>
-            <CardDescription>Latest platform activities</CardDescription>
+            <CardTitle>{t('dashboard.admin.recentActivities')}</CardTitle>
+            <CardDescription>{t('dashboard.admin.latestActivities')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -71,8 +110,8 @@ export const AdminDashboard: React.FC = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common administrative tasks</CardDescription>
+            <CardTitle>{t('dashboard.admin.quickActions')}</CardTitle>
+            <CardDescription>{t('dashboard.admin.adminTasks')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <Button asChild variant="outline" className="w-full justify-start">

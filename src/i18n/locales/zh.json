@@ -52,9 +52,45 @@
     "licensor": "许可方",
     "licensee": "被许可方",
     "serviceProvider": "服务提供商",
+    "service_provider": "服务提供商",
     "factory": "工厂",
     "consumer": "消费者",
     "professional": "专业人士",
     "admin": "管理员"
+  },
+  "dashboard": {
+    "switchRole": "切换角色",
+    "admin": {
+      "title": "管理员仪表板",
+      "subtitle": "平台概览和管理",
+      "totalUsers": "总用户数",
+      "organizations": "组织",
+      "ipAssets": "知识产权资产",
+      "activeLicenses": "活跃许可",
+      "userGrowth": "用户增长",
+      "ipAssetGrowth": "知识产权资产增长",
+      "recentActivities": "最近活动",
+      "latestActivities": "最新平台活动",
+      "quickActions": "快速操作",
+      "adminTasks": "常见管理任务"
+    },
+    "licensor": {
+      "title": "许可方仪表板",
+      "subtitle": "管理您的知识产权组合和许可",
+      "ipAssets": "知识产权资产",
+      "activeLicenses": "活跃许可",
+      "revenue": "收入",
+      "performance": "绩效",
+      "registerNewIP": "注册新知识产权",
+      "revenueOverTime": "收入趋势",
+      "licensesOverTime": "许可趋势",
+      "recentIPAssets": "最近的知识产权资产",
+      "latestIP": "您最新注册的知识产权",
+      "noIPAssets": "暂无知识产权资产",
+      "registerFirstIP": "注册您的第一个知识产权",
+      "licenseRequests": "许可请求",
+      "pendingRequests": "待处理的许可请求",
+      "noPendingRequests": "无待处理请求"
+    }
   }
 }

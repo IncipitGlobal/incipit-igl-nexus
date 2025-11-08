@@ -21,6 +21,7 @@ interface MultiRoleAuthContextType {
   session: Session | null;
   profile: UserProfile | null;
   roles: AppRole[];
+  activeRole: AppRole | null;
   loading: boolean;
   signUp: (email: string, password: string, userData: {
     first_name?: string;
@@ -29,6 +30,7 @@ interface MultiRoleAuthContextType {
   }) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  switchRole: (role: AppRole) => void;
   hasRole: (role: AppRole) => boolean;
   hasAnyRole: (checkRoles: AppRole[]) => boolean;
   updateProfile: (updates: Partial<UserProfile>) => Promise<{ error: any }>;
@@ -41,6 +43,7 @@ export const MultiRoleAuthProvider = ({ children }: { children: ReactNode }) => 
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
+  const [activeRole, setActiveRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
@@ -77,7 +80,18 @@ export const MultiRoleAuthProvider = ({ children }: { children: ReactNode }) => 
       }
 
       if (data) {
-        setRoles(data.map(r => r.role as AppRole));
+        const userRoles = data.map(r => r.role as AppRole);
+        setRoles(userRoles);
+        
+        // Set active role from localStorage or default to first role
+        if (userRoles.length > 0) {
+          const storedRole = localStorage.getItem('activeRole') as AppRole | null;
+          if (storedRole && userRoles.includes(storedRole)) {
+            setActiveRole(storedRole);
+          } else {
+            setActiveRole(userRoles[0]);
+          }
+        }
       }
     } catch (error) {
       console.error('Roles fetch error:', error);
@@ -203,6 +217,15 @@ export const MultiRoleAuthProvider = ({ children }: { children: ReactNode }) => 
     await supabase.auth.signOut();
     setProfile(null);
     setRoles([]);
+    setActiveRole(null);
+    localStorage.removeItem('activeRole');
+  };
+
+  const switchRole = (role: AppRole) => {
+    if (roles.includes(role)) {
+      setActiveRole(role);
+      localStorage.setItem('activeRole', role);
+    }
   };
 
   const hasRole = (role: AppRole): boolean => {
@@ -238,10 +261,12 @@ export const MultiRoleAuthProvider = ({ children }: { children: ReactNode }) => 
       session,
       profile,
       roles,
+      activeRole,
       loading,
       signUp,
       signIn,
       signOut,
+      switchRole,
       hasRole,
       hasAnyRole,
       updateProfile

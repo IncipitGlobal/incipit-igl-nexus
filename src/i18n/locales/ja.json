@@ -52,9 +52,45 @@
     "licensor": "ライセンサー",
     "licensee": "ライセンシー",
     "serviceProvider": "サービスプロバイダー",
+    "service_provider": "サービスプロバイダー",
     "factory": "工場",
     "consumer": "消費者",
     "professional": "プロフェッショナル",
     "admin": "管理者"
+  },
+  "dashboard": {
+    "switchRole": "役割を切り替え",
+    "admin": {
+      "title": "管理者ダッシュボード",
+      "subtitle": "プラットフォームの概要と管理",
+      "totalUsers": "総ユーザー数",
+      "organizations": "組織",
+      "ipAssets": "IP資産",
+      "activeLicenses": "アクティブなライセンス",
+      "userGrowth": "ユーザー増加",
+      "ipAssetGrowth": "IP資産増加",
+      "recentActivities": "最近のアクティビティ",
+      "latestActivities": "最新のプラットフォームアクティビティ",
+      "quickActions": "クイックアクション",
+      "adminTasks": "一般的な管理タスク"
+    },
+    "licensor": {
+      "title": "ライセンサーダッシュボード",
+      "subtitle": "IPポートフォリオとライセンスを管理",
+      "ipAssets": "IP資産",
+      "activeLicenses": "アクティブなライセンス",
+      "revenue": "収益",
+      "performance": "パフォーマンス",
+      "registerNewIP": "新しいIPを登録",
+      "revenueOverTime": "収益の推移",
+      "licensesOverTime": "ライセンスの推移",
+      "recentIPAssets": "最近のIP資産",
+      "latestIP": "最新の登録知的財産",
+      "noIPAssets": "まだIP資産がありません",
+      "registerFirstIP": "最初のIPを登録",
+      "licenseRequests": "ライセンス申請",
+      "pendingRequests": "保留中のライセンス申請",
+      "noPendingRequests": "保留中の申請はありません"
+    }
   }
 }

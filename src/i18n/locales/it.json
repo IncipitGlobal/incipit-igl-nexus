@@ -52,9 +52,45 @@
     "licensor": "Licenziante",
     "licensee": "Licenziatario",
     "serviceProvider": "Fornitore di servizi",
+    "service_provider": "Fornitore di servizi",
     "factory": "Fabbrica",
     "consumer": "Consumatore",
     "professional": "Professionista",
     "admin": "Amministratore"
+  },
+  "dashboard": {
+    "switchRole": "Cambia Ruolo",
+    "admin": {
+      "title": "Dashboard Admin",
+      "subtitle": "Panoramica e gestione della piattaforma",
+      "totalUsers": "Utenti Totali",
+      "organizations": "Organizzazioni",
+      "ipAssets": "Asset PI",
+      "activeLicenses": "Licenze Attive",
+      "userGrowth": "Crescita Utenti",
+      "ipAssetGrowth": "Crescita Asset PI",
+      "recentActivities": "Attività Recenti",
+      "latestActivities": "Ultime attività della piattaforma",
+      "quickActions": "Azioni Rapide",
+      "adminTasks": "Compiti amministrativi comuni"
+    },
+    "licensor": {
+      "title": "Dashboard Licenziante",
+      "subtitle": "Gestisci il tuo portafoglio PI e licenze",
+      "ipAssets": "Asset PI",
+      "activeLicenses": "Licenze Attive",
+      "revenue": "Entrate",
+      "performance": "Performance",
+      "registerNewIP": "Registra Nuova PI",
+      "revenueOverTime": "Entrate nel Tempo",
+      "licensesOverTime": "Licenze nel Tempo",
+      "recentIPAssets": "Asset PI Recenti",
+      "latestIP": "La tua ultima proprietà intellettuale registrata",
+      "noIPAssets": "Nessun asset PI ancora",
+      "registerFirstIP": "Registra la tua prima PI",
+      "licenseRequests": "Richieste di Licenza",
+      "pendingRequests": "Richieste di licenza in sospeso",
+      "noPendingRequests": "Nessuna richiesta in sospeso"
+    }
   }
 }

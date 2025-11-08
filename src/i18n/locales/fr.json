@@ -52,9 +52,45 @@
     "licensor": "Concédant",
     "licensee": "Licencié",
     "serviceProvider": "Prestataire de services",
+    "service_provider": "Prestataire de services",
     "factory": "Usine",
     "consumer": "Consommateur",
     "professional": "Professionnel",
     "admin": "Administrateur"
+  },
+  "dashboard": {
+    "switchRole": "Changer de Rôle",
+    "admin": {
+      "title": "Tableau de Bord Admin",
+      "subtitle": "Vue d'ensemble et gestion de la plateforme",
+      "totalUsers": "Utilisateurs Totaux",
+      "organizations": "Organisations",
+      "ipAssets": "Actifs PI",
+      "activeLicenses": "Licences Actives",
+      "userGrowth": "Croissance des Utilisateurs",
+      "ipAssetGrowth": "Croissance des Actifs PI",
+      "recentActivities": "Activités Récentes",
+      "latestActivities": "Dernières activités de la plateforme",
+      "quickActions": "Actions Rapides",
+      "adminTasks": "Tâches administratives courantes"
+    },
+    "licensor": {
+      "title": "Tableau de Bord Concédant",
+      "subtitle": "Gérez votre portefeuille PI et licences",
+      "ipAssets": "Actifs PI",
+      "activeLicenses": "Licences Actives",
+      "revenue": "Revenus",
+      "performance": "Performance",
+      "registerNewIP": "Enregistrer Nouvelle PI",
+      "revenueOverTime": "Revenus au Fil du Temps",
+      "licensesOverTime": "Licences au Fil du Temps",
+      "recentIPAssets": "Actifs PI Récents",
+      "latestIP": "Votre dernière propriété intellectuelle enregistrée",
+      "noIPAssets": "Pas encore d'actifs PI",
+      "registerFirstIP": "Enregistrez votre première PI",
+      "licenseRequests": "Demandes de Licence",
+      "pendingRequests": "Demandes de licence en attente",
+      "noPendingRequests": "Aucune demande en attente"
+    }
   }
 }
