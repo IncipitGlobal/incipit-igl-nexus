@@ -91,6 +91,53 @@
       "licenseRequests": "Demandes de Licence",
       "pendingRequests": "Demandes de licence en attente",
       "noPendingRequests": "Aucune demande en attente"
+    },
+    "licensee": {
+      "title": "Tableau de Bord Licencié",
+      "subtitle": "Parcourir et gérer votre PI sous licence"
+    },
+    "serviceProvider": {
+      "title": "Tableau de Bord Prestataire de Services",
+      "subtitle": "Gérer vos services et projets"
+    },
+    "factory": {
+      "title": "Tableau de Bord Usine",
+      "subtitle": "Gérer la production et les commandes"
+    }
+  },
+  "profile": {
+    "title": "Mon Profil",
+    "personalInfo": "Informations Personnelles",
+    "companyInfo": "Informations sur l'Entreprise",
+    "myWallet": "Mon Portefeuille",
+    "myBookmarks": "Mes Favoris",
+    "ipSearchHistory": "Historique de Recherche PI",
+    "openTicket": "Ouvrir un Ticket",
+    "proposeTender": "Proposer un Appel d'Offres",
+    "requestBRMMint": "Demander la Frappe BRM",
+    "completion": {
+      "title": "Complétude du Profil",
+      "completeMessage": "Complétez votre profil pour débloquer toutes les fonctionnalités et améliorer votre visibilité."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Tout marquer comme lu",
+    "noNotifications": "Aucune notification"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "Bienvenue sur IGL Nexus!",
+      "subtitle": "Vous avez reçu 1 000 jetons IGL pour commencer!",
+      "whatCanYouDo": "Que pouvez-vous faire avec les jetons IGL?",
+      "licenseIP": "Licencier des Actifs PI",
+      "licenseIPDesc": "Utilisez IGL pour acquérir des licences de propriété intellectuelle",
+      "tradeExchange": "Trader et Échanger",
+      "tradeExchangeDesc": "Échangez des jetons IGL sur notre marché",
+      "stakeEarn": "Staker et Gagner",
+      "stakeEarnDesc": "Stakez vos jetons pour gagner des récompenses",
+      "visitWallet": "Visitez votre portefeuille pour voir votre solde et commencer à explorer!",
+      "getStarted": "Commencer"
     }
   }
 }

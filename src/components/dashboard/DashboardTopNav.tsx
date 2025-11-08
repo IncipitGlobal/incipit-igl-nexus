@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
-import { Bell, Moon, Search, Settings, Sun, User, LogOut, Wallet } from "lucide-react";
+import { Moon, Search, Settings, Sun, User, LogOut, Wallet } from "lucide-react";
+import NotificationCenter from "./NotificationCenter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,11 +68,7 @@ const DashboardTopNav = () => {
           <span className="sr-only">Toggle dark mode</span>
         </Button>
         
-        <Button variant="ghost" size="icon" className="text-gray-700 dark:text-gray-300 relative">
-          <Bell className="h-[1.2rem] w-[1.2rem]" />
-          <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"></span>
-          <span className="sr-only">Notifications</span>
-        </Button>
+        <NotificationCenter />
         
         <LanguageSwitcher />
         

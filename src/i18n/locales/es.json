@@ -91,6 +91,53 @@
       "licenseRequests": "Solicitudes de Licencia",
       "pendingRequests": "Solicitudes de licencia pendientes",
       "noPendingRequests": "No hay solicitudes pendientes"
+    },
+    "licensee": {
+      "title": "Panel del Licenciatario",
+      "subtitle": "Explora y gestiona tu PI licenciada"
+    },
+    "serviceProvider": {
+      "title": "Panel del Proveedor de Servicios",
+      "subtitle": "Gestiona tus servicios y proyectos"
+    },
+    "factory": {
+      "title": "Panel de Fábrica",
+      "subtitle": "Gestiona producción y pedidos"
+    }
+  },
+  "profile": {
+    "title": "Mi Perfil",
+    "personalInfo": "Información Personal",
+    "companyInfo": "Información de Empresa",
+    "myWallet": "Mi Billetera",
+    "myBookmarks": "Mis Marcadores",
+    "ipSearchHistory": "Historial de Búsqueda de PI",
+    "openTicket": "Abrir un Ticket",
+    "proposeTender": "Proponer una Licitación",
+    "requestBRMMint": "Solicitar Acuñación BRM",
+    "completion": {
+      "title": "Completitud del Perfil",
+      "completeMessage": "Complete su perfil para desbloquear todas las funciones y mejorar su visibilidad."
+    }
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "noNotifications": "Sin notificaciones"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "¡Bienvenido a IGL Nexus!",
+      "subtitle": "¡Has recibido 1,000 tokens IGL para comenzar!",
+      "whatCanYouDo": "¿Qué puedes hacer con los tokens IGL?",
+      "licenseIP": "Licenciar Activos de PI",
+      "licenseIPDesc": "Usa IGL para adquirir licencias de propiedad intelectual",
+      "tradeExchange": "Comerciar e Intercambiar",
+      "tradeExchangeDesc": "Comercia tokens IGL en nuestro mercado",
+      "stakeEarn": "Apostar y Ganar",
+      "stakeEarnDesc": "Apuesta tus tokens para ganar recompensas",
+      "visitWallet": "¡Visita tu billetera para ver tu saldo y comenzar a explorar!",
+      "getStarted": "Comenzar"
     }
   }
 }

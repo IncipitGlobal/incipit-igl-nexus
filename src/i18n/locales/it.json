@@ -91,6 +91,53 @@
       "licenseRequests": "Richieste di Licenza",
       "pendingRequests": "Richieste di licenza in sospeso",
       "noPendingRequests": "Nessuna richiesta in sospeso"
+    },
+    "licensee": {
+      "title": "Dashboard Licenziatario",
+      "subtitle": "Sfoglia e gestisci la tua PI concessa in licenza"
+    },
+    "serviceProvider": {
+      "title": "Dashboard Fornitore di Servizi",
+      "subtitle": "Gestisci i tuoi servizi e progetti"
+    },
+    "factory": {
+      "title": "Dashboard Fabbrica",
+      "subtitle": "Gestisci produzione e ordini"
+    }
+  },
+  "profile": {
+    "title": "Il Mio Profilo",
+    "personalInfo": "Informazioni Personali",
+    "companyInfo": "Informazioni Aziendali",
+    "myWallet": "Il Mio Portafoglio",
+    "myBookmarks": "I Miei Segnalibri",
+    "ipSearchHistory": "Cronologia Ricerca PI",
+    "openTicket": "Apri un Ticket",
+    "proposeTender": "Proponi una Gara",
+    "requestBRMMint": "Richiedi Conio BRM",
+    "completion": {
+      "title": "Completamento Profilo",
+      "completeMessage": "Completa il tuo profilo per sbloccare tutte le funzionalità e migliorare la tua visibilità."
+    }
+  },
+  "notifications": {
+    "title": "Notifiche",
+    "markAllRead": "Segna tutto come letto",
+    "noNotifications": "Nessuna notifica"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "Benvenuto su IGL Nexus!",
+      "subtitle": "Hai ricevuto 1.000 token IGL per iniziare!",
+      "whatCanYouDo": "Cosa puoi fare con i token IGL?",
+      "licenseIP": "Licenziare Asset PI",
+      "licenseIPDesc": "Usa IGL per acquisire licenze di proprietà intellettuale",
+      "tradeExchange": "Scambiare e Cambiare",
+      "tradeExchangeDesc": "Scambia token IGL sul nostro marketplace",
+      "stakeEarn": "Stake e Guadagna",
+      "stakeEarnDesc": "Metti in stake i tuoi token per guadagnare ricompense",
+      "visitWallet": "Visita il tuo portafoglio per vedere il tuo saldo e iniziare a esplorare!",
+      "getStarted": "Inizia"
     }
   }
 }

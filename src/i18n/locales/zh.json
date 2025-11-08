@@ -91,6 +91,53 @@
       "licenseRequests": "许可请求",
       "pendingRequests": "待处理的许可请求",
       "noPendingRequests": "无待处理请求"
+    },
+    "licensee": {
+      "title": "被许可方仪表板",
+      "subtitle": "浏览和管理您的许可知识产权"
+    },
+    "serviceProvider": {
+      "title": "服务提供商仪表板",
+      "subtitle": "管理您的服务和项目"
+    },
+    "factory": {
+      "title": "工厂仪表板",
+      "subtitle": "管理生产和订单"
+    }
+  },
+  "profile": {
+    "title": "我的个人资料",
+    "personalInfo": "个人信息",
+    "companyInfo": "公司信息",
+    "myWallet": "我的钱包",
+    "myBookmarks": "我的书签",
+    "ipSearchHistory": "知识产权搜索历史",
+    "openTicket": "打开工单",
+    "proposeTender": "提出投标",
+    "requestBRMMint": "请求BRM铸造",
+    "completion": {
+      "title": "个人资料完成度",
+      "completeMessage": "完成您的个人资料以解锁所有功能并提高您的可见性。"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "markAllRead": "全部标记为已读",
+    "noNotifications": "无通知"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "欢迎来到IGL Nexus！",
+      "subtitle": "您已收到1,000个IGL代币开始使用！",
+      "whatCanYouDo": "您可以用IGL代币做什么？",
+      "licenseIP": "许可知识产权资产",
+      "licenseIPDesc": "使用IGL获取知识产权许可",
+      "tradeExchange": "交易和兑换",
+      "tradeExchangeDesc": "在我们的市场上交易IGL代币",
+      "stakeEarn": "质押和赚取",
+      "stakeEarnDesc": "质押您的代币以赚取奖励",
+      "visitWallet": "访问您的钱包以查看余额并开始探索！",
+      "getStarted": "开始使用"
     }
   }
 }

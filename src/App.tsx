@@ -10,6 +10,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 // Layouts
 import DashboardLayout from "./layouts/DashboardLayout";
 import AdminLayout from "./layouts/AdminLayout";
+import MainLayout from "./layouts/MainLayout";
 
 // Pages
 import Index from "./pages/Index";
@@ -152,10 +153,11 @@ const App = () => (
               {/* Protected Dashboard Routes */}
               <Route path="/dashboard" element={
                 <ProtectedRoute>
-                  <DashboardLayout />
+                  <MainLayout />
                 </ProtectedRoute>
               }>
-                <Route index element={<Dashboard />} />
+                <Route element={<DashboardLayout />}>
+                  <Route index element={<Dashboard />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="ip-management" element={<IPAssetManagement />} />
                 <Route path="ip-assets" element={<IPAssets />} />
@@ -181,6 +183,7 @@ const App = () => (
                 <Route path="accounting" element={<div>Accounting</div>} />
                 <Route path="settings" element={<div>Settings</div>} />
                 <Route path="wallet" element={<Wallet />} />
+                </Route>
               </Route>
 
               {/* Admin Routes */}

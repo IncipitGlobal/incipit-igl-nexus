@@ -28,6 +28,7 @@ import ProfileOpenTicket from "@/components/profile/ProfileOpenTicket";
 import ProfileProposeTender from "@/components/profile/ProfileProposeTender";
 import IPComparisonTray from "@/components/profile/IPComparisonTray";
 import RequestBRMMintModal from "@/components/profile/RequestBRMMintModal";
+import ProfileCompletionProgress from "@/components/profile/ProfileCompletionProgress";
 
 const Profile = () => {
   const { user } = useUser();
@@ -51,6 +52,8 @@ const Profile = () => {
 
   return (
     <div className="container py-8 space-y-6">
+      <ProfileCompletionProgress />
+      
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <h1 className="text-3xl font-semibold text-gray-900">My Profile</h1>
         <Button 

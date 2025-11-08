@@ -91,6 +91,53 @@
       "licenseRequests": "ライセンス申請",
       "pendingRequests": "保留中のライセンス申請",
       "noPendingRequests": "保留中の申請はありません"
+    },
+    "licensee": {
+      "title": "ライセンシーダッシュボード",
+      "subtitle": "ライセンスされたIPを閲覧・管理"
+    },
+    "serviceProvider": {
+      "title": "サービスプロバイダーダッシュボード",
+      "subtitle": "サービスとプロジェクトを管理"
+    },
+    "factory": {
+      "title": "工場ダッシュボード",
+      "subtitle": "生産と注文を管理"
+    }
+  },
+  "profile": {
+    "title": "マイプロフィール",
+    "personalInfo": "個人情報",
+    "companyInfo": "会社情報",
+    "myWallet": "マイウォレット",
+    "myBookmarks": "マイブックマーク",
+    "ipSearchHistory": "IP検索履歴",
+    "openTicket": "チケットを開く",
+    "proposeTender": "入札を提案",
+    "requestBRMMint": "BRMミントをリクエスト",
+    "completion": {
+      "title": "プロフィール完成度",
+      "completeMessage": "プロフィールを完成させて、すべての機能をアンロックし、可視性を向上させましょう。"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "markAllRead": "すべて既読にする",
+    "noNotifications": "通知なし"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "IGL Nexusへようこそ！",
+      "subtitle": "1,000 IGLトークンを受け取りました！",
+      "whatCanYouDo": "IGLトークンで何ができますか？",
+      "licenseIP": "IPアセットをライセンス",
+      "licenseIPDesc": "IGLを使用して知的財産のライセンスを取得",
+      "tradeExchange": "取引と交換",
+      "tradeExchangeDesc": "マーケットプレイスでIGLトークンを取引",
+      "stakeEarn": "ステーキングと獲得",
+      "stakeEarnDesc": "トークンをステーキングして報酬を獲得",
+      "visitWallet": "ウォレットにアクセスして残高を確認し、探索を始めましょう！",
+      "getStarted": "始める"
     }
   }
 }

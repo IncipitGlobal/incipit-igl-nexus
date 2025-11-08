@@ -91,6 +91,53 @@
       "licenseRequests": "License Requests",
       "pendingRequests": "Pending licensing requests",
       "noPendingRequests": "No pending requests"
+    },
+    "licensee": {
+      "title": "Licensee Dashboard",
+      "subtitle": "Browse and manage your licensed IP"
+    },
+    "serviceProvider": {
+      "title": "Service Provider Dashboard",
+      "subtitle": "Manage your services and projects"
+    },
+    "factory": {
+      "title": "Factory Dashboard",
+      "subtitle": "Manage production and orders"
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "personalInfo": "Personal Info",
+    "companyInfo": "Company Info",
+    "myWallet": "My Wallet",
+    "myBookmarks": "My Bookmarks",
+    "ipSearchHistory": "IP Search History",
+    "openTicket": "Open a Ticket",
+    "proposeTender": "Propose a Tender",
+    "requestBRMMint": "Request BRM Mint",
+    "completion": {
+      "title": "Profile Completion",
+      "completeMessage": "Complete your profile to unlock all features and improve your visibility."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "noNotifications": "No notifications"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "Welcome to IGL Nexus!",
+      "subtitle": "You've received 1,000 IGL tokens to get started!",
+      "whatCanYouDo": "What can you do with IGL tokens?",
+      "licenseIP": "License IP Assets",
+      "licenseIPDesc": "Use IGL to acquire licenses for intellectual property",
+      "tradeExchange": "Trade & Exchange",
+      "tradeExchangeDesc": "Trade IGL tokens on our marketplace",
+      "stakeEarn": "Stake & Earn",
+      "stakeEarnDesc": "Stake your tokens to earn rewards",
+      "visitWallet": "Visit your wallet to view your balance and start exploring!",
+      "getStarted": "Get Started"
     }
   }
 }

@@ -91,6 +91,53 @@
       "licenseRequests": "라이선스 요청",
       "pendingRequests": "대기 중인 라이선스 요청",
       "noPendingRequests": "대기 중인 요청 없음"
+    },
+    "licensee": {
+      "title": "라이선시 대시보드",
+      "subtitle": "라이선스된 IP를 탐색하고 관리"
+    },
+    "serviceProvider": {
+      "title": "서비스 제공자 대시보드",
+      "subtitle": "서비스 및 프로젝트 관리"
+    },
+    "factory": {
+      "title": "공장 대시보드",
+      "subtitle": "생산 및 주문 관리"
+    }
+  },
+  "profile": {
+    "title": "내 프로필",
+    "personalInfo": "개인 정보",
+    "companyInfo": "회사 정보",
+    "myWallet": "내 지갑",
+    "myBookmarks": "내 북마크",
+    "ipSearchHistory": "IP 검색 기록",
+    "openTicket": "티켓 열기",
+    "proposeTender": "입찰 제안",
+    "requestBRMMint": "BRM 발행 요청",
+    "completion": {
+      "title": "프로필 완성도",
+      "completeMessage": "프로필을 완성하여 모든 기능을 잠금 해제하고 가시성을 향상시키세요."
+    }
+  },
+  "notifications": {
+    "title": "알림",
+    "markAllRead": "모두 읽음으로 표시",
+    "noNotifications": "알림 없음"
+  },
+  "wallet": {
+    "welcome": {
+      "title": "IGL Nexus에 오신 것을 환영합니다!",
+      "subtitle": "시작하기 위해 1,000 IGL 토큰을 받으셨습니다!",
+      "whatCanYouDo": "IGL 토큰으로 무엇을 할 수 있나요?",
+      "licenseIP": "IP 자산 라이선스",
+      "licenseIPDesc": "IGL을 사용하여 지적 재산권 라이선스 획득",
+      "tradeExchange": "거래 및 교환",
+      "tradeExchangeDesc": "마켓플레이스에서 IGL 토큰 거래",
+      "stakeEarn": "스테이킹 및 수익",
+      "stakeEarnDesc": "토큰을 스테이킹하여 보상 획득",
+      "visitWallet": "지갑을 방문하여 잔액을 확인하고 탐색을 시작하세요!",
+      "getStarted": "시작하기"
     }
   }
 }

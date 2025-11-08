@@ -45,6 +45,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (parsedUser.id === iglUser.id) {
           iglUser.iglBalance = parsedUser.iglBalance;
         }
+      } else {
+        // New user - mark as new to show welcome modal
+        iglUser.isNewUser = true;
       }
       
       setUser(iglUser);
