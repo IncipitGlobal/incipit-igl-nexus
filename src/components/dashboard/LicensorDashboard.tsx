@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { RoleSwitcher } from './RoleSwitcher';
 import { AnalyticsWidget } from './AnalyticsWidget';
+import { ActivityFeed } from './ActivityFeed';
 import { useTranslation } from 'react-i18next';
 
 export const LicensorDashboard: React.FC = () => {
@@ -81,7 +82,7 @@ export const LicensorDashboard: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>{t('dashboard.licensor.recentIPAssets')}</CardTitle>
@@ -110,6 +111,8 @@ export const LicensorDashboard: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+
+        <ActivityFeed />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Briefcase, Users, DollarSign, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { ActivityFeed } from './ActivityFeed';
 
 export const ServiceProviderDashboard: React.FC = () => {
   const stats = [
@@ -42,7 +43,7 @@ export const ServiceProviderDashboard: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Active Projects</CardTitle>
@@ -71,6 +72,8 @@ export const ServiceProviderDashboard: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+
+        <ActivityFeed />
       </div>
     </div>
   );
