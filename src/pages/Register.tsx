@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import { useMultiRoleAuth, AppRole } from "@/contexts/MultiRoleAuthContext";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import { 
   Building, 
   Factory, 
@@ -19,6 +20,22 @@ import {
   ArrowRight,
   Shield
 } from "lucide-react";
+
+// Validation schema
+const registerSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required").max(100, "First name must be less than 100 characters"),
+  lastName: z.string().trim().min(1, "Last name is required").max(100, "Last name must be less than 100 characters"),
+  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128, "Password must be less than 128 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number"),
+  confirmPassword: z.string(),
+  role: z.string().min(1, "Please select a role")
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"]
+});
 
 const Register = () => {
   const { t } = useTranslation();
@@ -83,19 +100,14 @@ const Register = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (formData.password !== formData.confirmPassword) {
+    // Validate form data
+    const validation = registerSchema.safeParse(formData);
+    
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
       toast({
         title: t('common.error'),
-        description: "Passwords do not match",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!formData.role) {
-      toast({
-        title: t('common.error'),
-        description: "Please select a role",
+        description: firstError.message,
         variant: "destructive"
       });
       return;
@@ -106,7 +118,7 @@ const Register = () => {
     const { error } = await signUp(formData.email, formData.password, {
       first_name: formData.firstName,
       last_name: formData.lastName,
-      role: formData.role
+      role: formData.role as AppRole
     });
 
     if (error) {

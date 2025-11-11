@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,14 @@ import Footer from "@/components/Footer";
 import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import { ArrowRight, Sparkles } from "lucide-react";
+
+// Validation schema
+const loginSchema = z.object({
+  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters"),
+  password: z.string().min(1, "Password is required")
+});
 
 const Login = () => {
   const { t } = useTranslation();
@@ -24,6 +30,20 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate form data
+    const validation = loginSchema.safeParse({ email, password });
+    
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
+      toast({
+        title: t('common.error'),
+        description: firstError.message,
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setIsLoading(true);
 
     const { error } = await signIn(email, password);

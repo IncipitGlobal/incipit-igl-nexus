@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useMultiRoleAuth } from './MultiRoleAuthContext';
+import { supabase } from '@/integrations/supabase/client';
 
 type User = {
   id: string;
@@ -25,56 +26,78 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const { user: authUser, profile } = useMultiRoleAuth();
 
-  // Sync with auth context and create IGL user profile
+  // Sync with auth context and fetch wallet from database
   useEffect(() => {
     if (authUser && profile) {
-      const iglUser: User = {
-        id: authUser.id,
-        name: profile.first_name && profile.last_name 
-          ? `${profile.first_name} ${profile.last_name}`
-          : profile.email,
-        email: profile.email,
-        avatar: profile.avatar_url,
-        iglBalance: 1000, // Default starting balance
-      };
-      
-      // Check localStorage for existing balance
-      const savedUser = localStorage.getItem("user");
-      if (savedUser) {
-        const parsedUser = JSON.parse(savedUser);
-        if (parsedUser.id === iglUser.id) {
-          iglUser.iglBalance = parsedUser.iglBalance;
+      const fetchWallet = async () => {
+        const { data: wallet, error } = await supabase
+          .from('wallets')
+          .select('balance')
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Error fetching wallet:', error);
         }
-      } else {
-        // New user - mark as new to show welcome modal
-        iglUser.isNewUser = true;
-      }
-      
-      setUser(iglUser);
-      localStorage.setItem("user", JSON.stringify(iglUser));
+
+        const iglUser: User = {
+          id: authUser.id,
+          name: profile.first_name && profile.last_name 
+            ? `${profile.first_name} ${profile.last_name}`
+            : profile.email,
+          email: profile.email,
+          avatar: profile.avatar_url,
+          iglBalance: wallet?.balance || 0,
+        };
+        
+        // Check if this is a new user (no existing wallet data means welcome modal should show)
+        if (wallet && !sessionStorage.getItem(`welcomed_${authUser.id}`)) {
+          iglUser.isNewUser = true;
+          sessionStorage.setItem(`welcomed_${authUser.id}`, 'true');
+        }
+        
+        setUser(iglUser);
+      };
+
+      fetchWallet();
     } else {
       setUser(null);
-      localStorage.removeItem("user");
     }
   }, [authUser, profile]);
 
   const login = (userData: User) => {
     // This method is kept for compatibility but auth is handled by AuthContext
     setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
     // This method is kept for compatibility but auth is handled by AuthContext
     setUser(null);
-    localStorage.removeItem("user");
   };
 
-  const updateIglBalance = (newBalance: number) => {
-    if (user) {
-      const updatedUser = { ...user, iglBalance: newBalance };
-      setUser(updatedUser);
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+  const updateIglBalance = async (newBalance: number) => {
+    if (user && authUser) {
+      try {
+        const { error } = await supabase
+          .from('wallets')
+          .update({ balance: newBalance })
+          .eq('user_id', authUser.id);
+
+        if (error) {
+          console.error('Error updating wallet:', error);
+          toast({
+            title: "Error",
+            description: "Failed to update wallet balance",
+            variant: "destructive"
+          });
+          return;
+        }
+
+        const updatedUser = { ...user, iglBalance: newBalance };
+        setUser(updatedUser);
+      } catch (error) {
+        console.error('Error updating wallet:', error);
+      }
     }
   };
 
