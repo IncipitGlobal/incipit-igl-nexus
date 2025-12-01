@@ -65,6 +65,151 @@ export type Database = {
         }
         Relationships: []
       }
+      ip_asset_files: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number
+          file_type: string
+          id: string
+          ip_asset_id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size: number
+          file_type: string
+          id?: string
+          ip_asset_id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number
+          file_type?: string
+          id?: string
+          ip_asset_id?: string
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ip_asset_files_ip_asset_id_fkey"
+            columns: ["ip_asset_id"]
+            isOneToOne: false
+            referencedRelation: "ip_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ip_assets: {
+        Row: {
+          categories: string[] | null
+          created_at: string
+          description: string | null
+          expiration_date: string | null
+          id: string
+          ip_type: string
+          is_public: boolean | null
+          jurisdiction: string | null
+          metadata: Json | null
+          owner_id: string
+          registration_date: string | null
+          registration_number: string | null
+          status: string
+          tags: string[] | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          categories?: string[] | null
+          created_at?: string
+          description?: string | null
+          expiration_date?: string | null
+          id?: string
+          ip_type: string
+          is_public?: boolean | null
+          jurisdiction?: string | null
+          metadata?: Json | null
+          owner_id: string
+          registration_date?: string | null
+          registration_number?: string | null
+          status?: string
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          categories?: string[] | null
+          created_at?: string
+          description?: string | null
+          expiration_date?: string | null
+          id?: string
+          ip_type?: string
+          is_public?: boolean | null
+          jurisdiction?: string | null
+          metadata?: Json | null
+          owner_id?: string
+          registration_date?: string | null
+          registration_number?: string | null
+          status?: string
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ip_verifications: {
+        Row: {
+          created_at: string
+          id: string
+          ip_asset_id: string
+          notes: string | null
+          requested_by: string
+          status: string
+          updated_at: string
+          verification_date: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_asset_id: string
+          notes?: string | null
+          requested_by: string
+          status?: string
+          updated_at?: string
+          verification_date?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_asset_id?: string
+          notes?: string | null
+          requested_by?: string
+          status?: string
+          updated_at?: string
+          verification_date?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ip_verifications_ip_asset_id_fkey"
+            columns: ["ip_asset_id"]
+            isOneToOne: false
+            referencedRelation: "ip_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       licensee_profiles: {
         Row: {
           address: string | null
@@ -269,6 +414,33 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_rate_limits: {
+        Row: {
+          created_at: string
+          id: string
+          operation_type: string
+          request_count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          operation_type: string
+          request_count?: number
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          operation_type?: string
+          request_count?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -328,6 +500,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      credit_wallet: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_reference_id?: string
+          p_transaction_type: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      debit_wallet: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_reference_id?: string
+          p_transaction_type: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      get_wallet_balance: { Args: { p_user_id: string }; Returns: number }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]

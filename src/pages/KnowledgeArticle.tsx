@@ -1,12 +1,12 @@
-
 import React from "react";
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ChevronLeft, Clock, ArrowUpRightSquare, BookOpen, HeartIcon, CheckCircle, XCircle, HelpCircle, Calendar, User, Tag } from "lucide-react";
+import { ChevronLeft, Clock, ArrowUpRightSquare, BookOpen, CheckCircle, XCircle, HelpCircle, Calendar, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import DOMPurify from "dompurify";
 
 const KnowledgeArticle = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -78,6 +78,13 @@ const KnowledgeArticle = () => {
     ]
   };
 
+  // Sanitize HTML content to prevent XSS attacks
+  const sanitizedContent = DOMPurify.sanitize(article.content, {
+    ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br', 'span', 'div'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
+    ALLOW_DATA_ATTR: false,
+  });
+
   const handleVote = (helpful: boolean) => {
     toast({
       title: "Thank you for your feedback!",
@@ -131,7 +138,7 @@ const KnowledgeArticle = () => {
         <div className="lg:col-span-2">
           <Card className="overflow-hidden border-0 shadow-md">
             <CardContent className="prose prose-slate max-w-none p-8">
-              <div dangerouslySetInnerHTML={{ __html: article.content }} />
+              <div dangerouslySetInnerHTML={{ __html: sanitizedContent }} />
             </CardContent>
           </Card>
           

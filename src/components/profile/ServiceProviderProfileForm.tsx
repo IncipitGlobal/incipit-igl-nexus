@@ -8,11 +8,13 @@ import { Briefcase, Globe, Award } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
+import { serviceProviderProfileSchema, parseCommaSeparated, type ServiceProviderProfileFormData } from '@/lib/validations/profileSchemas';
 
 export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
   const { user } = useMultiRoleAuth();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState<ServiceProviderProfileFormData>({
     company_name: '',
     company_website: '',
     specialization: '',
@@ -24,34 +26,54 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
     country: '',
   });
 
+  const validateForm = (): boolean => {
+    const result = serviceProviderProfileSchema.safeParse(formData);
+    if (!result.success) {
+      const newErrors: Record<string, string> = {};
+      result.error.errors.forEach(err => {
+        const path = err.path.join('.');
+        if (!newErrors[path]) {
+          newErrors[path] = err.message;
+        }
+      });
+      setErrors(newErrors);
+      return false;
+    }
+    setErrors({});
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      toast({
+        title: 'Validation Error',
+        description: 'Please fix the errors in the form',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const servicesArray = formData.services_offered
-        .split(',')
-        .map(s => s.trim())
-        .filter(s => s);
-      
-      const certificationsArray = formData.certifications
-        .split(',')
-        .map(c => c.trim())
-        .filter(c => c);
+      const servicesArray = parseCommaSeparated(formData.services_offered || '');
+      const certificationsArray = parseCommaSeparated(formData.certifications || '');
 
       const { error } = await supabase
         .from('service_provider_profiles')
         .insert({
           user_id: user?.id,
-          company_name: formData.company_name,
-          company_website: formData.company_website,
-          specialization: formData.specialization,
-          services_offered: servicesArray,
-          certifications: certificationsArray,
-          tax_id: formData.tax_id,
-          address: formData.address,
-          city: formData.city,
-          country: formData.country,
+          company_name: formData.company_name.trim(),
+          company_website: formData.company_website?.trim() || null,
+          specialization: formData.specialization?.trim() || null,
+          services_offered: servicesArray.length > 0 ? servicesArray : null,
+          certifications: certificationsArray.length > 0 ? certificationsArray : null,
+          tax_id: formData.tax_id?.trim() || null,
+          address: formData.address?.trim() || null,
+          city: formData.city?.trim() || null,
+          country: formData.country?.trim() || null,
         });
 
       if (error) throw error;
@@ -73,6 +95,13 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
     }
   };
 
+  const handleChange = (field: keyof ServiceProviderProfileFormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
@@ -91,9 +120,13 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
             <Input
               id="company_name"
               value={formData.company_name}
-              onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
-              required
+              onChange={(e) => handleChange('company_name', e.target.value)}
+              className={errors.company_name ? 'border-destructive' : ''}
+              maxLength={200}
             />
+            {errors.company_name && (
+              <p className="text-sm text-destructive">{errors.company_name}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -103,12 +136,16 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               <Input
                 id="company_website"
                 type="url"
-                className="pl-10"
+                className={`pl-10 ${errors.company_website ? 'border-destructive' : ''}`}
                 placeholder="https://example.com"
                 value={formData.company_website}
-                onChange={(e) => setFormData({ ...formData, company_website: e.target.value })}
+                onChange={(e) => handleChange('company_website', e.target.value)}
+                maxLength={255}
               />
             </div>
+            {errors.company_website && (
+              <p className="text-sm text-destructive">{errors.company_website}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -117,8 +154,13 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               id="specialization"
               placeholder="e.g., IP Law, Patent Filing, Trademark Registration"
               value={formData.specialization}
-              onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+              onChange={(e) => handleChange('specialization', e.target.value)}
+              className={errors.specialization ? 'border-destructive' : ''}
+              maxLength={200}
             />
+            {errors.specialization && (
+              <p className="text-sm text-destructive">{errors.specialization}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -127,10 +169,15 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               id="services_offered"
               placeholder="Enter services separated by commas (e.g., Legal Consultation, Patent Filing, IP Valuation)"
               value={formData.services_offered}
-              onChange={(e) => setFormData({ ...formData, services_offered: e.target.value })}
+              onChange={(e) => handleChange('services_offered', e.target.value)}
+              className={errors.services_offered ? 'border-destructive' : ''}
               rows={3}
+              maxLength={1000}
             />
-            <p className="text-xs text-muted-foreground">Separate multiple services with commas</p>
+            <p className="text-xs text-muted-foreground">Separate multiple services with commas (max 1000 characters)</p>
+            {errors.services_offered && (
+              <p className="text-sm text-destructive">{errors.services_offered}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -139,14 +186,18 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               <Award className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Textarea
                 id="certifications"
-                className="pl-10"
+                className={`pl-10 ${errors.certifications ? 'border-destructive' : ''}`}
                 placeholder="Enter certifications separated by commas"
                 value={formData.certifications}
-                onChange={(e) => setFormData({ ...formData, certifications: e.target.value })}
+                onChange={(e) => handleChange('certifications', e.target.value)}
                 rows={2}
+                maxLength={1000}
               />
             </div>
             <p className="text-xs text-muted-foreground">Separate multiple certifications with commas</p>
+            {errors.certifications && (
+              <p className="text-sm text-destructive">{errors.certifications}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -155,16 +206,26 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               <Input
                 id="tax_id"
                 value={formData.tax_id}
-                onChange={(e) => setFormData({ ...formData, tax_id: e.target.value })}
+                onChange={(e) => handleChange('tax_id', e.target.value)}
+                className={errors.tax_id ? 'border-destructive' : ''}
+                maxLength={50}
               />
+              {errors.tax_id && (
+                <p className="text-sm text-destructive">{errors.tax_id}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="country">Country</Label>
               <Input
                 id="country"
                 value={formData.country}
-                onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                onChange={(e) => handleChange('country', e.target.value)}
+                className={errors.country ? 'border-destructive' : ''}
+                maxLength={100}
               />
+              {errors.country && (
+                <p className="text-sm text-destructive">{errors.country}</p>
+              )}
             </div>
           </div>
 
@@ -174,16 +235,26 @@ export const ServiceProviderProfileForm: React.FC<{ onComplete: () => void }> = 
               <Input
                 id="city"
                 value={formData.city}
-                onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                onChange={(e) => handleChange('city', e.target.value)}
+                className={errors.city ? 'border-destructive' : ''}
+                maxLength={100}
               />
+              {errors.city && (
+                <p className="text-sm text-destructive">{errors.city}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">Address</Label>
               <Input
                 id="address"
                 value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                onChange={(e) => handleChange('address', e.target.value)}
+                className={errors.address ? 'border-destructive' : ''}
+                maxLength={500}
               />
+              {errors.address && (
+                <p className="text-sm text-destructive">{errors.address}</p>
+              )}
             </div>
           </div>
 
