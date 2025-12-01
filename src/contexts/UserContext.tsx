@@ -76,28 +76,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateIglBalance = async (newBalance: number) => {
-    if (user && authUser) {
-      try {
-        const { error } = await supabase
-          .from('wallets')
-          .update({ balance: newBalance })
-          .eq('user_id', authUser.id);
-
-        if (error) {
-          console.error('Error updating wallet:', error);
-          toast({
-            title: "Error",
-            description: "Failed to update wallet balance",
-            variant: "destructive"
-          });
-          return;
-        }
-
-        const updatedUser = { ...user, iglBalance: newBalance };
-        setUser(updatedUser);
-      } catch (error) {
-        console.error('Error updating wallet:', error);
-      }
+    // This method is deprecated - use the useWallet hook instead for secure wallet operations
+    // The method is kept for backward compatibility but should not be used for new code
+    if (user) {
+      console.warn('updateIglBalance is deprecated. Use useWallet hook for secure wallet operations.');
+      // Only update local state - actual wallet updates should go through useWallet hook
+      const updatedUser = { ...user, iglBalance: newBalance };
+      setUser(updatedUser);
     }
   };
 
