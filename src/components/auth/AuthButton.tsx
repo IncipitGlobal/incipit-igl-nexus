@@ -1,7 +1,6 @@
-
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
-import { AuthModal } from './AuthModal';
+import { useNavigate } from 'react-router-dom';
 
 interface AuthButtonProps {
   variant?: 'default' | 'outline';
@@ -16,22 +15,19 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
   className = '',
   mode = 'signin'
 }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate('/auth', { state: { mode } });
+  };
 
   return (
-    <>
-      <Button
-        variant={variant}
-        onClick={() => setIsModalOpen(true)}
-        className={className}
-      >
-        {children}
-      </Button>
-      <AuthModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)}
-        initialMode={mode}
-      />
-    </>
+    <Button
+      variant={variant}
+      onClick={handleClick}
+      className={className}
+    >
+      {children}
+    </Button>
   );
 };

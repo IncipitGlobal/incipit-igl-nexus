@@ -22,7 +22,11 @@ import { toast } from '@/hooks/use-toast';
 import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useTranslation } from 'react-i18next';
 
-export const AuthForm: React.FC = () => {
+interface AuthFormProps {
+  initialMode?: 'signin' | 'signup';
+}
+
+export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) => {
   const { signIn, signUp, loading } = useMultiRoleAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -145,7 +149,7 @@ export const AuthForm: React.FC = () => {
         </CardHeader>
         
         <CardContent>
-          <Tabs defaultValue="signin" className="space-y-4">
+          <Tabs defaultValue={initialMode} className="space-y-4">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="signin">{t('auth.signIn')}</TabsTrigger>
               <TabsTrigger value="signup">{t('auth.signUp')}</TabsTrigger>

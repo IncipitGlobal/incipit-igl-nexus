@@ -1,11 +1,15 @@
 import React, { useEffect } from 'react';
 import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthForm } from '@/components/auth/AuthForm';
 
 const Auth: React.FC = () => {
   const { user, loading } = useMultiRoleAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Get initial mode from navigation state
+  const initialMode = (location.state as { mode?: 'signin' | 'signup' })?.mode || 'signin';
 
   useEffect(() => {
     if (user && !loading) {
@@ -24,7 +28,7 @@ const Auth: React.FC = () => {
     );
   }
 
-  return <AuthForm />;
+  return <AuthForm initialMode={initialMode} />;
 };
 
 export default Auth;
