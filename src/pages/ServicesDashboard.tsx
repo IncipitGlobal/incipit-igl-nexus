@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUser } from "@/contexts/UserContext";
+import { useWallet } from "@/hooks/useWallet";
 import { motion } from "framer-motion";
 
 interface ServiceProvider {
@@ -128,7 +129,8 @@ const featuredProviders: ServiceProvider[] = [
 
 const ServicesDashboard = () => {
   const { toast } = useToast();
-  const { user, updateIglBalance } = useUser();
+  const { user } = useUser();
+  const { creditWallet } = useWallet();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState("all");
@@ -174,7 +176,7 @@ const ServicesDashboard = () => {
     setActiveCategory(activeCategory === slug ? null : slug);
   };
 
-  const handleBookmark = (provider: ServiceProvider) => {
+  const handleBookmark = async (provider: ServiceProvider) => {
     const isBookmarked = bookmarkedProviders.includes(provider.id);
     let newBookmarkedProviders: string[];
     
@@ -191,10 +193,9 @@ const ServicesDashboard = () => {
         description: `You've bookmarked ${provider.name}`,
       });
       
-      // Award IGL tokens for bookmarking
+      // Award IGL tokens for bookmarking via secure backend
       if (user) {
-        const newBalance = user.iglBalance + 5;
-        updateIglBalance(newBalance);
+        await creditWallet(5, 'reward', `Bookmark reward for ${provider.name}`);
         
         setTimeout(() => {
           toast({
@@ -208,11 +209,10 @@ const ServicesDashboard = () => {
     setBookmarkedProviders(newBookmarkedProviders);
   };
 
-  const handleShare = (provider: ServiceProvider) => {
-    // Give user IGL tokens for sharing
+  const handleShare = async (provider: ServiceProvider) => {
+    // Award IGL tokens for sharing via secure backend
     if (user) {
-      const newBalance = user.iglBalance + 5;
-      updateIglBalance(newBalance);
+      await creditWallet(5, 'reward', `Share reward for ${provider.name}`);
       
       toast({
         title: "Earned 5 IGL!",

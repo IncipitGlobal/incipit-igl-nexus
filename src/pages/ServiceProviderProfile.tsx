@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useParams, useNavigate } from "react-router-dom";
 import { Bookmark, CheckCircle, ChevronLeft, MapPin, MessageCircle, Star, Calendar, Clock, FileCheck, Award, BarChart3, Mail, Share2, ThumbsUp, AlertCircle, ArrowRight, ExternalLink, Heart } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
+import { useWallet } from "@/hooks/useWallet";
 
 // Type definition for service provider
 interface ServiceProvider {
@@ -241,9 +242,9 @@ const ServiceProviderProfile = () => {
     toast
   } = useToast();
   const {
-    user,
-    updateIglBalance
+    user
   } = useUser();
+  const { creditWallet } = useWallet();
   const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [selectedReviewFilter, setSelectedReviewFilter] = useState("latest");
@@ -295,17 +296,16 @@ const ServiceProviderProfile = () => {
   };
 
   // Handle bookmark toggle
-  const handleBookmarkClick = () => {
+  const handleBookmarkClick = async () => {
     setIsBookmarked(!isBookmarked);
     toast({
       title: isBookmarked ? "Removed from bookmarks" : "Added to bookmarks",
       description: isBookmarked ? `${provider.name} has been removed from your bookmarks` : `${provider.name} has been added to your bookmarks`
     });
 
-    // If adding to bookmarks, reward with IGL tokens
+    // If adding to bookmarks, reward with IGL tokens via secure backend
     if (!isBookmarked && user) {
-      const newBalance = user.iglBalance + 5;
-      updateIglBalance(newBalance);
+      await creditWallet(5, 'reward', `Bookmark reward for ${provider.name}`);
       setTimeout(() => {
         toast({
           title: "Earned 5 IGL!",
@@ -324,17 +324,15 @@ const ServiceProviderProfile = () => {
   };
 
   // Handle share button click
-  const handleShareClick = () => {
-    // In a real app, this would open a share dialog
+  const handleShareClick = async () => {
     toast({
       title: "Share this provider",
       description: "Sharing options would appear here."
     });
 
-    // Give user IGL tokens for engagement
+    // Award IGL tokens for engagement via secure backend
     if (user) {
-      const newBalance = user.iglBalance + 3;
-      updateIglBalance(newBalance);
+      await creditWallet(3, 'reward', `Share reward for ${provider.name}`);
       setTimeout(() => {
         toast({
           title: "Earned 3 IGL!",
@@ -364,20 +362,18 @@ const ServiceProviderProfile = () => {
   };
 
   // Handle contact form submission
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // In a real app, this would send the message to the provider
     toast({
       title: "Message sent",
       description: `Your message has been sent to ${provider.name}. They will respond shortly.`
     });
     setIsContactDialogOpen(false);
 
-    // Reward user with IGL tokens for engagement
+    // Reward user with IGL tokens for engagement via secure backend
     if (user) {
-      const newBalance = user.iglBalance + 10;
-      updateIglBalance(newBalance);
+      await creditWallet(10, 'reward', `Contact reward for ${provider.name}`);
       setTimeout(() => {
         toast({
           title: "Earned 10 IGL!",
