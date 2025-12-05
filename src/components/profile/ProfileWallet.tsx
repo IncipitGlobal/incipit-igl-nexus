@@ -12,14 +12,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUser } from "@/contexts/UserContext";
+import { useWallet } from "@/hooks/useWallet";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import TopUpModal from "@/components/wallet/TopUpModal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 const ProfileWallet: React.FC = () => {
-  const { user, updateIglBalance } = useUser();
+  const { balance, creditWallet } = useWallet();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [showTopUp, setShowTopUp] = useState(false);
@@ -53,20 +53,27 @@ const ProfileWallet: React.FC = () => {
   ];
   
   const totalBrmValue = brmTokens.reduce((sum, token) => sum + token.value, 0);
-  const iglValue = (user?.iglBalance || 0) * 1; // Assuming 1 IGL = 1 USD
+  const iglValue = balance * 1; // Assuming 1 IGL = 1 USD
   const totalPortfolioValue = iglValue + totalBrmValue;
   
   const handleTopUp = () => {
     setShowTopUp(true);
   };
 
-  const handleConfirmTopUp = (amount: number) => {
-    const current = user?.iglBalance || 0;
-    updateIglBalance(current + amount);
-    toast({
-      title: "Top up successful",
-      description: `${amount} IGL added to your wallet`,
-    });
+  const handleConfirmTopUp = async (amount: number) => {
+    const result = await creditWallet(amount, 'topup', 'Wallet top up');
+    if (result.success) {
+      toast({
+        title: "Top up successful",
+        description: `${amount} IGL added to your wallet`,
+      });
+    } else {
+      toast({
+        title: "Top up failed",
+        description: result.error || "Failed to top up wallet",
+        variant: "destructive"
+      });
+    }
     setShowTopUp(false);
   };
   const transactions = [
@@ -146,7 +153,7 @@ const ProfileWallet: React.FC = () => {
                   <p className="text-sm text-muted-foreground">Total Value</p>
                 </div>
                 <div className="text-center p-4 bg-accent/5 rounded-lg">
-                  <p className="text-2xl font-bold text-accent">{user?.iglBalance?.toLocaleString() || 0}</p>
+                  <p className="text-2xl font-bold text-accent">{balance.toLocaleString()}</p>
                   <p className="text-sm text-muted-foreground">IGL Tokens</p>
                 </div>
                 <div className="text-center p-4 bg-secondary/5 rounded-lg">
@@ -165,7 +172,7 @@ const ProfileWallet: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col">
-                  <p className="text-3xl font-semibold">{user?.iglBalance?.toLocaleString() || 0}</p>
+                  <p className="text-3xl font-semibold">{balance.toLocaleString()}</p>
                   <p className="text-sm mt-1 text-muted-foreground">≈ ${iglValue.toFixed(2)} USD</p>
                   
                   <div className="mt-4 flex gap-2">

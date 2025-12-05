@@ -1,9 +1,8 @@
 
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/contexts/UserContext";
+import { useWallet } from "@/hooks/useWallet";
 import WalletBalance from "@/components/wallet/WalletBalance";
 import TokenTransfer from "@/components/wallet/TokenTransfer";
 import ImprovedTransactionHistory from "@/components/wallet/ImprovedTransactionHistory";
@@ -16,10 +15,12 @@ import MissionRewards from "@/components/wallet/MissionRewards";
 import PortfolioAnalytics from "@/components/wallet/PortfolioAnalytics";
 import YieldFarming from "@/components/wallet/YieldFarming";
 import SavingsAccount from "@/components/wallet/SavingsAccount";
+import { useUser } from "@/contexts/UserContext";
 
 const Wallet = () => {
   const { toast } = useToast();
-  const { user, updateIglBalance } = useUser();
+  const { user } = useUser();
+  const { balance, creditWallet, debitWallet, loading } = useWallet();
   const [activeTab, setActiveTab] = useState("balance");
   
   // Sync tab with URL hash (e.g., #history)
@@ -141,31 +142,36 @@ const Wallet = () => {
     { id: "tx-13", type: "royalty_sent", amount: 200, token: "IGL", timestamp: new Date(Date.now() - 3600 * 1000 * 110).toISOString(), status: "completed" },
   ]);
 
-  const handleTokenTransfer = (data: any) => {
-    // In a real application, this would call an API to perform the transfer
+  const handleTokenTransfer = async (data: any) => {
     if (data.token === "IGL") {
-      if (user && data.amount <= user.iglBalance) {
-        // Update the user's IGL balance
-        updateIglBalance(user.iglBalance - data.amount);
+      if (data.amount <= balance) {
+        const result = await debitWallet(data.amount, 'transfer', `Transfer to ${data.recipient}`);
         
-        // Create a new transaction record
-        const newTransaction = {
-          id: `tx-${transactions.length + 1}`,
-          type: data.type,
-          amount: data.amount,
-          token: "IGL",
-          from: user.name,
-          to: data.recipient,
-          timestamp: new Date().toISOString(),
-          status: "completed"
-        };
-        
-        setTransactions([newTransaction, ...transactions]);
-        
-        toast({
-          title: "Transfer Successful",
-          description: `${data.amount} IGL has been ${data.type === 'send' ? 'sent to' : 'donated to'} ${data.recipient}.`,
-        });
+        if (result.success) {
+          const newTransaction = {
+            id: `tx-${transactions.length + 1}`,
+            type: data.type,
+            amount: data.amount,
+            token: "IGL",
+            from: user?.name || "You",
+            to: data.recipient,
+            timestamp: new Date().toISOString(),
+            status: "completed"
+          };
+          
+          setTransactions([newTransaction, ...transactions]);
+          
+          toast({
+            title: "Transfer Successful",
+            description: `${data.amount} IGL has been ${data.type === 'send' ? 'sent to' : 'donated to'} ${data.recipient}.`,
+          });
+        } else {
+          toast({
+            title: "Transfer Failed",
+            description: result.error || "Failed to complete transfer.",
+            variant: "destructive"
+          });
+        }
       } else {
         toast({
           title: "Transfer Failed",
@@ -177,7 +183,6 @@ const Wallet = () => {
       // Handle BRM token transfers
       const tokenIndex = brmTokens.findIndex(t => t.symbol === data.token);
       if (tokenIndex >= 0 && brmTokens[tokenIndex].balance >= data.amount) {
-        // Update the BRM token balance
         const updatedTokens = [...brmTokens];
         updatedTokens[tokenIndex] = {
           ...updatedTokens[tokenIndex],
@@ -185,7 +190,6 @@ const Wallet = () => {
         };
         setBrmTokens(updatedTokens);
         
-        // Create a new transaction record
         const newTransaction = {
           id: `tx-${transactions.length + 1}`,
           type: data.type,
@@ -213,15 +217,13 @@ const Wallet = () => {
     }
   };
 
-  const handleExchangeTokens = (data: any) => {
+  const handleExchangeTokens = async (data: any) => {
     const { fromToken, toToken, fromAmount, exchangeRate } = data;
     const toAmount = fromAmount * exchangeRate;
     
-    // Update BRM token balance
     if (fromToken !== "IGL") {
       const tokenIndex = brmTokens.findIndex(t => t.symbol === fromToken);
       if (tokenIndex >= 0 && brmTokens[tokenIndex].balance >= fromAmount) {
-        // Decrease BRM token balance
         const updatedTokens = [...brmTokens];
         updatedTokens[tokenIndex] = {
           ...updatedTokens[tokenIndex],
@@ -229,60 +231,16 @@ const Wallet = () => {
         };
         setBrmTokens(updatedTokens);
         
-        // Increase IGL balance
-        if (user) {
-          updateIglBalance(user.iglBalance + toAmount);
-        }
+        const result = await creditWallet(toAmount, 'exchange', `Exchange ${fromAmount} ${fromToken} to IGL`);
         
-        // Create new transaction record
-        const newTransaction = {
-          id: `tx-${transactions.length + 1}`,
-          type: "exchange",
-          amount: fromAmount,
-          token: fromToken,
-          tokenAmount: fromAmount,
-          iglAmount: toAmount,
-          timestamp: new Date().toISOString(),
-          status: "completed"
-        };
-        
-        setTransactions([newTransaction, ...transactions]);
-        
-        toast({
-          title: "Exchange Successful",
-          description: `${fromAmount} ${fromToken} has been exchanged for ${toAmount} IGL.`,
-        });
-      } else {
-        toast({
-          title: "Exchange Failed",
-          description: `Insufficient ${fromToken} balance for this exchange.`,
-          variant: "destructive"
-        });
-      }
-    } else {
-      // IGL to BRM exchange (in a real app, this might be restricted)
-      if (user && user.iglBalance >= fromAmount) {
-        // Decrease IGL balance
-        updateIglBalance(user.iglBalance - fromAmount);
-        
-        // Increase BRM token balance
-        const tokenIndex = brmTokens.findIndex(t => t.symbol === toToken);
-        if (tokenIndex >= 0) {
-          const updatedTokens = [...brmTokens];
-          updatedTokens[tokenIndex] = {
-            ...updatedTokens[tokenIndex],
-            balance: updatedTokens[tokenIndex].balance + toAmount
-          };
-          setBrmTokens(updatedTokens);
-          
-          // Create new transaction record
+        if (result.success) {
           const newTransaction = {
             id: `tx-${transactions.length + 1}`,
             type: "exchange",
-            amount: toAmount,
-            token: toToken,
-            tokenAmount: toAmount,
-            iglAmount: fromAmount,
+            amount: fromAmount,
+            token: fromToken,
+            tokenAmount: fromAmount,
+            iglAmount: toAmount,
             timestamp: new Date().toISOString(),
             status: "completed"
           };
@@ -291,8 +249,48 @@ const Wallet = () => {
           
           toast({
             title: "Exchange Successful",
-            description: `${fromAmount} IGL has been exchanged for ${toAmount} ${toToken}.`,
+            description: `${fromAmount} ${fromToken} has been exchanged for ${toAmount} IGL.`,
           });
+        }
+      } else {
+        toast({
+          title: "Exchange Failed",
+          description: `Insufficient ${fromToken} balance for this exchange.`,
+          variant: "destructive"
+        });
+      }
+    } else {
+      if (balance >= fromAmount) {
+        const result = await debitWallet(fromAmount, 'exchange', `Exchange IGL to ${toToken}`);
+        
+        if (result.success) {
+          const tokenIndex = brmTokens.findIndex(t => t.symbol === toToken);
+          if (tokenIndex >= 0) {
+            const updatedTokens = [...brmTokens];
+            updatedTokens[tokenIndex] = {
+              ...updatedTokens[tokenIndex],
+              balance: updatedTokens[tokenIndex].balance + toAmount
+            };
+            setBrmTokens(updatedTokens);
+            
+            const newTransaction = {
+              id: `tx-${transactions.length + 1}`,
+              type: "exchange",
+              amount: toAmount,
+              token: toToken,
+              tokenAmount: toAmount,
+              iglAmount: fromAmount,
+              timestamp: new Date().toISOString(),
+              status: "completed"
+            };
+            
+            setTransactions([newTransaction, ...transactions]);
+            
+            toast({
+              title: "Exchange Successful",
+              description: `${fromAmount} IGL has been exchanged for ${toAmount} ${toToken}.`,
+            });
+          }
         }
       } else {
         toast({
@@ -304,19 +302,17 @@ const Wallet = () => {
     }
   };
   
-  const handleTopUp = (amount: number) => {
-    // This would integrate with Stripe or another payment processor in a real app
-    if (user) {
-      updateIglBalance(user.iglBalance + amount);
-      
-      // Create new transaction record
+  const handleTopUp = async (amount: number) => {
+    const result = await creditWallet(amount, 'topup', 'Wallet top up via payment');
+    
+    if (result.success) {
       const newTransaction = {
         id: `tx-${transactions.length + 1}`,
         type: "topup",
         amount: amount,
         token: "IGL",
         from: "Payment System",
-        to: user.name,
+        to: user?.name || "You",
         timestamp: new Date().toISOString(),
         status: "completed"
       };
@@ -329,6 +325,42 @@ const Wallet = () => {
       });
       
       setIsTopUpModalOpen(false);
+    } else {
+      toast({
+        title: "Top Up Failed",
+        description: result.error || "Failed to top up wallet.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleFarmDeposit = async (poolId: string, amount: number) => {
+    const result = await debitWallet(amount, 'farming', `Stake in farming pool ${poolId}`);
+    if (result.success) {
+      toast({
+        title: "Farming Started",
+        description: `${amount} IGL staked in farming pool.`,
+      });
+    }
+  };
+
+  const handleSavingsDeposit = async (amount: number) => {
+    const result = await debitWallet(amount, 'savings', 'Deposit to savings account');
+    if (result.success) {
+      toast({
+        title: "Deposit Successful",
+        description: `${amount} IGL deposited to savings.`,
+      });
+    }
+  };
+
+  const handleSavingsWithdraw = async (amount: number) => {
+    const result = await creditWallet(amount, 'savings', 'Withdraw from savings account');
+    if (result.success) {
+      toast({
+        title: "Withdrawal Successful",
+        description: `${amount} IGL withdrawn from savings.`,
+      });
     }
   };
 
@@ -355,7 +387,7 @@ const Wallet = () => {
 
         <TabsContent value="balance" className="space-y-4">
           <WalletBalance 
-            iglBalance={user?.iglBalance || 0} 
+            iglBalance={balance} 
             brmTokens={brmTokens} 
             onTopUp={() => setIsTopUpModalOpen(true)} 
           />
@@ -363,7 +395,7 @@ const Wallet = () => {
 
         <TabsContent value="transfer" className="space-y-4">
           <TokenTransfer 
-            iglBalance={user?.iglBalance || 0}
+            iglBalance={balance}
             brmTokens={brmTokens}
             onTransfer={handleTokenTransfer}
           />
@@ -371,7 +403,7 @@ const Wallet = () => {
         
         <TabsContent value="exchange" className="space-y-4">
           <TokenExchange
-            iglBalance={user?.iglBalance || 0}
+            iglBalance={balance}
             brmTokens={brmTokens}
             onExchange={handleExchangeTokens}
           />
@@ -379,7 +411,7 @@ const Wallet = () => {
         
         <TabsContent value="trading" className="space-y-4">
           <TradingPlatform
-            iglBalance={user?.iglBalance || 0}
+            iglBalance={balance}
             brmTokens={brmTokens}
             onTrade={handleTokenTransfer}
           />
@@ -387,53 +419,29 @@ const Wallet = () => {
         
         <TabsContent value="staking" className="space-y-4">
           <StakingApp
-            iglBalance={user?.iglBalance || 0}
+            iglBalance={balance}
             brmTokens={brmTokens}
           />
         </TabsContent>
 
         <TabsContent value="farming" className="space-y-4">
           <YieldFarming 
-            iglBalance={user?.iglBalance || 0}
-            onFarm={(poolId, amount) => {
-              if (user) {
-                updateIglBalance(user.iglBalance - amount);
-                toast({
-                  title: "Farming Started",
-                  description: `${amount} IGL staked in farming pool.`,
-                });
-              }
-            }}
+            iglBalance={balance}
+            onFarm={handleFarmDeposit}
           />
         </TabsContent>
 
         <TabsContent value="savings" className="space-y-4">
           <SavingsAccount 
-            iglBalance={user?.iglBalance || 0}
-            onDeposit={(amount) => {
-              if (user) {
-                updateIglBalance(user.iglBalance - amount);
-                toast({
-                  title: "Deposit Successful",
-                  description: `${amount} IGL deposited to savings.`,
-                });
-              }
-            }}
-            onWithdraw={(amount) => {
-              if (user) {
-                updateIglBalance(user.iglBalance + amount);
-                toast({
-                  title: "Withdrawal Successful",
-                  description: `${amount} IGL withdrawn from savings.`,
-                });
-              }
-            }}
+            iglBalance={balance}
+            onDeposit={handleSavingsDeposit}
+            onWithdraw={handleSavingsWithdraw}
           />
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
           <PortfolioAnalytics 
-            iglBalance={user?.iglBalance || 0}
+            iglBalance={balance}
             brmTokens={brmTokens}
           />
         </TabsContent>

@@ -24,6 +24,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/contexts/UserContext";
+import { useWallet } from "@/hooks/useWallet";
 import { useNavigate } from "react-router-dom";
 import { RequestPartnershipModal } from "@/components/modals/RequestPartnershipModal";
 import { AddNewIPModal } from "@/components/modals/AddNewIPModal";
@@ -151,7 +152,8 @@ const IPCatalog = () => {
   const [showAddIPModal, setShowAddIPModal] = useState(false);
   const [selectedIP, setSelectedIP] = useState<any>(null);
   const { toast } = useToast();
-  const { user, updateIglBalance } = useUser();
+  const { user } = useUser();
+  const { creditWallet } = useWallet();
   const navigate = useNavigate();
 
   // Apply filters
@@ -197,11 +199,10 @@ const IPCatalog = () => {
     setShowAddIPModal(true);
   };
 
-  const handleBookmark = (ip: any) => {
+  const handleBookmark = async (ip: any) => {
     if (user) {
       if (!bookmarkedIPs.includes(ip.id)) {
         setBookmarkedIPs([...bookmarkedIPs, ip.id]);
-        // Update the displayed IP with +1 bookmark
         setDisplayedIPs(prev =>
           prev.map(displayedIp => 
             displayedIp.id === ip.id 
@@ -210,18 +211,15 @@ const IPCatalog = () => {
           )
         );
         
-        // Update IGL balance - add 30 tokens
-        const newBalance = user.iglBalance + 30;
-        updateIglBalance(newBalance);
+        // Award 30 IGL tokens via secure backend
+        await creditWallet(30, 'reward', `Bookmark reward for ${ip.name}`);
         
-        // Show reward notification
         toast({
           title: "IP Bookmarked",
           description: `You earned 30 IGL tokens for bookmarking ${ip.name}.`,
         });
       } else {
         setBookmarkedIPs(bookmarkedIPs.filter(id => id !== ip.id));
-        // Update the displayed IP with -1 bookmark
         setDisplayedIPs(prev =>
           prev.map(displayedIp => 
             displayedIp.id === ip.id 
@@ -239,11 +237,10 @@ const IPCatalog = () => {
     }
   };
 
-  const handleShare = (ip: any, platform: string) => {
+  const handleShare = async (ip: any, platform: string) => {
     if (user) {
       if (!sharedIPs.includes(ip.id)) {
         setSharedIPs([...sharedIPs, ip.id]);
-        // Update the displayed IP with +1 share
         setDisplayedIPs(prev =>
           prev.map(displayedIp => 
             displayedIp.id === ip.id 
@@ -252,12 +249,10 @@ const IPCatalog = () => {
           )
         );
         
-        // Update IGL balance - add 50 tokens
-        const newBalance = user.iglBalance + 50;
-        updateIglBalance(newBalance);
+        // Award 50 IGL tokens via secure backend
+        await creditWallet(50, 'reward', `Share reward for ${ip.name} on ${platform}`);
       }
       
-      // Show reward notification
       toast({
         title: `Shared on ${platform}!`,
         description: `You earned 50 IGL tokens for sharing ${ip.name} on ${platform}.`,
