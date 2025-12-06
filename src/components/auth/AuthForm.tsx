@@ -5,22 +5,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { 
-  User, 
   Mail, 
   Lock, 
   Building, 
   UserCheck,
-  Sparkles,
   Shield,
   ArrowRight,
-  UserPlus
+  UserPlus,
+  KeyRound
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AuthFormProps {
   initialMode?: 'signin' | 'signup';
@@ -46,8 +45,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
     password: 'admin123'
   });
   
+  const [resetEmail, setResetEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -136,6 +137,30 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+
+      if (error) throw error;
+
+      setResetSent(true);
+      toast({
+        title: "Reset Email Sent",
+        description: "Check your email for the password reset link.",
+      });
+    } catch (error: any) {
+      setError(error.message || "Failed to send reset email");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
@@ -150,9 +175,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
         
         <CardContent>
           <Tabs defaultValue={initialMode} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="signin">{t('auth.signIn')}</TabsTrigger>
               <TabsTrigger value="signup">{t('auth.signUp')}</TabsTrigger>
+              <TabsTrigger value="forgot">Reset</TabsTrigger>
               <TabsTrigger value="admin">Admin</TabsTrigger>
             </TabsList>
             
@@ -322,6 +348,60 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </form>
+            </TabsContent>
+
+            <TabsContent value="forgot">
+              <div className="text-center mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <KeyRound className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-semibold">Reset Password</h3>
+                <p className="text-sm text-gray-600">Enter your email to receive a password reset link</p>
+              </div>
+              
+              {resetSent ? (
+                <div className="text-center space-y-4">
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <p className="text-green-700 text-sm">
+                      Password reset email sent! Check your inbox and follow the link to reset your password.
+                    </p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setResetSent(false)}
+                    className="w-full"
+                  >
+                    Send Another Email
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPassword} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="reset-email">{t('auth.email')}</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        id="reset-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        className="pl-10"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+                    disabled={isSubmitting || loading}
+                  >
+                    {isSubmitting ? "Sending..." : "Send Reset Link"}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </form>
+              )}
             </TabsContent>
             
             <TabsContent value="admin">

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { toast } from '@/hooks/use-toast';
@@ -13,11 +13,11 @@ interface WalletOperationResult {
 export const useWallet = () => {
   const { user } = useMultiRoleAuth();
   const [loading, setLoading] = useState(false);
-  const [balance, setBalance] = useState<number | null>(null);
+  const [balance, setBalance] = useState<number>(0);
 
   // Fetch current balance from database
   const fetchBalance = useCallback(async () => {
-    if (!user?.id) return null;
+    if (!user?.id) return 0;
     
     try {
       const { data, error } = await supabase
@@ -28,7 +28,7 @@ export const useWallet = () => {
       
       if (error) {
         console.error('Error fetching balance:', error);
-        return null;
+        return 0;
       }
       
       const currentBalance = data?.balance || 0;
@@ -36,9 +36,18 @@ export const useWallet = () => {
       return currentBalance;
     } catch (err) {
       console.error('Error fetching balance:', err);
-      return null;
+      return 0;
     }
   }, [user?.id]);
+
+  // Auto-fetch balance when user changes
+  useEffect(() => {
+    if (user?.id) {
+      fetchBalance();
+    } else {
+      setBalance(0);
+    }
+  }, [user?.id, fetchBalance]);
 
   // Credit tokens to wallet using secure backend function
   const creditWallet = useCallback(async (
