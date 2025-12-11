@@ -25,7 +25,11 @@ import {
   TrendingUp,
   ChevronRight,
   FileSpreadsheet,
-  Presentation
+  Presentation,
+  Coins,
+  PiggyBank,
+  CreditCard,
+  LogOut
 } from "lucide-react";
 import {
   Sidebar,
@@ -50,9 +54,12 @@ import {
 } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 
 const DashboardSidebar = () => {
   const location = useLocation();
+  const { user, signOut } = useMultiRoleAuth();
 
   const isActiveLink = (path: string) => {
     if (path === '/dashboard') {
@@ -156,12 +163,23 @@ const DashboardSidebar = () => {
       ]
     },
     {
-      label: "Portfolio & Analytics",
+      label: "Finance & Wallet",
       items: [
+        {
+          title: "Wallet",
+          url: "/dashboard/wallet",
+          icon: Wallet,
+          isActive: isActiveLink("/dashboard/wallet"),
+          subItems: [
+            { title: "Overview", url: "/dashboard/wallet" },
+            { title: "Transactions", url: "/dashboard/wallet/transactions" },
+            { title: "Staking", url: "/dashboard/wallet/staking" }
+          ]
+        },
         {
           title: "RoyalFin",
           url: "/dashboard/royalfin",
-          icon: DollarSign,
+          icon: PiggyBank,
           isActive: isActiveLink("/dashboard/royalfin"),
           subItems: [
             { title: "Overview", url: "/dashboard/royalfin" },
@@ -181,7 +199,7 @@ const DashboardSidebar = () => {
         {
           title: "IP Monetization",
           url: "/dashboard/ip-monetization",
-          icon: DollarSign,
+          icon: Coins,
           isActive: isActiveLink("/dashboard/ip-monetization")
         }
       ]
@@ -216,28 +234,28 @@ const DashboardSidebar = () => {
     <Sidebar 
       variant="inset" 
       collapsible="icon" 
-      className="border-r bg-white transition-all duration-300 ease-in-out"
+      className="border-r border-sidebar-border bg-sidebar transition-all duration-300 ease-in-out"
     >
-      <SidebarHeader className="p-4 border-b group-data-[collapsible=icon]:p-2">
+      <SidebarHeader className="p-4 border-b border-sidebar-border group-data-[collapsible=icon]:p-2">
         <div className="flex items-center space-x-3 group-data-[collapsible=icon]:justify-center">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 bg-gradient-to-br from-igl-purple to-igl-blue rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
             <Globe className="h-5 w-5 text-white" />
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-lg text-gray-900">IGL Platform</span>
-            <span className="text-xs text-gray-500">IP Management</span>
+            <span className="font-bold text-lg bg-gradient-to-r from-igl-purple to-igl-blue bg-clip-text text-transparent">IGL Platform</span>
+            <span className="text-xs text-muted-foreground">IP Management</span>
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-4">
+      <SidebarContent className="px-3 py-4 overflow-y-auto">
         {menuGroups.map((group) => (
-          <SidebarGroup key={group.label} className="mb-6">
-            <SidebarGroupLabel className="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 py-2 mb-2 group-data-[collapsible=icon]:hidden">
+          <SidebarGroup key={group.label} className="mb-4">
+            <SidebarGroupLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest px-3 py-2 mb-1 group-data-[collapsible=icon]:hidden">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="space-y-1">
+              <SidebarMenu className="space-y-0.5">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     {item.subItems ? (
@@ -245,31 +263,42 @@ const DashboardSidebar = () => {
                         <CollapsibleTrigger asChild>
                           <SidebarMenuButton
                             isActive={item.isActive}
-                            className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 hover:text-gray-900 transition-colors data-[state=open]:bg-blue-50 data-[state=open]:text-blue-700"
+                            className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                              item.isActive
+                                ? 'bg-gradient-to-r from-igl-purple/10 to-igl-blue/10 text-igl-purple border-l-2 border-igl-purple'
+                                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                            }`}
                           >
                             <div className="flex items-center space-x-3">
-                              <item.icon className="h-5 w-5 flex-shrink-0" />
+                              <item.icon className={`h-4 w-4 flex-shrink-0 ${item.isActive ? 'text-igl-purple' : ''}`} />
                               <span className="truncate">{item.title}</span>
                               {item.badge && (
-                                <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">
+                                <Badge 
+                                  variant="secondary" 
+                                  className={`ml-auto text-[10px] px-1.5 py-0 rounded-full font-medium ${
+                                    item.badge === 'AI' 
+                                      ? 'bg-gradient-to-r from-igl-purple to-igl-blue text-white' 
+                                      : 'bg-igl-purple/10 text-igl-purple'
+                                  }`}
+                                >
                                   {item.badge}
                                 </Badge>
                               )}
                             </div>
-                            <ChevronRight className="h-4 w-4 transition-transform data-[state=open]:rotate-90" />
+                            <ChevronRight className="h-4 w-4 transition-transform duration-200 data-[state=open]:rotate-90" />
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
-                          <SidebarMenuSub className="ml-8 mt-1 space-y-1">
+                          <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
                             {item.subItems.map((subItem) => (
                               <SidebarMenuSubItem key={subItem.title}>
                                 <SidebarMenuSubButton asChild>
                                   <Link 
                                     to={subItem.url}
-                                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                                    className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
                                       isActiveLink(subItem.url) 
-                                        ? 'text-blue-700 bg-blue-50 font-medium' 
-                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                        ? 'text-igl-purple font-medium bg-igl-purple/5' 
+                                        : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
                                     }`}
                                   >
                                     {subItem.title}
@@ -284,16 +313,23 @@ const DashboardSidebar = () => {
                       <SidebarMenuButton asChild isActive={item.isActive} tooltip={item.title}>
                         <Link 
                           to={item.url}
-                          className={`flex items-center space-x-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          className={`flex items-center space-x-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                             item.isActive
-                              ? 'bg-blue-50 text-blue-700'
-                              : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                              ? 'bg-gradient-to-r from-igl-purple/10 to-igl-blue/10 text-igl-purple border-l-2 border-igl-purple'
+                              : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                           }`}
                         >
-                          <item.icon className="h-5 w-5 flex-shrink-0" />
+                          <item.icon className={`h-4 w-4 flex-shrink-0 ${item.isActive ? 'text-igl-purple' : ''}`} />
                           <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
                           {item.badge && (
-                            <Badge variant="secondary" className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full group-data-[collapsible=icon]:hidden">
+                            <Badge 
+                              variant="secondary" 
+                              className={`ml-auto text-[10px] px-1.5 py-0 rounded-full font-medium group-data-[collapsible=icon]:hidden ${
+                                item.badge === 'AI' 
+                                  ? 'bg-gradient-to-r from-igl-purple to-igl-blue text-white' 
+                                  : 'bg-igl-purple/10 text-igl-purple'
+                              }`}
+                            >
                               {item.badge}
                             </Badge>
                           )}
@@ -308,23 +344,55 @@ const DashboardSidebar = () => {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t group-data-[collapsible=icon]:p-2">
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-200 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center space-x-2 mb-2">
-            <Sparkles className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-medium text-blue-900">Upgrade Plan</span>
+      <SidebarFooter className="p-3 border-t border-sidebar-border group-data-[collapsible=icon]:p-2">
+        {/* User Profile Section */}
+        <div className="flex items-center space-x-3 p-2 rounded-lg bg-sidebar-accent/50 mb-3 group-data-[collapsible=icon]:hidden">
+          <Avatar className="h-9 w-9 border-2 border-igl-purple/20">
+            <AvatarImage src={user?.user_metadata?.avatar_url} />
+            <AvatarFallback className="bg-gradient-to-br from-igl-purple to-igl-blue text-white text-xs">
+              {user?.email?.substring(0, 2).toUpperCase() || 'U'}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate text-foreground">
+              {user?.user_metadata?.first_name || user?.email?.split('@')[0] || 'User'}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
           </div>
-          <p className="text-xs text-blue-700 mb-3">
-            Unlock advanced IP management features
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            onClick={() => signOut()}
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Upgrade Card */}
+        <div className="bg-gradient-to-br from-igl-purple/5 via-igl-blue/5 to-igl-purple/10 rounded-xl p-4 border border-igl-purple/10 group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center space-x-2 mb-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-igl-purple to-igl-blue rounded-lg flex items-center justify-center">
+              <Sparkles className="h-4 w-4 text-white" />
+            </div>
+            <span className="text-sm font-semibold text-foreground">Go Premium</span>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Unlock advanced IP management and analytics features
           </p>
-          <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button 
+            size="sm" 
+            className="w-full bg-gradient-to-r from-igl-purple to-igl-blue hover:from-igl-purple-dark hover:to-igl-blue text-white shadow-lg shadow-igl-purple/20"
+          >
             Upgrade Now
           </Button>
         </div>
+        
+        {/* Collapsed state button */}
         <div className="hidden group-data-[collapsible=icon]:flex justify-center">
           <Button 
             size="sm" 
-            className="w-8 h-8 p-0 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
+            className="w-9 h-9 p-0 bg-gradient-to-r from-igl-purple to-igl-blue text-white rounded-lg shadow-lg"
             title="Upgrade Plan"
           >
             <Sparkles className="h-4 w-4" />
