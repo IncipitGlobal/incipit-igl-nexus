@@ -1,10 +1,9 @@
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MultiStepRegistrationForm from "@/components/ip/MultiStepRegistrationForm";
-import EnhancedAIAssistanceWidget from "@/components/ip/EnhancedAIAssistanceWidget";
+import IPRegistrationAIHelper from "@/components/ip/IPRegistrationAIHelper";
 
 const CreateIP = () => {
   const navigate = useNavigate();
@@ -35,10 +34,10 @@ const CreateIP = () => {
             <MultiStepRegistrationForm />
           </div>
 
-          {/* Enhanced AI Assistant - Takes up 1 column */}
+          {/* AI Registration Helper - Takes up 1 column */}
           <div className="lg:col-span-1">
             <div className="sticky top-6">
-              <EnhancedAIAssistanceWidget />
+              <IPRegistrationAIHelper />
             </div>
           </div>
         </div>
