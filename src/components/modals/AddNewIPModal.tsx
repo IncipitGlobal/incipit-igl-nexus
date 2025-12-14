@@ -78,10 +78,9 @@ export const AddNewIPModal: React.FC<AddNewIPModalProps> = ({
   ];
 
   const ipCategories = [
-    { value: 'creative', label: 'Creative Assets', subcategories: ['Art & Design', 'Music', 'Literature', 'Photography', 'Video Content'] },
-    { value: 'technology', label: 'Technology', subcategories: ['Software', 'Hardware', 'Algorithms', 'Databases'] },
-    { value: 'business', label: 'Business IP', subcategories: ['Brand Identity', 'Trade Secrets', 'Business Methods', 'Marketing Materials'] },
-    { value: 'industrial', label: 'Industrial Design', subcategories: ['Product Design', 'Manufacturing Process', 'Technical Drawings'] }
+    { value: 'creative', label: 'Creative Assets', subcategories: ['Art & Design', 'Music', 'Literature', 'Photography', 'Video Content', 'Gaming', 'Digital Art'] },
+    { value: 'copyright', label: 'Copyrights', subcategories: ['Literary Works', 'Musical Works', 'Artistic Works', 'Dramatic Works', 'Software', 'Film & Media'] },
+    { value: 'trademark', label: 'Trademarks', subcategories: ['Word Marks', 'Logo Marks', 'Service Marks', 'Trade Dress', 'Sound Marks', 'Certification Marks'] }
   ];
 
   const handleInputChange = (field: string, value: any) => {
@@ -271,10 +270,8 @@ export const AddNewIPModal: React.FC<AddNewIPModalProps> = ({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="copyright">Copyright</SelectItem>
-                  <SelectItem value="patent">Patent</SelectItem>
                   <SelectItem value="trademark">Trademark</SelectItem>
-                  <SelectItem value="trade-secret">Trade Secret</SelectItem>
-                  <SelectItem value="design-right">Design Right</SelectItem>
+                  <SelectItem value="creative-asset">Creative Asset</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -6,8 +6,9 @@ const corsHeaders = {
 };
 
 interface AIRequest {
-  type: "ip_analysis" | "agreement_analysis" | "royalty_optimization" | "cobranding_message" | "token_optimization" | "project_suggestions" | "general";
-  data: Record<string, unknown>;
+  type: "ip_analysis" | "agreement_analysis" | "royalty_optimization" | "cobranding_message" | "token_optimization" | "project_suggestions" | "ip-registration-help" | "general";
+  data?: Record<string, unknown>;
+  context?: Record<string, unknown>;
   userId?: string;
 }
 
@@ -60,6 +61,23 @@ Provide structured JSON responses with clear metrics and actionable recommendati
 - Milestone tracking insights
 Provide structured JSON responses with clear actionable tasks.`,
 
+  "ip-registration-help": `You are an expert IP registration assistant helping users register intellectual property. 
+        
+You specialize in THREE types of IP:
+1. **Creative Assets** - Digital content, art, designs, music, photography, video, gaming assets
+2. **Copyrights** - Literary works, musical compositions, artistic works, software, films
+3. **Trademarks** - Brand names, logos, service marks, trade dress, sound marks
+
+Guidelines:
+- Be helpful, clear, and concise
+- Explain the differences between IP types when asked
+- Help users determine which type of IP protection they need
+- Provide step-by-step guidance on the registration process
+- Answer questions about requirements, documents, and timelines
+- Be encouraging and supportive
+- Use bullet points for clarity
+- Keep responses under 200 words unless more detail is requested`,
+
   general: `You are an AI assistant for an IP licensing and management platform. Help users with:
 - Understanding platform features
 - Answering questions about IP licensing
@@ -74,7 +92,7 @@ serve(async (req) => {
   }
 
   try {
-    const { type, data, userId }: AIRequest = await req.json();
+    const { type, data, context, userId }: AIRequest = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -82,7 +100,20 @@ serve(async (req) => {
     }
 
     const systemPrompt = systemPrompts[type] || systemPrompts.general;
-    const userMessage = JSON.stringify(data);
+    
+    let messages = [{ role: "system", content: systemPrompt }];
+    
+    // Handle ip-registration-help with conversation history
+    if (type === "ip-registration-help" && context) {
+      const conversationHistory = (context.messages as Array<{role: string, content: string}> || []).slice(-6);
+      messages = [
+        { role: "system", content: systemPrompt },
+        ...conversationHistory.map((m: {role: string, content: string}) => ({ role: m.role, content: m.content })),
+        { role: "user", content: (context.question as string) || "Help me register my IP" }
+      ];
+    } else {
+      messages.push({ role: "user", content: JSON.stringify(data || context || {}) });
+    }
 
     console.log(`AI Assistant request - Type: ${type}, UserId: ${userId}`);
 
@@ -94,10 +125,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userMessage }
-        ],
+        messages,
       }),
     });
 
