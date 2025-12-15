@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Mail, 
   Lock, 
@@ -24,9 +25,19 @@ import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 
+type SignupRole = 'consumer' | 'licensor' | 'licensee' | 'factory' | 'service_provider';
+
 interface AuthFormProps {
   initialMode?: 'signin' | 'signup';
 }
+
+const roleOptions: { value: SignupRole; label: string; description: string }[] = [
+  { value: 'consumer', label: 'Consumer', description: 'Browse and purchase licensed products' },
+  { value: 'licensor', label: 'Licensor', description: 'Own and license intellectual property' },
+  { value: 'licensee', label: 'Licensee', description: 'License IP for your products' },
+  { value: 'factory', label: 'Factory', description: 'Manufacture licensed products' },
+  { value: 'service_provider', label: 'Service Provider', description: 'Offer IP-related services' },
+];
 
 export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) => {
   const { signIn, signUp, loading } = useMultiRoleAuth();
@@ -36,6 +47,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<SignupRole>('consumer');
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -93,7 +105,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
     const { error } = await signUp(formData.email, formData.password, {
       first_name: firstName,
       last_name: lastName,
-      role: 'consumer'
+      role: selectedRole
     });
     
     if (error) {
@@ -291,6 +303,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       minLength={6}
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>I am a...</Label>
+                  <Select value={selectedRole} onValueChange={(value: SignupRole) => setSelectedRole(value)}>
+                    <SelectTrigger className="h-12 bg-white border-border/80">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roleOptions.map((role) => (
+                        <SelectItem key={role.value} value={role.value}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{role.label}</span>
+                            <span className="text-xs text-muted-foreground">{role.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex items-start space-x-3">

@@ -6,7 +6,7 @@ const corsHeaders = {
 };
 
 interface AIRequest {
-  type: "ip_analysis" | "agreement_analysis" | "royalty_optimization" | "cobranding_message" | "token_optimization" | "project_suggestions" | "ip-registration-help" | "general";
+  type: "ip_analysis" | "agreement_analysis" | "royalty_optimization" | "cobranding_message" | "token_optimization" | "project_suggestions" | "ip-registration-help" | "admin_analytics" | "general";
   data?: Record<string, unknown>;
   context?: Record<string, unknown>;
   userId?: string;
@@ -78,6 +78,28 @@ Guidelines:
 - Use bullet points for clarity
 - Keep responses under 200 words unless more detail is requested`,
 
+  admin_analytics: `You are a platform analytics AI specialist for an IP licensing platform. You analyze platform data and provide strategic insights.
+
+Based on the analysis type, provide detailed insights on:
+
+**Platform Performance**: Analyze overall health metrics, identify bottlenecks, and suggest improvements.
+
+**User Trends**: Analyze user growth patterns, engagement metrics, cohort analysis, and behavioral insights.
+
+**Monetization Forecast**: Predict revenue opportunities, analyze monetization efficiency, and suggest optimization strategies.
+
+**IP Market Insights**: Analyze IP registration trends, popular categories, market demand, and licensing opportunities.
+
+**Growth Forecast**: Predict platform growth, identify expansion opportunities, and suggest scaling strategies.
+
+Format your response with:
+- Key insights (bullet points)
+- Specific recommendations (numbered list)
+- Metrics to track
+- Potential risks and mitigation strategies
+
+Be data-driven, specific, and actionable. Use the provided platform data to ground your analysis.`,
+
   general: `You are an AI assistant for an IP licensing and management platform. Help users with:
 - Understanding platform features
 - Answering questions about IP licensing
@@ -111,6 +133,16 @@ serve(async (req) => {
         ...conversationHistory.map((m: {role: string, content: string}) => ({ role: m.role, content: m.content })),
         { role: "user", content: (context.question as string) || "Help me register my IP" }
       ];
+    } else if (type === "admin_analytics" && data) {
+      const analysisType = data.analysisType as string;
+      const platformData = data.platformData as Record<string, unknown>;
+      const customQuery = data.customQuery as string;
+      
+      const userMessage = customQuery 
+        ? `Custom Query: ${customQuery}\n\nPlatform Data: ${JSON.stringify(platformData, null, 2)}`
+        : `Analysis Type: ${analysisType}\n\nPlatform Data: ${JSON.stringify(platformData, null, 2)}\n\nProvide a detailed ${analysisType.replace('_', ' ')} analysis.`;
+      
+      messages.push({ role: "user", content: userMessage });
     } else {
       messages.push({ role: "user", content: JSON.stringify(data || context || {}) });
     }
