@@ -15,7 +15,8 @@ import {
   Menu,
   X,
   FileText,
-  Trophy
+  Trophy,
+  Brain
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -31,6 +32,7 @@ const AdminLayout: React.FC = () => {
 
   const navigation = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, exact: true },
+    { name: 'AI Analytics', href: '/admin/analytics', icon: Brain },
     { name: 'Users', href: '/admin/users', icon: Users },
     { name: 'Organizations', href: '/admin/organizations', icon: Building2 },
     { name: 'Missions', href: '/admin/missions', icon: Trophy },

@@ -27,7 +27,7 @@ import {
 import { toast } from '@/hooks/use-toast';
 
 type UserStatus = 'active' | 'suspended' | 'pending' | 'banned';
-type UserRole = 'consumer' | 'professional' | 'admin';
+type UserRole = 'consumer' | 'professional' | 'admin' | 'licensor' | 'licensee' | 'factory' | 'service_provider';
 
 interface User {
   id: string;
@@ -128,6 +128,10 @@ const AdminUsers: React.FC = () => {
     switch (role) {
       case 'admin': return 'destructive';
       case 'professional': return 'default';
+      case 'licensor': return 'default';
+      case 'licensee': return 'secondary';
+      case 'factory': return 'outline';
+      case 'service_provider': return 'outline';
       case 'consumer': return 'secondary';
       default: return 'outline';
     }
@@ -274,6 +278,10 @@ const AdminUsers: React.FC = () => {
                   <SelectItem value="all">All Roles</SelectItem>
                   <SelectItem value="consumer">Consumer</SelectItem>
                   <SelectItem value="professional">Professional</SelectItem>
+                  <SelectItem value="licensor">Licensor</SelectItem>
+                  <SelectItem value="licensee">Licensee</SelectItem>
+                  <SelectItem value="factory">Factory</SelectItem>
+                  <SelectItem value="service_provider">Service Provider</SelectItem>
                   <SelectItem value="admin">Admin</SelectItem>
                 </SelectContent>
               </Select>
@@ -464,6 +472,12 @@ const AdminUsers: React.FC = () => {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="consumer">Consumer</SelectItem>
+                      <SelectItem value="professional">Professional</SelectItem>
+                      <SelectItem value="licensor">Licensor</SelectItem>
+                      <SelectItem value="licensee">Licensee</SelectItem>
+                      <SelectItem value="factory">Factory</SelectItem>
+                      <SelectItem value="service_provider">Service Provider</SelectItem>
+                      <SelectItem value="admin">Admin</SelectItem>
                       <SelectItem value="professional">Professional</SelectItem>
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>

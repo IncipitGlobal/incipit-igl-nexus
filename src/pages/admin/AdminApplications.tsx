@@ -30,7 +30,7 @@ import {
 
 interface Application {
   id: string;
-  type: 'service_provider' | 'brm_minting' | 'store_license' | 'tender_launch';
+  type: 'service_provider' | 'brm_minting' | 'store_license' | 'tender_launch' | 'licensor' | 'licensee' | 'factory';
   title: string;
   description: string;
   status: 'pending' | 'approved' | 'rejected' | 'under_review';
@@ -123,6 +123,63 @@ export const AdminApplications: React.FC = () => {
         technologies: ['IoT', 'AI', 'Blockchain', '5G'],
         previousProjects: 12
       }
+    },
+    {
+      id: '5',
+      type: 'licensor',
+      title: 'IP Portfolio Registration',
+      description: 'Application to register as a licensor with multiple IP assets',
+      status: 'pending',
+      submittedAt: '2024-01-16T11:00:00Z',
+      applicant: {
+        name: 'David Martinez',
+        email: 'david@creativestudio.com',
+        organization: 'Creative Studio LLC'
+      },
+      details: {
+        ipCount: 25,
+        categories: ['Entertainment', 'Gaming', 'Merchandise'],
+        annualRevenue: 1500000,
+        yearsInBusiness: 8
+      }
+    },
+    {
+      id: '6',
+      type: 'licensee',
+      title: 'Licensed Products Distribution',
+      description: 'Application to become a licensee for branded product distribution',
+      status: 'under_review',
+      submittedAt: '2024-01-17T09:30:00Z',
+      applicant: {
+        name: 'Emily Watson',
+        email: 'emily@distroplus.com',
+        organization: 'DistroPLus Corp'
+      },
+      details: {
+        targetCategories: ['Apparel', 'Accessories', 'Home Goods'],
+        distributionNetwork: 'North America, Europe',
+        annualCapacity: 500000,
+        existingPartnerships: 12
+      }
+    },
+    {
+      id: '7',
+      type: 'factory',
+      title: 'Licensed Manufacturing Facility',
+      description: 'Application to register manufacturing facility for licensed products',
+      status: 'pending',
+      submittedAt: '2024-01-18T14:15:00Z',
+      applicant: {
+        name: 'James Lee',
+        email: 'james@precisionmfg.com',
+        organization: 'Precision Manufacturing Co.'
+      },
+      details: {
+        location: 'Vietnam',
+        certifications: ['ISO 9001', 'BSCI', 'WRAP'],
+        productionCapacity: '1M units/month',
+        specializations: ['Textiles', 'Electronics', 'Plastics']
+      }
     }
   ]);
 
@@ -172,6 +229,12 @@ export const AdminApplications: React.FC = () => {
         return <Store className="w-4 h-4" />;
       case 'tender_launch':
         return <Gavel className="w-4 h-4" />;
+      case 'licensor':
+        return <Building className="w-4 h-4" />;
+      case 'licensee':
+        return <FileText className="w-4 h-4" />;
+      case 'factory':
+        return <Building className="w-4 h-4" />;
       default:
         return <FileText className="w-4 h-4" />;
     }
@@ -187,6 +250,12 @@ export const AdminApplications: React.FC = () => {
         return 'Store License';
       case 'tender_launch':
         return 'Tender Launch';
+      case 'licensor':
+        return 'Licensor';
+      case 'licensee':
+        return 'Licensee';
+      case 'factory':
+        return 'Factory';
       default:
         return 'Unknown';
     }
@@ -300,7 +369,7 @@ export const AdminApplications: React.FC = () => {
             </div>
           </div>
         );
-      case 'tender_launch':
+        case 'tender_launch':
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -318,6 +387,87 @@ export const AdminApplications: React.FC = () => {
               <div className="mt-1">
                 {app.details.technologies?.map((tech: string, index: number) => (
                   <Badge key={index} variant="outline" className="mr-1 mb-1">{tech}</Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case 'licensor':
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>IP Count</Label>
+                <p className="mt-1">{app.details.ipCount} assets</p>
+              </div>
+              <div>
+                <Label>Annual Revenue</Label>
+                <p className="mt-1">${app.details.annualRevenue?.toLocaleString()}</p>
+              </div>
+            </div>
+            <div>
+              <Label>Categories</Label>
+              <div className="mt-1">
+                {app.details.categories?.map((cat: string, index: number) => (
+                  <Badge key={index} variant="outline" className="mr-1 mb-1">{cat}</Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case 'licensee':
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Annual Capacity</Label>
+                <p className="mt-1">{app.details.annualCapacity?.toLocaleString()} units</p>
+              </div>
+              <div>
+                <Label>Existing Partnerships</Label>
+                <p className="mt-1">{app.details.existingPartnerships}</p>
+              </div>
+            </div>
+            <div>
+              <Label>Target Categories</Label>
+              <div className="mt-1">
+                {app.details.targetCategories?.map((cat: string, index: number) => (
+                  <Badge key={index} variant="outline" className="mr-1 mb-1">{cat}</Badge>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label>Distribution Network</Label>
+              <p className="mt-1">{app.details.distributionNetwork}</p>
+            </div>
+          </div>
+        );
+      case 'factory':
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Location</Label>
+                <p className="mt-1">{app.details.location}</p>
+              </div>
+              <div>
+                <Label>Production Capacity</Label>
+                <p className="mt-1">{app.details.productionCapacity}</p>
+              </div>
+            </div>
+            <div>
+              <Label>Certifications</Label>
+              <div className="mt-1">
+                {app.details.certifications?.map((cert: string, index: number) => (
+                  <Badge key={index} variant="secondary" className="mr-1 mb-1">{cert}</Badge>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label>Specializations</Label>
+              <div className="mt-1">
+                {app.details.specializations?.map((spec: string, index: number) => (
+                  <Badge key={index} variant="outline" className="mr-1 mb-1">{spec}</Badge>
                 ))}
               </div>
             </div>
@@ -342,59 +492,101 @@ export const AdminApplications: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Service Providers</p>
-                <p className="text-2xl font-bold text-blue-600">
+                <p className="text-xs font-medium text-gray-600">Licensors</p>
+                <p className="text-xl font-bold text-blue-600">
+                  {applications.filter(a => a.type === 'licensor').length}
+                </p>
+              </div>
+              <Building className="w-6 h-6 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600">Licensees</p>
+                <p className="text-xl font-bold text-green-600">
+                  {applications.filter(a => a.type === 'licensee').length}
+                </p>
+              </div>
+              <FileText className="w-6 h-6 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600">Factories</p>
+                <p className="text-xl font-bold text-orange-600">
+                  {applications.filter(a => a.type === 'factory').length}
+                </p>
+              </div>
+              <Building className="w-6 h-6 text-orange-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600">Service Providers</p>
+                <p className="text-xl font-bold text-purple-600">
                   {applications.filter(a => a.type === 'service_provider').length}
                 </p>
               </div>
-              <Users className="w-8 h-8 text-blue-500" />
+              <Users className="w-6 h-6 text-purple-500" />
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">BRM Requests</p>
-                <p className="text-2xl font-bold text-purple-600">
+                <p className="text-xs font-medium text-gray-600">BRM Requests</p>
+                <p className="text-xl font-bold text-indigo-600">
                   {applications.filter(a => a.type === 'brm_minting').length}
                 </p>
               </div>
-              <Coins className="w-8 h-8 text-purple-500" />
+              <Coins className="w-6 h-6 text-indigo-500" />
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Store Licenses</p>
-                <p className="text-2xl font-bold text-green-600">
+                <p className="text-xs font-medium text-gray-600">Store Licenses</p>
+                <p className="text-xl font-bold text-teal-600">
                   {applications.filter(a => a.type === 'store_license').length}
                 </p>
               </div>
-              <Store className="w-8 h-8 text-green-500" />
+              <Store className="w-6 h-6 text-teal-500" />
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Tenders</p>
-                <p className="text-2xl font-bold text-orange-600">
+                <p className="text-xs font-medium text-gray-600">Tenders</p>
+                <p className="text-xl font-bold text-rose-600">
                   {applications.filter(a => a.type === 'tender_launch').length}
                 </p>
               </div>
-              <Gavel className="w-8 h-8 text-orange-500" />
+              <Gavel className="w-6 h-6 text-rose-500" />
             </div>
           </CardContent>
         </Card>
@@ -407,8 +599,11 @@ export const AdminApplications: React.FC = () => {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList>
+            <TabsList className="flex-wrap">
               <TabsTrigger value="all">All Applications</TabsTrigger>
+              <TabsTrigger value="licensor">Licensors</TabsTrigger>
+              <TabsTrigger value="licensee">Licensees</TabsTrigger>
+              <TabsTrigger value="factory">Factories</TabsTrigger>
               <TabsTrigger value="service_provider">Service Providers</TabsTrigger>
               <TabsTrigger value="brm_minting">BRM Minting</TabsTrigger>
               <TabsTrigger value="store_license">Store Licenses</TabsTrigger>
