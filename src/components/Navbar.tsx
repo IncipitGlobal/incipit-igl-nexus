@@ -95,7 +95,7 @@ const Navbar = () => {
         className={`fixed w-full z-50 transition-all duration-300 ${
           isScrolled
             ? "bg-white bg-opacity-90 backdrop-blur-md shadow-sm"
-            : "bg-transparent"
+            : "bg-white/95 backdrop-blur-sm shadow-sm"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,18 +111,14 @@ const Navbar = () => {
               {primaryNavLinks.map((link) => (
                 <div key={link.name} className="relative group">
                   {link.hasDropdown ? (
-                    <button className={`px-3 py-2 rounded-md text-sm font-medium inline-flex items-center ${
-                      isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-white hover:text-igl-purple"
-                    }`}>
+                    <button className="px-3 py-2 rounded-md text-sm font-medium inline-flex items-center text-gray-800 hover:text-igl-purple">
                       {link.name}
                       <ChevronDown className="ml-1 h-4 w-4" />
                     </button>
                   ) : (
                     <Link
                       to={link.href}
-                      className={`px-3 py-2 rounded-md text-sm font-medium ${
-                        isScrolled ? "text-gray-800 hover:text-igl-purple" : "text-white hover:text-igl-purple"
-                      }`}
+                      className="px-3 py-2 rounded-md text-sm font-medium text-gray-800 hover:text-igl-purple"
                     >
                       {link.name}
                     </Link>
