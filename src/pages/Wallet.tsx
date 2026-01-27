@@ -15,6 +15,7 @@ import MissionRewards from "@/components/wallet/MissionRewards";
 import PortfolioAnalytics from "@/components/wallet/PortfolioAnalytics";
 import YieldFarming from "@/components/wallet/YieldFarming";
 import SavingsAccount from "@/components/wallet/SavingsAccount";
+import { WalletAIAssistant } from "@/components/wallet/WalletAIAssistant";
 import { useUser } from "@/contexts/UserContext";
 
 const Wallet = () => {
@@ -371,7 +372,7 @@ const Wallet = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid grid-cols-4 md:grid-cols-11 md:w-full">
+        <TabsList className="grid grid-cols-4 md:grid-cols-12 md:w-full">
           <TabsTrigger value="balance">Balance</TabsTrigger>
           <TabsTrigger value="transfer">Transfer</TabsTrigger>
           <TabsTrigger value="exchange">Exchange</TabsTrigger>
@@ -381,6 +382,7 @@ const Wallet = () => {
           <TabsTrigger value="savings">Savings</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="missions">Missions</TabsTrigger>
+          <TabsTrigger value="ai-advisor">AI Advisor</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="guide">Guide</TabsTrigger>
         </TabsList>
@@ -448,6 +450,15 @@ const Wallet = () => {
 
         <TabsContent value="missions" className="space-y-4">
           <MissionRewards />
+        </TabsContent>
+
+        <TabsContent value="ai-advisor" className="space-y-4">
+          <WalletAIAssistant 
+            iglBalance={balance}
+            brmTokens={brmTokens}
+            stakingData={{ totalStaked: 0, rewards: 0, apy: 5.2 }}
+            farmingData={{ totalFarmed: 0, pendingRewards: 0 }}
+          />
         </TabsContent>
 
         <TabsContent value="history" className="space-y-4">

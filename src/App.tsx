@@ -76,6 +76,8 @@ const CoCreation = lazy(() => import("./pages/CoCreation"));
 const TenderDetail = lazy(() => import("./pages/TenderDetail"));
 const AffiliateProgram = lazy(() => import("./pages/AffiliateProgram"));
 const Licensing = lazy(() => import("./pages/Licensing"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const ContentDashboard = lazy(() => import("./pages/ContentDashboard"));
 
 // Loading fallback
 const LoadingFallback = () => (
@@ -154,7 +156,11 @@ const App = () => (
                 </Suspense>
               } />
               <Route path="/licensing-tools" element={<LicensingTools />} />
-              
+              <Route path="/onboarding" element={
+                <Suspense fallback={<LoadingFallback />}>
+                  <Onboarding />
+                </Suspense>
+              } />
               {/* Protected Dashboard Routes */}
               <Route path="/dashboard" element={
                 <ProtectedRoute>
@@ -188,6 +194,11 @@ const App = () => (
                 <Route path="accounting" element={<div>Accounting</div>} />
                 <Route path="settings" element={<div>Settings</div>} />
                 <Route path="wallet" element={<Wallet />} />
+                <Route path="content" element={
+                  <Suspense fallback={<LoadingFallback />}>
+                    <ContentDashboard />
+                  </Suspense>
+                } />
                 </Route>
               </Route>
 
