@@ -12,12 +12,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Building2, Factory, Shield, User, Users, ChevronDown } from 'lucide-react';
 
-const roleIcons = {
+const roleIcons: Record<string, typeof Shield> = {
   admin: Shield,
   licensor: Building2,
   licensee: Users,
   service_provider: User,
   factory: Factory,
+  consumer: User,
+  professional: User,
 };
 
 export const RoleSwitcher: React.FC = () => {
@@ -26,7 +28,7 @@ export const RoleSwitcher: React.FC = () => {
 
   if (roles.length <= 1) return null;
 
-  const ActiveIcon = activeRole ? roleIcons[activeRole] : User;
+  const ActiveIcon = activeRole && roleIcons[activeRole] ? roleIcons[activeRole] : User;
 
   return (
     <DropdownMenu>
@@ -41,7 +43,7 @@ export const RoleSwitcher: React.FC = () => {
         <DropdownMenuLabel>{t('dashboard.switchRole')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {roles.map((role) => {
-          const Icon = roleIcons[role];
+          const Icon = roleIcons[role] || User;
           return (
             <DropdownMenuItem
               key={role}

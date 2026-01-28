@@ -174,6 +174,14 @@ const Dashboard = () => {
     2: initialWidgets.filter((w) => w.column === 2).map((w) => w.id),
   });
 
+  // All hooks must be called before any conditional returns
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
   // Show role-specific dashboard based on active role
   if (activeRole === 'admin') {
     return (
@@ -214,13 +222,7 @@ const Dashboard = () => {
       </div>
     );
   }
-  
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
+
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
