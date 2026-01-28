@@ -1,7 +1,6 @@
-
 import React, { useState } from "react";
-import { Moon, Search, Settings, Sun, User, LogOut, Wallet } from "lucide-react";
-import NotificationCenter from "./NotificationCenter";
+import { Moon, Search, Settings, Sun, User, LogOut, Wallet, Shield } from "lucide-react";
+import UnifiedNotificationSystem from "./UnifiedNotificationSystem";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,10 +15,22 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUser } from "@/contexts/UserContext";
+import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 import { Link } from "react-router-dom";
 
 const DashboardTopNav = () => {
   const [darkMode, setDarkMode] = useState(false);
+  
+  // Multi-role auth for admin check
+  let hasRole: (role: string) => boolean = () => false;
+  try {
+    const authContext = useMultiRoleAuth();
+    hasRole = authContext.hasRole;
+  } catch (error) {
+    console.error('MultiRoleAuth error:', error);
+  }
+  
+  const isAdmin = hasRole('admin');
   
   // Add error boundary for useUser hook
   let user, logout;
@@ -68,7 +79,7 @@ const DashboardTopNav = () => {
           <span className="sr-only">Toggle dark mode</span>
         </Button>
         
-        <NotificationCenter />
+        <UnifiedNotificationSystem />
         
         <LanguageSwitcher />
         
@@ -104,6 +115,14 @@ const DashboardTopNav = () => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {isAdmin && (
+              <DropdownMenuItem asChild>
+                <Link to="/admin" className="flex items-center text-purple-600 font-medium">
+                  <Shield className="mr-2 h-4 w-4" />
+                  <span>Admin Dashboard</span>
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link to="/dashboard/profile" className="flex items-center">
                 <User className="mr-2 h-4 w-4" />
