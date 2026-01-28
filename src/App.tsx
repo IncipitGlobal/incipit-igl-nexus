@@ -69,6 +69,7 @@ import AdminApplications from "./pages/admin/AdminApplications";
 import AdminIGLManagement from "./pages/admin/AdminIGLManagement";
 import AdminMissions from "./pages/admin/AdminMissions";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminContentMagazine from "./pages/admin/AdminContentMagazine";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -217,6 +218,7 @@ const App = () => (
                 <Route path="staking" element={<AdminStaking />} />
                 <Route path="igl-management" element={<AdminIGLManagement />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="content-magazine" element={<AdminContentMagazine />} />
                 <Route path="system" element={<AdminSystem />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
