@@ -185,6 +185,222 @@ export type Database = {
         }
         Relationships: []
       }
+      content_analytics: {
+        Row: {
+          article_id: string
+          country: string | null
+          created_at: string
+          device_type: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+          referrer: string | null
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          article_id: string
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          referrer?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          article_id?: string
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          referrer?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_analytics_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "content_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_articles: {
+        Row: {
+          ai_prompt: string | null
+          author_id: string | null
+          author_name: string | null
+          categories: string[] | null
+          content: string | null
+          created_at: string
+          featured_image_url: string | null
+          id: string
+          is_ai_generated: boolean | null
+          metadata: Json | null
+          original_url: string | null
+          published_at: string | null
+          share_count: number | null
+          slug: string | null
+          source_id: string | null
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          view_count: number | null
+        }
+        Insert: {
+          ai_prompt?: string | null
+          author_id?: string | null
+          author_name?: string | null
+          categories?: string[] | null
+          content?: string | null
+          created_at?: string
+          featured_image_url?: string | null
+          id?: string
+          is_ai_generated?: boolean | null
+          metadata?: Json | null
+          original_url?: string | null
+          published_at?: string | null
+          share_count?: number | null
+          slug?: string | null
+          source_id?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          view_count?: number | null
+        }
+        Update: {
+          ai_prompt?: string | null
+          author_id?: string | null
+          author_name?: string | null
+          categories?: string[] | null
+          content?: string | null
+          created_at?: string
+          featured_image_url?: string | null
+          id?: string
+          is_ai_generated?: boolean | null
+          metadata?: Json | null
+          original_url?: string | null
+          published_at?: string | null
+          share_count?: number | null
+          slug?: string | null
+          source_id?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_articles_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "content_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_scrape_jobs: {
+        Row: {
+          articles_found: number | null
+          articles_saved: number | null
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          source_id: string | null
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          articles_found?: number | null
+          articles_saved?: number | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          source_id?: string | null
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          articles_found?: number | null
+          articles_saved?: number | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          source_id?: string | null
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_scrape_jobs_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "content_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_sources: {
+        Row: {
+          categories: string[] | null
+          created_at: string
+          id: string
+          is_active: boolean
+          last_scraped_at: string | null
+          metadata: Json | null
+          name: string
+          scrape_frequency_hours: number | null
+          source_type: Database["public"]["Enums"]["content_source_type"]
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          categories?: string[] | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_scraped_at?: string | null
+          metadata?: Json | null
+          name: string
+          scrape_frequency_hours?: number | null
+          source_type?: Database["public"]["Enums"]["content_source_type"]
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          categories?: string[] | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_scraped_at?: string | null
+          metadata?: Json | null
+          name?: string
+          scrape_frequency_hours?: number | null
+          source_type?: Database["public"]["Enums"]["content_source_type"]
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       email_queue: {
         Row: {
           body: string
@@ -951,6 +1167,13 @@ export type Database = {
         | "factory"
         | "consumer"
         | "professional"
+      content_source_type: "rss" | "api" | "scraper" | "manual" | "ai_generated"
+      content_status:
+        | "draft"
+        | "pending_review"
+        | "published"
+        | "archived"
+        | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1086,6 +1309,14 @@ export const Constants = {
         "factory",
         "consumer",
         "professional",
+      ],
+      content_source_type: ["rss", "api", "scraper", "manual", "ai_generated"],
+      content_status: [
+        "draft",
+        "pending_review",
+        "published",
+        "archived",
+        "rejected",
       ],
     },
   },
