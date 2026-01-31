@@ -23,8 +23,6 @@ import {
   Calendar,
   RefreshCw,
   Clock,
-  CheckCircle,
-  XCircle,
   Edit3,
   Trash2,
   Download,
@@ -32,25 +30,20 @@ import {
   Filter,
   Zap,
   Brain,
-  Rocket,
   Target
 } from 'lucide-react';
 import { toast } from 'sonner';
-
-interface ContentItem {
-  id: string;
-  title: string;
-  category: string;
-  source: string;
-  region: 'worldwide' | 'local';
-  status: 'draft' | 'review' | 'published';
-  createdAt: string;
-  views: number;
-  engagement: number;
-  aiScore: number;
-  thumbnail?: string;
-  excerpt: string;
-}
+import {
+  useContentArticles,
+  useContentStats,
+  usePublishArticle,
+  useDeleteArticle,
+  useCreateArticle,
+  useTriggerScrape,
+  useGenerateAIArticle,
+  useContentRealtime,
+  ContentArticle,
+} from '@/hooks/useContentMagazine';
 
 const categories = [
   'Licensing', 'Co-Branding', 'Live Events', 'Fashion', 
@@ -58,172 +51,138 @@ const categories = [
   'Tourism', 'Tech', 'Toys', 'Entertainment'
 ];
 
-const mockContent: ContentItem[] = [
-  {
-    id: '1',
-    title: 'Major Fashion Brand Announces Global Licensing Partnership',
-    category: 'Fashion',
-    source: 'Fashion Weekly',
-    region: 'worldwide',
-    status: 'published',
-    createdAt: '2026-01-28T10:00:00Z',
-    views: 12500,
-    engagement: 8.5,
-    aiScore: 92,
-    excerpt: 'A groundbreaking licensing deal set to reshape the fashion industry...'
-  },
-  {
-    id: '2',
-    title: 'Gaming Industry Sets New Licensing Records in Q4',
-    category: 'Gaming',
-    source: 'Game Industry News',
-    region: 'worldwide',
-    status: 'published',
-    createdAt: '2026-01-27T15:30:00Z',
-    views: 8900,
-    engagement: 7.2,
-    aiScore: 88,
-    excerpt: 'The gaming sector continues to dominate licensing revenue...'
-  },
-  {
-    id: '3',
-    title: 'Local Sports Team Partners with Tech Giant for Merchandise',
-    category: 'Sports',
-    source: 'Sports Business Journal',
-    region: 'local',
-    status: 'review',
-    createdAt: '2026-01-28T08:00:00Z',
-    views: 0,
-    engagement: 0,
-    aiScore: 85,
-    excerpt: 'Innovative partnership brings smart technology to fan merchandise...'
-  },
-  {
-    id: '4',
-    title: 'Celebrity Brand Licensing Trends for 2026',
-    category: 'Celebrities',
-    source: 'Brand Licensing Insider',
-    region: 'worldwide',
-    status: 'draft',
-    createdAt: '2026-01-28T09:00:00Z',
-    views: 0,
-    engagement: 0,
-    aiScore: 78,
-    excerpt: 'Analysis of emerging trends in celebrity brand partnerships...'
-  },
-  {
-    id: '5',
-    title: 'Tourism Industry Embraces IP Licensing for Experiences',
-    category: 'Tourism',
-    source: 'Travel Trade Weekly',
-    region: 'worldwide',
-    status: 'published',
-    createdAt: '2026-01-26T12:00:00Z',
-    views: 5600,
-    engagement: 6.8,
-    aiScore: 90,
-    excerpt: 'Theme parks and attractions leverage popular IPs for immersive experiences...'
-  }
-];
-
 const AdminContentMagazine: React.FC = () => {
   const [activeTab, setActiveTab] = useState('search');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'worldwide' | 'local'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [isSearching, setIsSearching] = useState(false);
-  const [isScraping, setIsScraping] = useState(false);
-  const [content, setContent] = useState<ContentItem[]>(mockContent);
-  const [aiGenerating, setAiGenerating] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [draftContent, setDraftContent] = useState({
     title: '',
     body: '',
     category: '',
-    tags: ''
+    tags: '',
+    prompt: ''
   });
-  const [previewContent, setPreviewContent] = useState<ContentItem | null>(null);
+  const [previewContent, setPreviewContent] = useState<ContentArticle | null>(null);
+
+  // Hooks
+  const { data: articles = [], isLoading: articlesLoading, refetch: refetchArticles } = useContentArticles({
+    status: selectedStatus,
+    category: selectedCategory,
+    search: searchQuery,
+  });
+  const { data: stats } = useContentStats();
+  const publishArticle = usePublishArticle();
+  const deleteArticle = useDeleteArticle();
+  const createArticle = useCreateArticle();
+  const triggerScrape = useTriggerScrape();
+  const generateAI = useGenerateAIArticle();
+
+  // Enable realtime updates
+  useContentRealtime();
 
   const handleSearch = async () => {
-    setIsSearching(true);
     toast.info('Searching for licensing content...');
-    
-    // Simulate search
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setIsSearching(false);
-    toast.success(`Found 15 articles for "${searchQuery}"`);
+    refetchArticles();
+    toast.success(`Found ${articles.length} articles`);
   };
 
   const handleScrape = async () => {
-    setIsScraping(true);
     toast.info('Scraping content sources...');
-    
-    // Simulate scraping progress
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    
-    setIsScraping(false);
-    toast.success('Content scraped successfully! 25 new articles found.');
+    try {
+      await triggerScrape.mutateAsync(undefined);
+    } catch (error) {
+      // Error handled by mutation
+    }
   };
 
   const handleAIGenerate = async () => {
-    setAiGenerating(true);
+    if (!draftContent.prompt && !draftContent.title) {
+      toast.error('Please provide a prompt or title for AI generation');
+      return;
+    }
+
     toast.info('AI is generating content...');
-    
-    await new Promise(resolve => setTimeout(resolve, 2500));
-    
-    setDraftContent({
-      ...draftContent,
-      title: 'The Future of Brand Licensing: AI-Driven Strategies for 2026',
-      body: `The brand licensing industry is undergoing a revolutionary transformation as artificial intelligence reshapes how companies approach partnerships and monetization.
-
-Key Insights:
-• AI-powered analytics now predict licensing success rates with 89% accuracy
-• Automated brand matching has reduced deal negotiation time by 60%
-• Real-time market analysis enables dynamic royalty pricing
-
-Industry leaders are increasingly adopting AI tools to identify emerging opportunities in sectors like gaming, sports, and entertainment. The convergence of technology and creative IP management is creating unprecedented value for licensors and licensees alike.
-
-Market Forecast:
-The global licensing market is projected to reach $340 billion by 2027, with AI-optimized partnerships accounting for 35% of new deals. Companies that embrace these technologies early are positioned to capture significant market share.`
-    });
-    
-    setAiGenerating(false);
-    toast.success('AI content generated successfully!');
+    try {
+      const result = await generateAI.mutateAsync({
+        prompt: draftContent.prompt || `Write an article about: ${draftContent.title}`,
+        category: draftContent.category || undefined,
+        title: draftContent.title || undefined,
+      });
+      
+      if (result.article) {
+        setDraftContent({
+          ...draftContent,
+          title: result.article.title || draftContent.title,
+          body: result.article.content || '',
+        });
+        toast.success('AI content generated successfully!');
+      }
+    } catch (error) {
+      // Error handled by mutation
+    }
   };
 
-  const handleAICheck = async (contentId: string) => {
-    toast.info('AI is analyzing content quality...');
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    toast.success('Content analysis complete: 92% quality score, no issues found.');
+  const handleSaveDraft = async () => {
+    if (!draftContent.title) {
+      toast.error('Please provide a title');
+      return;
+    }
+
+    try {
+      await createArticle.mutateAsync({
+        title: draftContent.title,
+        content: draftContent.body,
+        categories: draftContent.category ? [draftContent.category] : [],
+        tags: draftContent.tags.split(',').map(t => t.trim()).filter(Boolean),
+        status: 'draft',
+      });
+      
+      setDraftContent({ title: '', body: '', category: '', tags: '', prompt: '' });
+    } catch (error) {
+      // Error handled by mutation
+    }
   };
 
-  const handlePublish = async (contentId: string) => {
-    setContent(prev => prev.map(c => 
-      c.id === contentId ? { ...c, status: 'published' as const } : c
-    ));
-    toast.success('Content published successfully!');
+  const handlePublish = async (id: string) => {
+    try {
+      await publishArticle.mutateAsync(id);
+    } catch (error) {
+      // Error handled by mutation
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this article?')) return;
+    try {
+      await deleteArticle.mutateAsync(id);
+    } catch (error) {
+      // Error handled by mutation
+    }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'published':
         return <Badge className="bg-green-100 text-green-700">Published</Badge>;
-      case 'review':
+      case 'pending_review':
         return <Badge className="bg-yellow-100 text-yellow-700">In Review</Badge>;
       case 'draft':
         return <Badge className="bg-gray-100 text-gray-700">Draft</Badge>;
+      case 'archived':
+        return <Badge className="bg-blue-100 text-blue-700">Archived</Badge>;
+      case 'rejected':
+        return <Badge className="bg-red-100 text-red-700">Rejected</Badge>;
       default:
         return null;
     }
   };
 
-  const filteredContent = content.filter(item => {
-    const matchesRegion = selectedRegion === 'all' || item.region === selectedRegion;
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+  const filteredContent = articles.filter(item => {
     const matchesSearch = !searchQuery || 
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesRegion && matchesCategory && matchesSearch;
+      item.title.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesSearch;
   });
 
   return (
@@ -248,7 +207,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-blue-600 font-medium">Total Articles</p>
-                <p className="text-2xl font-bold text-blue-900">1,247</p>
+                <p className="text-2xl font-bold text-blue-900">{stats?.totalArticles || 0}</p>
               </div>
               <FileText className="h-8 w-8 text-blue-500" />
             </div>
@@ -259,7 +218,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-green-600 font-medium">Published Today</p>
-                <p className="text-2xl font-bold text-green-900">23</p>
+                <p className="text-2xl font-bold text-green-900">{stats?.publishedToday || 0}</p>
               </div>
               <Send className="h-8 w-8 text-green-500" />
             </div>
@@ -270,7 +229,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-purple-600 font-medium">Total Views</p>
-                <p className="text-2xl font-bold text-purple-900">89.5K</p>
+                <p className="text-2xl font-bold text-purple-900">{(stats?.totalViews || 0).toLocaleString()}</p>
               </div>
               <Eye className="h-8 w-8 text-purple-500" />
             </div>
@@ -281,7 +240,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-orange-600 font-medium">Avg. Engagement</p>
-                <p className="text-2xl font-bold text-orange-900">7.8%</p>
+                <p className="text-2xl font-bold text-orange-900">{stats?.avgEngagement || 0}%</p>
               </div>
               <TrendingUp className="h-8 w-8 text-orange-500" />
             </div>
@@ -336,24 +295,16 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                     className="w-full"
                   />
                 </div>
-                <Select value={selectedRegion} onValueChange={(v: 'all' | 'worldwide' | 'local') => setSelectedRegion(v)}>
+                <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                   <SelectTrigger className="w-[150px]">
-                    <SelectValue placeholder="Region" />
+                    <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Regions</SelectItem>
-                    <SelectItem value="worldwide">
-                      <div className="flex items-center gap-2">
-                        <Globe className="h-4 w-4" />
-                        Worldwide
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="local">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        Local
-                      </div>
-                    </SelectItem>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="pending_review">In Review</SelectItem>
+                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="archived">Archived</SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -367,12 +318,12 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                     ))}
                   </SelectContent>
                 </Select>
-                <Button onClick={handleSearch} disabled={isSearching}>
-                  {isSearching ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Search className="h-4 w-4 mr-2" />}
+                <Button onClick={handleSearch} disabled={articlesLoading}>
+                  {articlesLoading ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Search className="h-4 w-4 mr-2" />}
                   Search
                 </Button>
-                <Button onClick={handleScrape} disabled={isScraping} variant="outline">
-                  {isScraping ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                <Button onClick={handleScrape} disabled={triggerScrape.isPending} variant="outline">
+                  {triggerScrape.isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
                   Scrape Sources
                 </Button>
               </div>
@@ -395,54 +346,84 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
               {/* Results */}
               <ScrollArea className="h-[400px]">
                 <div className="space-y-4">
-                  {filteredContent.map(item => (
-                    <Card key={item.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Badge variant="outline">{item.category}</Badge>
-                              <Badge variant={item.region === 'worldwide' ? 'default' : 'secondary'}>
-                                {item.region === 'worldwide' ? <Globe className="h-3 w-3 mr-1" /> : <MapPin className="h-3 w-3 mr-1" />}
-                                {item.region}
-                              </Badge>
-                              {getStatusBadge(item.status)}
+                  {articlesLoading ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2" />
+                      <p>Loading articles...</p>
+                    </div>
+                  ) : filteredContent.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>No articles found. Try scraping sources or creating content with AI.</p>
+                    </div>
+                  ) : (
+                    filteredContent.map(item => (
+                      <Card key={item.id} className="hover:shadow-md transition-shadow">
+                        <CardContent className="p-4">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                {item.categories?.[0] && (
+                                  <Badge variant="outline">{item.categories[0]}</Badge>
+                                )}
+                                {item.is_ai_generated && (
+                                  <Badge className="bg-purple-100 text-purple-700">
+                                    <Sparkles className="h-3 w-3 mr-1" />
+                                    AI
+                                  </Badge>
+                                )}
+                                {getStatusBadge(item.status)}
+                              </div>
+                              <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
+                              <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+                                {item.summary || item.content?.substring(0, 150)}...
+                              </p>
+                              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                <span>{item.author_name || 'Unknown'}</span>
+                                <span>•</span>
+                                <span>{new Date(item.created_at).toLocaleDateString()}</span>
+                                {item.view_count > 0 && (
+                                  <>
+                                    <span>•</span>
+                                    <span>{item.view_count.toLocaleString()} views</span>
+                                  </>
+                                )}
+                              </div>
                             </div>
-                            <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
-                            <p className="text-sm text-muted-foreground mb-2">{item.excerpt}</p>
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              <span>{item.source}</span>
-                              <span>•</span>
-                              <span>{new Date(item.createdAt).toLocaleDateString()}</span>
-                              {item.views > 0 && (
-                                <>
-                                  <span>•</span>
-                                  <span>{item.views.toLocaleString()} views</span>
-                                </>
-                              )}
+                            <div className="flex flex-col items-end gap-2">
+                              <div className="flex gap-1">
+                                <Button size="icon" variant="ghost" onClick={() => setPreviewContent(item)}>
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button size="icon" variant="ghost">
+                                  <Edit3 className="h-4 w-4" />
+                                </Button>
+                                {item.status !== 'published' && (
+                                  <Button 
+                                    size="icon" 
+                                    variant="ghost" 
+                                    onClick={() => handlePublish(item.id)}
+                                    disabled={publishArticle.isPending}
+                                  >
+                                    <Send className="h-4 w-4" />
+                                  </Button>
+                                )}
+                                <Button 
+                                  size="icon" 
+                                  variant="ghost" 
+                                  className="text-red-500"
+                                  onClick={() => handleDelete(item.id)}
+                                  disabled={deleteArticle.isPending}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
                           </div>
-                          <div className="flex flex-col items-end gap-2">
-                            <div className="flex items-center gap-1">
-                              <Brain className="h-4 w-4 text-purple-500" />
-                              <span className="text-sm font-medium">{item.aiScore}%</span>
-                            </div>
-                            <div className="flex gap-1">
-                              <Button size="icon" variant="ghost" onClick={() => handleAICheck(item.id)}>
-                                <Sparkles className="h-4 w-4" />
-                              </Button>
-                              <Button size="icon" variant="ghost" onClick={() => setPreviewContent(item)}>
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button size="icon" variant="ghost">
-                                <Edit3 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
                 </div>
               </ScrollArea>
             </CardContent>
@@ -464,6 +445,15 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
+                  <label className="text-sm font-medium mb-2 block">AI Prompt</label>
+                  <Textarea
+                    placeholder="Describe what you want to write about... e.g., 'Write about the latest trends in sports licensing with focus on sustainable merchandise'"
+                    value={draftContent.prompt}
+                    onChange={(e) => setDraftContent({...draftContent, prompt: e.target.value})}
+                    className="min-h-[100px]"
+                  />
+                </div>
+                <div>
                   <label className="text-sm font-medium mb-2 block">Category</label>
                   <Select value={draftContent.category} onValueChange={(v) => setDraftContent({...draftContent, category: v})}>
                     <SelectTrigger>
@@ -477,7 +467,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                   </Select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Title</label>
+                  <label className="text-sm font-medium mb-2 block">Title (optional, AI can generate)</label>
                   <Input
                     placeholder="Enter article title..."
                     value={draftContent.title}
@@ -487,10 +477,10 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                 <div>
                   <label className="text-sm font-medium mb-2 block">Content</label>
                   <Textarea
-                    placeholder="Write your content or let AI generate it..."
+                    placeholder="AI-generated content will appear here, or write your own..."
                     value={draftContent.body}
                     onChange={(e) => setDraftContent({...draftContent, body: e.target.value})}
-                    className="min-h-[300px]"
+                    className="min-h-[250px]"
                   />
                 </div>
                 <div>
@@ -502,13 +492,9 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleAIGenerate} disabled={aiGenerating} className="flex-1">
-                    {aiGenerating ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Brain className="h-4 w-4 mr-2" />}
+                  <Button onClick={handleAIGenerate} disabled={generateAI.isPending} className="flex-1">
+                    {generateAI.isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Brain className="h-4 w-4 mr-2" />}
                     AI Generate
-                  </Button>
-                  <Button variant="outline">
-                    <Sparkles className="h-4 w-4 mr-2" />
-                    AI Improve
                   </Button>
                 </div>
               </CardContent>
@@ -530,7 +516,7 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                     </div>
                     <div className="mt-4 flex gap-2">
                       {draftContent.tags?.split(',').map((tag, i) => (
-                        <Badge key={i} variant="outline">{tag.trim()}</Badge>
+                        tag.trim() && <Badge key={i} variant="outline">{tag.trim()}</Badge>
                       ))}
                     </div>
                   </div>
@@ -548,21 +534,37 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             <CardContent className="p-4">
               <div className="flex justify-between items-center">
                 <div className="flex gap-2">
-                  <Button variant="outline">
-                    <Clock className="h-4 w-4 mr-2" />
+                  <Button 
+                    variant="outline" 
+                    onClick={handleSaveDraft}
+                    disabled={createArticle.isPending || !draftContent.title}
+                  >
+                    {createArticle.isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Clock className="h-4 w-4 mr-2" />}
                     Save Draft
-                  </Button>
-                  <Button variant="outline">
-                    <Target className="h-4 w-4 mr-2" />
-                    Schedule
                   </Button>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline">
-                    <Sparkles className="h-4 w-4 mr-2" />
-                    AI Review
-                  </Button>
-                  <Button>
+                  <Button 
+                    onClick={async () => {
+                      if (!draftContent.title) {
+                        toast.error('Please provide a title');
+                        return;
+                      }
+                      try {
+                        const result = await createArticle.mutateAsync({
+                          title: draftContent.title,
+                          content: draftContent.body,
+                          categories: draftContent.category ? [draftContent.category] : [],
+                          tags: draftContent.tags.split(',').map(t => t.trim()).filter(Boolean),
+                          status: 'published',
+                        });
+                        setDraftContent({ title: '', body: '', category: '', tags: '', prompt: '' });
+                      } catch (error) {
+                        // Error handled by mutation
+                      }
+                    }}
+                    disabled={createArticle.isPending || !draftContent.title}
+                  >
                     <Send className="h-4 w-4 mr-2" />
                     Publish Now
                   </Button>
@@ -582,9 +584,9 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                   <CardDescription>Manage all your articles and publications</CardDescription>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Filter className="h-4 w-4 mr-2" />
-                    Filter
+                  <Button variant="outline" size="sm" onClick={() => refetchArticles()}>
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Refresh
                   </Button>
                   <Button variant="outline" size="sm">
                     <Download className="h-4 w-4 mr-2" />
@@ -595,45 +597,72 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {content.map(item => (
-                  <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        {getStatusBadge(item.status)}
-                        <Badge variant="outline">{item.category}</Badge>
-                      </div>
-                      <h4 className="font-medium">{item.title}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {new Date(item.createdAt).toLocaleDateString()} • {item.source}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right text-sm">
-                        <p className="font-medium">{item.views.toLocaleString()} views</p>
-                        <p className="text-muted-foreground">{item.engagement}% engagement</p>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button size="icon" variant="ghost" onClick={() => handleAICheck(item.id)}>
-                          <Sparkles className="h-4 w-4" />
-                        </Button>
-                        <Button size="icon" variant="ghost">
-                          <Edit3 className="h-4 w-4" />
-                        </Button>
-                        {item.status !== 'published' && (
-                          <Button size="icon" variant="ghost" onClick={() => handlePublish(item.id)}>
-                            <Send className="h-4 w-4" />
-                          </Button>
-                        )}
-                        <Button size="icon" variant="ghost">
-                          <Share2 className="h-4 w-4" />
-                        </Button>
-                        <Button size="icon" variant="ghost" className="text-red-500">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
+                {articlesLoading ? (
+                  <div className="text-center py-8">
+                    <RefreshCw className="h-8 w-8 animate-spin mx-auto" />
                   </div>
-                ))}
+                ) : articles.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No articles yet. Create your first article!</p>
+                  </div>
+                ) : (
+                  articles.map(item => (
+                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          {getStatusBadge(item.status)}
+                          {item.categories?.[0] && (
+                            <Badge variant="outline">{item.categories[0]}</Badge>
+                          )}
+                          {item.is_ai_generated && (
+                            <Badge className="bg-purple-100 text-purple-700">AI</Badge>
+                          )}
+                        </div>
+                        <h4 className="font-medium">{item.title}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(item.created_at).toLocaleDateString()} • {item.author_name || 'Unknown'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-right text-sm">
+                          <p className="font-medium">{item.view_count.toLocaleString()} views</p>
+                          <p className="text-muted-foreground">{item.share_count} shares</p>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button size="icon" variant="ghost" onClick={() => setPreviewContent(item)}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost">
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                          {item.status !== 'published' && (
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              onClick={() => handlePublish(item.id)}
+                              disabled={publishArticle.isPending}
+                            >
+                              <Send className="h-4 w-4" />
+                            </Button>
+                          )}
+                          <Button size="icon" variant="ghost">
+                            <Share2 className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            size="icon" 
+                            variant="ghost" 
+                            className="text-red-500"
+                            onClick={() => handleDelete(item.id)}
+                            disabled={deleteArticle.isPending}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
@@ -650,22 +679,37 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
               {previewContent ? (
                 <div className="max-w-3xl mx-auto">
                   <div className="flex items-center gap-2 mb-4">
-                    <Badge>{previewContent.category}</Badge>
-                    <Badge variant="outline">{previewContent.region}</Badge>
+                    {previewContent.categories?.[0] && (
+                      <Badge>{previewContent.categories[0]}</Badge>
+                    )}
+                    {previewContent.is_ai_generated && (
+                      <Badge className="bg-purple-100 text-purple-700">AI Generated</Badge>
+                    )}
                     {getStatusBadge(previewContent.status)}
                   </div>
                   <h1 className="text-3xl font-bold mb-4">{previewContent.title}</h1>
                   <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
-                    <span>{previewContent.source}</span>
+                    <span>{previewContent.author_name || 'Unknown'}</span>
                     <span>•</span>
-                    <span>{new Date(previewContent.createdAt).toLocaleDateString()}</span>
+                    <span>{new Date(previewContent.created_at).toLocaleDateString()}</span>
+                    <span>•</span>
+                    <span>{previewContent.view_count} views</span>
                   </div>
-                  <div className="prose prose-lg max-w-none">
-                    <p>{previewContent.excerpt}</p>
-                    <p className="text-muted-foreground italic">
-                      [Full article content would appear here...]
+                  {previewContent.summary && (
+                    <p className="text-lg text-muted-foreground mb-6 italic">
+                      {previewContent.summary}
                     </p>
+                  )}
+                  <div className="prose prose-lg max-w-none whitespace-pre-wrap">
+                    {previewContent.content}
                   </div>
+                  {previewContent.tags && previewContent.tags.length > 0 && (
+                    <div className="mt-6 flex gap-2">
+                      {previewContent.tags.map((tag, i) => (
+                        <Badge key={i} variant="outline">{tag}</Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="text-center py-12 text-muted-foreground">
@@ -693,9 +737,18 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
                     <div key={cat}>
                       <div className="flex justify-between text-sm mb-1">
                         <span>{cat}</span>
-                        <span className="text-muted-foreground">{Math.floor(Math.random() * 10000)} views</span>
+                        <span className="text-muted-foreground">
+                          {articles.filter(a => a.categories?.includes(cat)).length} articles
+                        </span>
                       </div>
-                      <Progress value={Math.random() * 100} className="h-2" />
+                      <Progress 
+                        value={
+                          articles.length > 0 
+                            ? (articles.filter(a => a.categories?.includes(cat)).length / articles.length) * 100 
+                            : 0
+                        } 
+                        className="h-2" 
+                      />
                     </div>
                   ))}
                 </div>
@@ -706,26 +759,26 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Users className="h-5 w-5" />
-                  Audience Insights
+                  Content Status Distribution
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                    <span>Brand Owners</span>
-                    <span className="font-bold">35%</span>
+                  <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                    <span>Published</span>
+                    <span className="font-bold">{articles.filter(a => a.status === 'published').length}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                    <span>Licensees</span>
-                    <span className="font-bold">28%</span>
+                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span>Draft</span>
+                    <span className="font-bold">{articles.filter(a => a.status === 'draft').length}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                    <span>Agencies</span>
-                    <span className="font-bold">22%</span>
+                  <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                    <span>In Review</span>
+                    <span className="font-bold">{articles.filter(a => a.status === 'pending_review').length}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                    <span>Others</span>
-                    <span className="font-bold">15%</span>
+                  <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span>Archived</span>
+                    <span className="font-bold">{articles.filter(a => a.status === 'archived').length}</span>
                   </div>
                 </div>
               </CardContent>
@@ -735,23 +788,25 @@ The global licensing market is projected to reach $340 billion by 2027, with AI-
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
-                  Publishing Schedule
+                  Recent Activity
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-7 gap-2">
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-                    <div key={day} className="text-center">
-                      <p className="text-sm font-medium mb-2">{day}</p>
-                      <div className="space-y-1">
-                        {Array.from({ length: Math.floor(Math.random() * 4) + 1 }).map((_, i) => (
-                          <div key={i} className="h-8 bg-primary/20 rounded text-xs flex items-center justify-center">
-                            {Math.floor(Math.random() * 12) + 8}:00
-                          </div>
-                        ))}
+                <div className="space-y-3">
+                  {articles.slice(0, 5).map(article => (
+                    <div key={article.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">{article.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(article.created_at).toLocaleString()}
+                        </p>
                       </div>
+                      {getStatusBadge(article.status)}
                     </div>
                   ))}
+                  {articles.length === 0 && (
+                    <p className="text-center text-muted-foreground py-4">No recent activity</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
