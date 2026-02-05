@@ -33,6 +33,7 @@ const AdminLayout: React.FC = () => {
 
   const navigation = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, exact: true },
+    { name: 'User Dashboard', href: '/dashboard', icon: Users },
     { name: 'AI Analytics', href: '/admin/analytics', icon: Brain },
     { name: 'Content Magazine', href: '/admin/content-magazine', icon: Newspaper },
     { name: 'Users', href: '/admin/users', icon: Users },
