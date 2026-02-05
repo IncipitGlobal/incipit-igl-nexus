@@ -11,7 +11,6 @@ import { Progress } from '@/components/ui/progress';
 import { 
   Search, 
   Globe, 
-  MapPin, 
   Newspaper, 
   Sparkles, 
   FileText, 
@@ -19,18 +18,17 @@ import {
   Send, 
   BarChart3,
   TrendingUp,
-  Users,
-  Calendar,
   RefreshCw,
   Clock,
   Edit3,
   Trash2,
-  Download,
   Share2,
-  Filter,
   Zap,
   Brain,
-  Target
+  Target,
+  Download,
+  Users,
+  Calendar
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -45,9 +43,10 @@ import {
   useTriggerScrape,
   useGenerateAIArticle,
   useContentRealtime,
+  useUpdateArticle,
   ContentArticle,
-  ContentSource,
 } from '@/hooks/useContentMagazine';
+import { ArticleEditorModal } from '@/components/admin/ArticleEditorModal';
 
 const categories = [
   'Licensing', 'Co-Branding', 'Live Events', 'Fashion', 
@@ -69,6 +68,8 @@ const AdminContentMagazine: React.FC = () => {
     prompt: ''
   });
   const [previewContent, setPreviewContent] = useState<ContentArticle | null>(null);
+  const [editingArticle, setEditingArticle] = useState<ContentArticle | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [showAddSource, setShowAddSource] = useState(false);
   const [newSource, setNewSource] = useState({
     name: '',
@@ -92,6 +93,7 @@ const AdminContentMagazine: React.FC = () => {
   const { data: sources = [], isLoading: sourcesLoading, refetch: refetchSources } = useContentSources();
   const { data: scrapeJobs = [] } = useScrapeJobs();
   const createSource = useCreateSource();
+  const updateArticle = useUpdateArticle();
 
   // Enable realtime updates
   useContentRealtime();
@@ -471,7 +473,10 @@ const AdminContentMagazine: React.FC = () => {
                           <Button 
                             size="sm" 
                             variant="ghost"
-                            onClick={() => handleScrapeSource(source.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleScrapeSource(source.id);
+                            }}
                             disabled={triggerScrape.isPending}
                           >
                             <RefreshCw className={`h-3 w-3 mr-1 ${triggerScrape.isPending ? 'animate-spin' : ''}`} />
@@ -626,17 +631,17 @@ const AdminContentMagazine: React.FC = () => {
                             </div>
                             <div className="flex flex-col items-end gap-2">
                               <div className="flex gap-1">
-                                <Button size="icon" variant="ghost" onClick={() => setPreviewContent(item)}>
+                               <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); setPreviewContent(item); }}>
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button size="icon" variant="ghost">
+                                <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); setEditingArticle(item); setIsEditorOpen(true); }}>
                                   <Edit3 className="h-4 w-4" />
                                 </Button>
                                 {item.status !== 'published' && (
                                   <Button 
                                     size="icon" 
                                     variant="ghost" 
-                                    onClick={() => handlePublish(item.id)}
+                                    onClick={(e) => { e.stopPropagation(); handlePublish(item.id); }}
                                     disabled={publishArticle.isPending}
                                   >
                                     <Send className="h-4 w-4" />
@@ -646,7 +651,7 @@ const AdminContentMagazine: React.FC = () => {
                                   size="icon" 
                                   variant="ghost" 
                                   className="text-red-500"
-                                  onClick={() => handleDelete(item.id)}
+                                  onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
                                   disabled={deleteArticle.isPending}
                                 >
                                   <Trash2 className="h-4 w-4" />
@@ -1047,6 +1052,21 @@ const AdminContentMagazine: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Article Editor Modal */}
+      <ArticleEditorModal
+        article={editingArticle}
+        open={isEditorOpen}
+        onOpenChange={setIsEditorOpen}
+        onSave={async (id, updates) => {
+          await updateArticle.mutateAsync({ id, updates });
+        }}
+        onPublish={async (id) => {
+          await publishArticle.mutateAsync(id);
+        }}
+        isSaving={updateArticle.isPending}
+        isPublishing={publishArticle.isPending}
+      />
     </div>
   );
 };
