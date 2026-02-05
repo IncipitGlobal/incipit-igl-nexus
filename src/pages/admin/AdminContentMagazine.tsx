@@ -35,14 +35,18 @@ import {
 import { toast } from 'sonner';
 import {
   useContentArticles,
+  useContentSources,
+  useScrapeJobs,
   useContentStats,
   usePublishArticle,
   useDeleteArticle,
   useCreateArticle,
+  useCreateSource,
   useTriggerScrape,
   useGenerateAIArticle,
   useContentRealtime,
   ContentArticle,
+  ContentSource,
 } from '@/hooks/useContentMagazine';
 
 const categories = [
@@ -65,6 +69,13 @@ const AdminContentMagazine: React.FC = () => {
     prompt: ''
   });
   const [previewContent, setPreviewContent] = useState<ContentArticle | null>(null);
+  const [showAddSource, setShowAddSource] = useState(false);
+  const [newSource, setNewSource] = useState({
+    name: '',
+    url: '',
+    source_type: 'rss' as 'rss' | 'api' | 'scraper',
+    categories: [] as string[],
+  });
 
   // Hooks
   const { data: articles = [], isLoading: articlesLoading, refetch: refetchArticles } = useContentArticles({
@@ -78,6 +89,9 @@ const AdminContentMagazine: React.FC = () => {
   const createArticle = useCreateArticle();
   const triggerScrape = useTriggerScrape();
   const generateAI = useGenerateAIArticle();
+  const { data: sources = [], isLoading: sourcesLoading, refetch: refetchSources } = useContentSources();
+  const { data: scrapeJobs = [] } = useScrapeJobs();
+  const createSource = useCreateSource();
 
   // Enable realtime updates
   useContentRealtime();
@@ -89,11 +103,57 @@ const AdminContentMagazine: React.FC = () => {
   };
 
   const handleScrape = async () => {
-    toast.info('Scraping content sources...');
+    if (sources.length === 0) {
+      toast.error('No content sources configured. Add sources first!');
+      return;
+    }
+    toast.info(`Scraping ${sources.filter(s => s.is_active).length} active sources...`);
     try {
       await triggerScrape.mutateAsync(undefined);
+      refetchArticles();
     } catch (error) {
       // Error handled by mutation
+    }
+  };
+
+  const handleScrapeSource = async (sourceId: string) => {
+    const source = sources.find(s => s.id === sourceId);
+    toast.info(`Scraping ${source?.name || 'source'}...`);
+    try {
+      await triggerScrape.mutateAsync(sourceId);
+      refetchArticles();
+    } catch (error) {
+      // Error handled by mutation
+    }
+  };
+
+  const handleAddSource = async () => {
+    if (!newSource.name || !newSource.url) {
+      toast.error('Please provide source name and URL');
+      return;
+    }
+    try {
+      await createSource.mutateAsync({
+        name: newSource.name,
+        url: newSource.url,
+        source_type: newSource.source_type,
+        categories: newSource.categories,
+        is_active: true,
+      });
+      setNewSource({ name: '', url: '', source_type: 'rss', categories: [] });
+      setShowAddSource(false);
+      refetchSources();
+    } catch (error) {
+      // Error handled by mutation
+    }
+  };
+
+  const getSourceTypeIcon = (type: string) => {
+    switch (type) {
+      case 'rss': return <Globe className="h-4 w-4 text-orange-500" />;
+      case 'api': return <Zap className="h-4 w-4 text-blue-500" />;
+      case 'scraper': return <Target className="h-4 w-4 text-green-500" />;
+      default: return <FileText className="h-4 w-4 text-gray-500" />;
     }
   };
 
@@ -272,31 +332,209 @@ const AdminContentMagazine: React.FC = () => {
           </TabsTrigger>
         </TabsList>
 
-        {/* Search & Scrape Tab */}
+        {/* Search & Scrape Tab - Enhanced with Sources */}
         <TabsContent value="search" className="space-y-6">
+          {/* Content Sources Section */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="h-5 w-5" />
+                    Content Sources ({sources.length})
+                  </CardTitle>
+                  <CardDescription>
+                    Manage RSS feeds, APIs, and scrapers for automatic content discovery
+                  </CardDescription>
+                </div>
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={handleScrape} 
+                    disabled={triggerScrape.isPending || sources.length === 0}
+                  >
+                    {triggerScrape.isPending ? (
+                      <RefreshCw className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <Zap className="h-4 w-4 mr-2" />
+                    )}
+                    Scrape All Sources
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowAddSource(!showAddSource)}>
+                    {showAddSource ? 'Cancel' : '+ Add Source'}
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Add Source Form */}
+              {showAddSource && (
+                <div className="p-4 border rounded-lg bg-muted/50 space-y-4">
+                  <h4 className="font-medium">Add New Content Source</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Input
+                      placeholder="Source name"
+                      value={newSource.name}
+                      onChange={(e) => setNewSource({ ...newSource, name: e.target.value })}
+                    />
+                    <Input
+                      placeholder="URL (e.g., https://example.com/feed)"
+                      value={newSource.url}
+                      onChange={(e) => setNewSource({ ...newSource, url: e.target.value })}
+                    />
+                    <Select 
+                      value={newSource.source_type} 
+                      onValueChange={(v: 'rss' | 'api' | 'scraper') => setNewSource({ ...newSource, source_type: v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="rss">RSS Feed</SelectItem>
+                        <SelectItem value="api">API</SelectItem>
+                        <SelectItem value="scraper">Web Scraper</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button onClick={handleAddSource} disabled={createSource.isPending}>
+                      {createSource.isPending ? (
+                        <RefreshCw className="h-4 w-4 animate-spin mr-2" />
+                      ) : null}
+                      Add Source
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map(cat => (
+                      <Button
+                        key={cat}
+                        variant={newSource.categories.includes(cat) ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => {
+                          const cats = newSource.categories.includes(cat)
+                            ? newSource.categories.filter(c => c !== cat)
+                            : [...newSource.categories, cat];
+                          setNewSource({ ...newSource, categories: cats });
+                        }}
+                        className="text-xs"
+                      >
+                        {cat}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sources List */}
+              {sourcesLoading ? (
+                <div className="text-center py-4">
+                  <RefreshCw className="h-6 w-6 animate-spin mx-auto" />
+                </div>
+              ) : sources.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No content sources configured yet.</p>
+                  <p className="text-sm">Add RSS feeds, APIs, or web scrapers to start collecting content.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {sources.map((source) => (
+                    <Card key={source.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            {getSourceTypeIcon(source.source_type)}
+                            <h4 className="font-medium text-sm">{source.name}</h4>
+                          </div>
+                          <Badge variant={source.is_active ? 'default' : 'secondary'} className="text-xs">
+                            {source.is_active ? 'Active' : 'Inactive'}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate mb-2">
+                          {source.url}
+                        </p>
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {source.categories?.slice(0, 3).map(cat => (
+                            <Badge key={cat} variant="outline" className="text-xs">
+                              {cat}
+                            </Badge>
+                          ))}
+                          {source.categories && source.categories.length > 3 && (
+                            <Badge variant="outline" className="text-xs">
+                              +{source.categories.length - 3}
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>
+                            {source.last_scraped_at 
+                              ? `Last: ${new Date(source.last_scraped_at).toLocaleDateString()}`
+                              : 'Never scraped'}
+                          </span>
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => handleScrapeSource(source.id)}
+                            disabled={triggerScrape.isPending}
+                          >
+                            <RefreshCw className={`h-3 w-3 mr-1 ${triggerScrape.isPending ? 'animate-spin' : ''}`} />
+                            Scrape
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+
+              {/* Recent Scrape Jobs */}
+              {scrapeJobs.length > 0 && (
+                <div className="mt-4">
+                  <h4 className="font-medium text-sm mb-2">Recent Scrape Jobs</h4>
+                  <div className="space-y-2">
+                    {scrapeJobs.slice(0, 5).map((job) => (
+                      <div key={job.id} className="flex items-center justify-between p-2 bg-muted/50 rounded text-xs">
+                        <div className="flex items-center gap-2">
+                          <Badge 
+                            variant={job.status === 'completed' ? 'default' : job.status === 'failed' ? 'destructive' : 'secondary'}
+                            className="text-xs"
+                          >
+                            {job.status}
+                          </Badge>
+                          <span>{new Date(job.created_at).toLocaleString()}</span>
+                        </div>
+                        <span className="text-muted-foreground">
+                          Found: {job.articles_found} | Saved: {job.articles_saved}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Search Articles Section */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Globe className="h-5 w-5" />
-                Worldwide & Local Content Discovery
+                <Search className="h-5 w-5" />
+                Search Articles
               </CardTitle>
               <CardDescription>
-                Search and scrape content from licensing, co-branding, and IP monetization sources globally
+                Find and filter scraped and AI-generated content
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Search Controls */}
-              <div className="flex flex-wrap gap-4">
-                <div className="flex-1 min-w-[300px]">
+              <div className="flex flex-wrap gap-3">
+                <div className="flex-1 min-w-[250px]">
                   <Input
-                    placeholder="Search for licensing news, co-branding deals, IP trends..."
+                    placeholder="Search articles..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full"
                   />
                 </div>
                 <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                  <SelectTrigger className="w-[150px]">
+                  <SelectTrigger className="w-[130px]">
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -308,7 +546,7 @@ const AdminContentMagazine: React.FC = () => {
                   </SelectContent>
                 </Select>
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-[150px]">
+                  <SelectTrigger className="w-[130px]">
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -318,13 +556,9 @@ const AdminContentMagazine: React.FC = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button onClick={handleSearch} disabled={articlesLoading}>
+                <Button onClick={handleSearch} disabled={articlesLoading} size="default">
                   {articlesLoading ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Search className="h-4 w-4 mr-2" />}
                   Search
-                </Button>
-                <Button onClick={handleScrape} disabled={triggerScrape.isPending} variant="outline">
-                  {triggerScrape.isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                  Scrape Sources
                 </Button>
               </div>
 
