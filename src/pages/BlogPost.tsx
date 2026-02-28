@@ -1,15 +1,15 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { 
-  Heart, Share, MessageSquare, ArrowLeft, 
+  Heart, Share, ArrowLeft, 
   Facebook, Twitter, Linkedin, Copy, Check, Eye, Calendar, Tag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/components/ui/use-toast";
 import Navbar from "@/components/Navbar";
@@ -26,11 +26,9 @@ const BlogPost = () => {
   const [likeCount, setLikeCount] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  // Fetch single article by slug or id
   const { data: article, isLoading } = useQuery({
     queryKey: ['blog-post', slug],
     queryFn: async () => {
-      // Try by slug first, then by id
       let { data, error } = await supabase
         .from('content_articles')
         .select('*')
@@ -55,7 +53,6 @@ const BlogPost = () => {
     enabled: !!slug,
   });
 
-  // Fetch recent articles for sidebar
   const { data: recentArticles } = useContentArticles({ status: 'published' });
 
   useEffect(() => {
@@ -77,6 +74,8 @@ const BlogPost = () => {
   const relatedArticles = recentArticles
     ?.filter(a => a.id !== article?.id)
     .slice(0, 3) || [];
+
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
 
   if (isLoading) {
     return (
@@ -110,23 +109,79 @@ const BlogPost = () => {
     );
   }
 
+  const metaDescription = article.summary || (article.content || "").replace(/<[^>]+>/g, "").substring(0, 155);
+
   return (
     <div className="min-h-screen flex flex-col">
+      <Helmet>
+        <title>{article.title} | Incipit Global Magazine</title>
+        <meta name="description" content={metaDescription} />
+        <meta property="og:title" content={article.title} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={pageUrl} />
+        {article.featured_image_url && (
+          <meta property="og:image" content={article.featured_image_url} />
+        )}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={article.title} />
+        <meta name="twitter:description" content={metaDescription} />
+        {article.featured_image_url && (
+          <meta name="twitter:image" content={article.featured_image_url} />
+        )}
+        <link rel="canonical" href={pageUrl} />
+        {article.published_at && (
+          <meta property="article:published_time" content={article.published_at} />
+        )}
+        {article.categories?.map((cat, i) => (
+          <meta key={i} property="article:tag" content={cat} />
+        ))}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: article.title,
+            description: metaDescription,
+            image: article.featured_image_url || undefined,
+            datePublished: article.published_at,
+            author: {
+              "@type": "Person",
+              name: article.author_name || "Editorial Team",
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Incipit Global Magazine",
+            },
+          })}
+        </script>
+      </Helmet>
+
       <Navbar />
       
       <main className="flex-grow pt-24">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <article className="container mx-auto px-4 max-w-4xl">
           {/* Breadcrumb */}
-          <div className="flex items-center text-sm text-muted-foreground mb-6">
+          <nav className="flex items-center text-sm text-muted-foreground mb-6">
             <Link to="/blog">
               <Button variant="ghost" size="sm" className="flex items-center gap-1 p-0 hover:bg-transparent">
                 <ArrowLeft className="h-4 w-4" /> Back to Magazine
               </Button>
             </Link>
-          </div>
+          </nav>
           
+          {/* Hero image */}
+          {article.featured_image_url && (
+            <div className="rounded-xl overflow-hidden mb-8">
+              <img
+                src={article.featured_image_url}
+                alt={article.title}
+                className="w-full object-cover max-h-[500px]"
+              />
+            </div>
+          )}
+
           {/* Article header */}
-          <div className="mb-8">
+          <header className="mb-8">
             <div className="flex items-center gap-2 flex-wrap mb-4">
               {article.categories?.map(cat => (
                 <Badge key={cat} variant="secondary">{cat}</Badge>
@@ -136,7 +191,7 @@ const BlogPost = () => {
             <h1 className="text-3xl md:text-4xl font-bold mb-4">{article.title}</h1>
             
             {article.summary && (
-              <p className="text-lg text-muted-foreground mb-6">{article.summary}</p>
+              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">{article.summary}</p>
             )}
             
             <div className="flex items-center justify-between flex-wrap gap-4">
@@ -154,21 +209,10 @@ const BlogPost = () => {
                 </div>
               </div>
             </div>
-          </div>
-          
-          {/* Hero image */}
-          {article.featured_image_url && (
-            <div className="rounded-xl overflow-hidden mb-8">
-              <img
-                src={article.featured_image_url}
-                alt={article.title}
-                className="w-full object-cover max-h-[500px]"
-              />
-            </div>
-          )}
+          </header>
           
           {/* Article content */}
-          <div 
+          <section
             className="prose prose-lg max-w-none mb-12 dark:prose-invert"
             dangerouslySetInnerHTML={{ __html: article.content || '' }}
           />
@@ -203,14 +247,20 @@ const BlogPost = () => {
               </PopoverTrigger>
               <PopoverContent className="w-auto p-2">
                 <div className="flex gap-2 p-1">
-                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2">
-                    <Facebook className="h-4 w-4 text-blue-600" />
+                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2" asChild>
+                    <a href={`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer">
+                      <Facebook className="h-4 w-4 text-blue-600" />
+                    </a>
                   </Button>
-                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2">
-                    <Twitter className="h-4 w-4 text-blue-400" />
+                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2" asChild>
+                    <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(article.title)}`} target="_blank" rel="noopener noreferrer">
+                      <Twitter className="h-4 w-4 text-blue-400" />
+                    </a>
                   </Button>
-                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2">
-                    <Linkedin className="h-4 w-4 text-blue-700" />
+                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2" asChild>
+                    <a href={`https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer">
+                      <Linkedin className="h-4 w-4 text-blue-700" />
+                    </a>
                   </Button>
                   <Button variant="outline" size="icon" className="rounded-full h-9 w-9 p-2" onClick={copyToClipboard}>
                     {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
@@ -222,7 +272,7 @@ const BlogPost = () => {
           
           {/* Related Articles */}
           {relatedArticles.length > 0 && (
-            <div className="mt-12 pt-8 border-t">
+            <section className="mt-12 pt-8 border-t">
               <h3 className="text-2xl font-bold mb-6">More Articles</h3>
               <div className="grid md:grid-cols-3 gap-6">
                 {relatedArticles.map(related => (
@@ -253,9 +303,9 @@ const BlogPost = () => {
                   </Link>
                 ))}
               </div>
-            </div>
+            </section>
           )}
-        </div>
+        </article>
       </main>
       
       <Footer />
