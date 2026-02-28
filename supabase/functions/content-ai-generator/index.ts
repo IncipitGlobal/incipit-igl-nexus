@@ -10,6 +10,7 @@ interface GenerateRequest {
   prompt: string;
   category?: string;
   title?: string;
+  generateImage?: boolean;
 }
 
 serve(async (req) => {
@@ -35,10 +36,48 @@ serve(async (req) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) throw new Error("Unauthorized");
 
-    const { prompt, category, title } = (await req.json()) as GenerateRequest;
+    const { prompt, category, title, generateImage } = (await req.json()) as GenerateRequest;
 
     if (!prompt) {
       throw new Error("Prompt is required");
+    }
+
+    // Handle image generation request
+    if (generateImage) {
+      const imageResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash-image",
+          messages: [
+            {
+              role: "user",
+              content: `Generate a professional, high-quality hero image for a magazine article titled: "${title || prompt}". Category: ${category || "Business & Licensing"}. Style: modern, editorial, professional photography feel. No text in the image.`,
+            },
+          ],
+          modalities: ["image", "text"],
+        }),
+      });
+
+      if (imageResponse.ok) {
+        const imageData = await imageResponse.json();
+        const imageUrl = imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        if (imageUrl) {
+          return new Response(
+            JSON.stringify({ success: true, imageUrl }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+      }
+
+      // Fallback placeholder
+      return new Response(
+        JSON.stringify({ success: true, imageUrl: null }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Use Lovable AI Gateway for content generation
@@ -68,7 +107,7 @@ Please write a comprehensive article (approximately 500-800 words) about this to
 
 Format the article with clear paragraph breaks.`;
 
-    const aiResponse = await fetch("https://ai.lovable.dev/api/chat", {
+    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -97,7 +136,7 @@ Format the article with clear paragraph breaks.`;
     // Generate a title if not provided
     let generatedTitle = title;
     if (!generatedTitle) {
-      const titleResponse = await fetch("https://ai.lovable.dev/api/chat", {
+      const titleResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -121,7 +160,7 @@ Format the article with clear paragraph breaks.`;
     }
 
     // Generate a summary
-    const summaryResponse = await fetch("https://ai.lovable.dev/api/chat", {
+    const summaryResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -872,7 +872,7 @@ const AdminContentMagazine: React.FC = () => {
                           <Button size="icon" variant="ghost" onClick={() => setPreviewContent(item)}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="ghost">
+                          <Button size="icon" variant="ghost" onClick={() => { setEditingArticle(item); setIsEditorOpen(true); }}>
                             <Edit3 className="h-4 w-4" />
                           </Button>
                           {item.status !== 'published' && (
