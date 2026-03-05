@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import DOMPurify from "dompurify";
 import { Helmet } from "react-helmet-async";
@@ -30,6 +30,8 @@ const BlogPost = () => {
   const [likeCount, setLikeCount] = useState(0);
   const [copied, setCopied] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const viewTracked = useRef(false);
 
   const { data: article, isLoading } = useQuery({
     queryKey: ['blog-post', slug],
@@ -60,6 +62,33 @@ const BlogPost = () => {
 
   const { data: allArticles } = useContentArticles({ status: 'published' });
 
+  // Track page view
+  useEffect(() => {
+    if (article && !viewTracked.current) {
+      viewTracked.current = true;
+      
+      // Insert analytics event
+      supabase.from('content_analytics').insert({
+        article_id: article.id,
+        event_type: 'view',
+        device_type: /Mobi/.test(navigator.userAgent) ? 'mobile' : 'desktop',
+        referrer: document.referrer || null,
+        session_id: sessionStorage.getItem('session_id') || crypto.randomUUID(),
+      }).then(() => {
+        // Increment view_count on the article
+        supabase.from('content_articles')
+          .update({ view_count: (article.view_count || 0) + 1 })
+          .eq('id', article.id)
+          .then(() => {});
+      });
+
+      // Ensure session_id persists
+      if (!sessionStorage.getItem('session_id')) {
+        sessionStorage.setItem('session_id', crypto.randomUUID());
+      }
+    }
+  }, [article]);
+
   useEffect(() => {
     if (article) setLikeCount(article.share_count || 0);
   }, [article]);
@@ -76,11 +105,30 @@ const BlogPost = () => {
     toast({ title: "Link copied", description: "Article link has been copied to clipboard." });
   };
 
-  const handleNewsletterSignup = (e: React.FormEvent) => {
+  const handleNewsletterSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newsletterEmail) return;
-    toast({ title: "Subscribed!", description: "You've been added to our newsletter." });
-    setNewsletterEmail("");
+    setIsSubscribing(true);
+    try {
+      const { error } = await supabase.from('newsletter_subscribers').insert({
+        email: newsletterEmail,
+        source: 'blog_post',
+      });
+      if (error) {
+        if (error.code === '23505') {
+          toast({ title: "Already subscribed!", description: "This email is already on our mailing list." });
+        } else {
+          throw error;
+        }
+      } else {
+        toast({ title: "Subscribed!", description: "You've been added to our newsletter." });
+      }
+      setNewsletterEmail("");
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to subscribe. Please try again.", variant: "destructive" });
+    } finally {
+      setIsSubscribing(false);
+    }
   };
 
   // Derive sections from all articles
@@ -101,7 +149,6 @@ const BlogPost = () => {
 
   // Render markdown-like content properly
   const renderContent = (content: string) => {
-    // Convert markdown headings and bold to HTML
     let html = content
       .replace(/### (.*?)(\n|$)/g, '<h3 class="text-xl font-bold mt-8 mb-3 text-foreground">$1</h3>')
       .replace(/## (.*?)(\n|$)/g, '<h2 class="text-2xl font-bold mt-10 mb-4 text-foreground">$1</h2>')
@@ -109,10 +156,8 @@ const BlogPost = () => {
       .replace(/\* \*\*(.*?)\*\*/g, '<li class="ml-4 mb-2"><strong>$1</strong>')
       .replace(/^\* (.*?)$/gm, '<li class="ml-4 mb-2">$1</li>');
     
-    // Wrap consecutive <li> in <ul>
     html = html.replace(/((?:<li[^>]*>.*?<\/li>\s*)+)/g, '<ul class="list-disc pl-6 my-4 space-y-1">$1</ul>');
     
-    // Convert remaining newlines to paragraphs
     html = html.split('\n\n').map(p => {
       if (p.startsWith('<h') || p.startsWith('<ul')) return p;
       if (p.trim()) return `<p class="mb-4 leading-relaxed">${p.trim()}</p>`;
@@ -159,23 +204,41 @@ const BlogPost = () => {
 
   const metaDescription = article.summary || (article.content || "").replace(/<[^>]+>/g, "").substring(0, 155);
   const readTime = Math.max(1, Math.ceil((article.content?.split(' ').length || 0) / 200));
+  const keywords = [...(article.categories || []), ...(article.tags || [])].join(', ');
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
         <title>{article.title} | Incipit Global Magazine</title>
         <meta name="description" content={metaDescription} />
+        <meta name="keywords" content={keywords} />
+        <meta name="author" content={article.author_name || "Incipit Global Magazine"} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        
+        {/* Open Graph */}
         <meta property="og:title" content={article.title} />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={pageUrl} />
+        <meta property="og:site_name" content="Incipit Global Magazine" />
+        <meta property="og:locale" content="en_US" />
         {article.featured_image_url && <meta property="og:image" content={article.featured_image_url} />}
+        {article.featured_image_url && <meta property="og:image:alt" content={article.title} />}
+        {article.published_at && <meta property="article:published_time" content={article.published_at} />}
+        {article.updated_at && <meta property="article:modified_time" content={article.updated_at} />}
+        {article.categories?.map(cat => <meta key={cat} property="article:section" content={cat} />)}
+        {article.tags?.map(tag => <meta key={tag} property="article:tag" content={tag} />)}
+        
+        {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={article.title} />
         <meta name="twitter:description" content={metaDescription} />
         {article.featured_image_url && <meta name="twitter:image" content={article.featured_image_url} />}
+        {article.featured_image_url && <meta name="twitter:image:alt" content={article.title} />}
+        
         <link rel="canonical" href={pageUrl} />
-        {article.published_at && <meta property="article:published_time" content={article.published_at} />}
+        
+        {/* JSON-LD Structured Data */}
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -184,8 +247,37 @@ const BlogPost = () => {
             description: metaDescription,
             image: article.featured_image_url || undefined,
             datePublished: article.published_at,
-            author: { "@type": "Organization", name: "Incipit Global Magazine" },
-            publisher: { "@type": "Organization", name: "Incipit Global Magazine" },
+            dateModified: article.updated_at,
+            author: {
+              "@type": "Organization",
+              name: article.author_name || "Incipit Global Magazine",
+              url: "https://incipit-igl-nexus.lovable.app",
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Incipit Global Magazine",
+              url: "https://incipit-igl-nexus.lovable.app",
+            },
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": pageUrl,
+            },
+            keywords: keywords,
+            articleSection: article.categories?.[0],
+            wordCount: article.content?.split(' ').length || 0,
+          })}
+        </script>
+
+        {/* BreadcrumbList JSON-LD */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://incipit-igl-nexus.lovable.app" },
+              { "@type": "ListItem", position: 2, name: "Magazine", item: "https://incipit-igl-nexus.lovable.app/blog" },
+              { "@type": "ListItem", position: 3, name: article.title },
+            ],
           })}
         </script>
       </Helmet>
@@ -198,7 +290,7 @@ const BlogPost = () => {
             {/* Main Article */}
             <article className="lg:col-span-8">
               {/* Breadcrumb */}
-              <nav className="flex items-center text-sm text-muted-foreground mb-6">
+              <nav className="flex items-center text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
                 <Link to="/blog">
                   <Button variant="ghost" size="sm" className="flex items-center gap-1 p-0 hover:bg-transparent">
                     <ArrowLeft className="h-4 w-4" /> Back to Magazine
@@ -213,9 +305,6 @@ const BlogPost = () => {
                 ))}
                 <Badge variant="outline" className="gap-1">
                   <Clock className="h-3 w-3" /> {readTime} min read
-                </Badge>
-                <Badge variant="outline" className="gap-1 text-green-600 border-green-200 bg-green-50">
-                  <Sparkles className="h-3 w-3" /> New
                 </Badge>
               </div>
               
@@ -251,21 +340,21 @@ const BlogPost = () => {
                   <PopoverContent className="w-auto p-2">
                     <div className="flex gap-2 p-1">
                       <Button variant="outline" size="icon" className="rounded-full h-9 w-9" asChild>
-                        <a href={`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
                           <Facebook className="h-4 w-4" />
                         </a>
                       </Button>
                       <Button variant="outline" size="icon" className="rounded-full h-9 w-9" asChild>
-                        <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(article.title)}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(article.title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter">
                           <Twitter className="h-4 w-4" />
                         </a>
                       </Button>
                       <Button variant="outline" size="icon" className="rounded-full h-9 w-9" asChild>
-                        <a href={`https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">
                           <Linkedin className="h-4 w-4" />
                         </a>
                       </Button>
-                      <Button variant="outline" size="icon" className="rounded-full h-9 w-9" onClick={copyToClipboard}>
+                      <Button variant="outline" size="icon" className="rounded-full h-9 w-9" onClick={copyToClipboard} aria-label="Copy link">
                         {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
@@ -275,13 +364,15 @@ const BlogPost = () => {
 
               {/* Hero image */}
               {article.featured_image_url && (
-                <div className="rounded-xl overflow-hidden mb-8">
+                <figure className="rounded-xl overflow-hidden mb-8">
                   <img
                     src={article.featured_image_url}
-                    alt={article.title}
+                    alt={`Hero image for: ${article.title}`}
                     className="w-full object-cover max-h-[500px]"
+                    loading="eager"
                   />
-                </div>
+                  <figcaption className="sr-only">{article.title}</figcaption>
+                </figure>
               )}
               
               {/* Article content */}
@@ -308,6 +399,7 @@ const BlogPost = () => {
                   <button 
                     onClick={() => { setLiked(!liked); setLikeCount(l => liked ? l - 1 : l + 1); }}
                     className="flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors"
+                    aria-label={liked ? "Unlike article" : "Like article"}
                   >
                     <Heart className={`h-5 w-5 ${liked ? 'fill-primary text-primary' : ''}`} />
                     <span>{likeCount}</span>
@@ -335,8 +427,12 @@ const BlogPost = () => {
                     value={newsletterEmail}
                     onChange={e => setNewsletterEmail(e.target.value)}
                     className="flex-1"
+                    required
+                    aria-label="Newsletter email"
                   />
-                  <Button type="submit">Subscribe</Button>
+                  <Button type="submit" disabled={isSubscribing}>
+                    {isSubscribing ? "Subscribing..." : "Subscribe"}
+                  </Button>
                 </form>
               </div>
 
@@ -353,8 +449,8 @@ const BlogPost = () => {
                       >
                         <div className="aspect-video overflow-hidden">
                           <img 
-                            src={related.featured_image_url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400&q=80"}
-                            alt={related.title}
+                            src={related.featured_image_url || "/placeholder.svg"}
+                            alt={`Related article: ${related.title}`}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             loading="lazy"
                           />
@@ -384,7 +480,7 @@ const BlogPost = () => {
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">{a.title}</h4>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                          <Eye className="h-3 w-3" /> {a.view_count} views
+                          <Eye className="h-3 w-3" /> {a.view_count}
                         </p>
                       </div>
                     </Link>
@@ -402,30 +498,20 @@ const BlogPost = () => {
                 </h3>
                 <div className="space-y-3">
                   {latestArticles.map(a => (
-                    <Link key={a.id} to={`/blog/${a.slug || a.id}`} className="block group">
-                      <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">{a.title}</h4>
-                      <p className="text-xs text-muted-foreground mt-1">{formatDate(a.published_at)}</p>
+                    <Link key={a.id} to={`/blog/${a.slug || a.id}`} className="flex items-start gap-3 group">
+                      {a.featured_image_url && (
+                        <img src={a.featured_image_url} alt={a.title} className="w-14 h-14 rounded-lg object-cover flex-shrink-0" loading="lazy" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">{a.title}</h4>
+                        <p className="text-xs text-muted-foreground mt-1">{formatDate(a.published_at)}</p>
+                      </div>
                     </Link>
                   ))}
                   {latestArticles.length === 0 && (
                     <p className="text-sm text-muted-foreground">No articles yet.</p>
                   )}
                 </div>
-              </div>
-
-              {/* Newsletter Sidebar */}
-              <div className="bg-primary/5 border border-primary/20 rounded-xl p-5">
-                <h3 className="font-bold text-lg mb-2 text-foreground">Stay Updated</h3>
-                <p className="text-sm text-muted-foreground mb-4">Weekly insights on brand licensing & IP.</p>
-                <form onSubmit={handleNewsletterSignup} className="space-y-2">
-                  <Input 
-                    type="email" 
-                    placeholder="your@email.com" 
-                    value={newsletterEmail}
-                    onChange={e => setNewsletterEmail(e.target.value)}
-                  />
-                  <Button type="submit" className="w-full" size="sm">Subscribe</Button>
-                </form>
               </div>
             </aside>
           </div>
