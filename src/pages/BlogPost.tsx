@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import DOMPurify from "dompurify";
 import { Helmet } from "react-helmet-async";
 import { 
   Heart, Share, ArrowLeft, 
@@ -118,7 +119,10 @@ const BlogPost = () => {
       return '';
     }).join('');
 
-    return html;
+    return DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br', 'span', 'blockquote', 'code', 'pre', 'img'],
+      ALLOWED_ATTR: ['class', 'href', 'target', 'rel', 'src', 'alt', 'title'],
+    });
   };
 
   if (isLoading) {
