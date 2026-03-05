@@ -124,24 +124,32 @@ export const useCreateArticle = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (article: Partial<ContentArticle>) => {
+    mutationFn: async (article: Partial<ContentArticle> & { featured_image_url?: string | null }) => {
       const { data: session } = await supabase.auth.getSession();
       if (!session.session) throw new Error('Not authenticated');
 
+      const insertData: Record<string, unknown> = {
+        title: article.title || 'Untitled',
+        content: article.content,
+        summary: article.summary,
+        categories: article.categories || [],
+        tags: article.tags || [],
+        status: article.status || 'draft',
+        is_ai_generated: article.is_ai_generated || false,
+        ai_prompt: article.ai_prompt,
+        author_id: session.session.user.id,
+        author_name: session.session.user.user_metadata?.first_name || 'Admin',
+      };
+      if (article.featured_image_url !== undefined) {
+        insertData.featured_image_url = article.featured_image_url;
+      }
+      if (article.status === 'published') {
+        insertData.published_at = new Date().toISOString();
+      }
+
       const { data, error } = await supabase
         .from('content_articles')
-        .insert({
-          title: article.title || 'Untitled',
-          content: article.content,
-          summary: article.summary,
-          categories: article.categories || [],
-          tags: article.tags || [],
-          status: article.status || 'draft',
-          is_ai_generated: article.is_ai_generated || false,
-          ai_prompt: article.ai_prompt,
-          author_id: session.session.user.id,
-          author_name: session.session.user.user_metadata?.first_name || 'Admin',
-        })
+        .insert(insertData as any)
         .select()
         .single();
 

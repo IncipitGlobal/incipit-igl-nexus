@@ -86,7 +86,7 @@ const Blog = () => {
               <Link to={`/blog/${featuredPost.slug || featuredPost.id}`} className="block rounded-xl overflow-hidden shadow-lg relative group">
                 <div className="relative">
                   <img 
-                    src={featuredPost.featured_image_url || "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&q=80"} 
+                    src={featuredPost.featured_image_url || "/placeholder.svg"} 
                     alt={featuredPost.title} 
                     className="w-full h-[380px] object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -190,8 +190,8 @@ const Blog = () => {
                       <Link to={`/blog/${post.slug || post.id}`} className="block">
                         <div className="h-44 overflow-hidden relative">
                           <img 
-                            src={post.featured_image_url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800&q=80"} 
-                            alt={post.title} 
+                            src={post.featured_image_url || "/placeholder.svg"} 
+                            alt={post.title}
                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                             loading="lazy"
                           />
