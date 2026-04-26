@@ -101,6 +101,59 @@ export type Database = {
         }
         Relationships: []
       }
+      article_audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          article_id: string
+          created_at: string
+          effective_published_at: string | null
+          id: string
+          metadata: Json | null
+          new_status: string | null
+          notes: string | null
+          previous_status: string | null
+          scheduled_at: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          article_id: string
+          created_at?: string
+          effective_published_at?: string | null
+          id?: string
+          metadata?: Json | null
+          new_status?: string | null
+          notes?: string | null
+          previous_status?: string | null
+          scheduled_at?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          article_id?: string
+          created_at?: string
+          effective_published_at?: string | null
+          id?: string
+          metadata?: Json | null
+          new_status?: string | null
+          notes?: string | null
+          previous_status?: string | null
+          scheduled_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_audit_log_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "content_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       automation_rules: {
         Row: {
           action_config: Json
@@ -242,6 +295,9 @@ export type Database = {
           created_at: string
           featured_image_url: string | null
           id: string
+          image_height: number | null
+          image_mime_type: string | null
+          image_width: number | null
           is_ai_generated: boolean | null
           metadata: Json | null
           original_url: string | null
@@ -266,6 +322,9 @@ export type Database = {
           created_at?: string
           featured_image_url?: string | null
           id?: string
+          image_height?: number | null
+          image_mime_type?: string | null
+          image_width?: number | null
           is_ai_generated?: boolean | null
           metadata?: Json | null
           original_url?: string | null
@@ -290,6 +349,9 @@ export type Database = {
           created_at?: string
           featured_image_url?: string | null
           id?: string
+          image_height?: number | null
+          image_mime_type?: string | null
+          image_width?: number | null
           is_ai_generated?: boolean | null
           metadata?: Json | null
           original_url?: string | null
@@ -1187,6 +1249,19 @@ export type Database = {
       increment_article_view: {
         Args: { p_article_id: string }
         Returns: number
+      }
+      log_article_audit: {
+        Args: {
+          p_action: string
+          p_article_id: string
+          p_effective_published_at?: string
+          p_metadata?: Json
+          p_new_status?: string
+          p_notes?: string
+          p_previous_status?: string
+          p_scheduled_at?: string
+        }
+        Returns: string
       }
       publish_scheduled_articles: { Args: never; Returns: number }
     }
