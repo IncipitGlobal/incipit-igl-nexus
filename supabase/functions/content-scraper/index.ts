@@ -248,7 +248,7 @@ async function scrapeHTML(url: string, sourceName: string): Promise<ScrapedArtic
   const articleElements = doc.querySelectorAll("article, .post, .article, .entry, [class*='article'], [class*='post-item']");
 
   for (const node of Array.from(articleElements).slice(0, 10)) {
-    const el = node as unknown as Element;
+    const el = node as any;
     const titleEl = el.querySelector("h1, h2, h3, .title, [class*='title']");
     const linkEl = el.querySelector("a[href]");
     const summaryEl = el.querySelector("p, .excerpt, .summary, [class*='excerpt']");
@@ -276,7 +276,7 @@ async function scrapeHTML(url: string, sourceName: string): Promise<ScrapedArtic
   if (articles.length === 0) {
     const headings = doc.querySelectorAll("h2 a, h3 a");
     for (const node of Array.from(headings).slice(0, 10)) {
-      const h = node as unknown as Element;
+      const h = node as any;
       const title = h.textContent?.trim();
       let href = h.getAttribute("href");
       if (href && !href.startsWith("http")) {

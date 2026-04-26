@@ -217,9 +217,9 @@ Format the article with clear paragraph breaks.`;
       summary = summaryData.choices?.[0]?.message?.content?.trim() || "";
     }
 
-    // Save the article to the database
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-    
+    // Save the article to the database (adminClient already created above)
+
+
     const { data: article, error: insertError } = await adminClient
       .from("content_articles")
       .insert({
