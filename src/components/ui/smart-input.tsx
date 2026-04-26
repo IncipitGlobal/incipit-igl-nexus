@@ -42,7 +42,7 @@ const SmartInput: React.FC<SmartInputProps> = ({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const typingTimeout = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const { 
     fieldProps, 
