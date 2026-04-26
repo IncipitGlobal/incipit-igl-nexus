@@ -220,6 +220,7 @@ const App = () => (
                 <Route path="igl-management" element={<AdminIGLManagement />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="content-magazine" element={<AdminContentMagazine />} />
+                <Route path="content-audit-log" element={<AdminContentAuditLog />} />
                 <Route path="system" element={<AdminSystem />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
