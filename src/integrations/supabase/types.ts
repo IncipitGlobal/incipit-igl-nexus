@@ -246,6 +246,7 @@ export type Database = {
           metadata: Json | null
           original_url: string | null
           published_at: string | null
+          scheduled_at: string | null
           share_count: number | null
           slug: string | null
           source_id: string | null
@@ -269,6 +270,7 @@ export type Database = {
           metadata?: Json | null
           original_url?: string | null
           published_at?: string | null
+          scheduled_at?: string | null
           share_count?: number | null
           slug?: string | null
           source_id?: string | null
@@ -292,6 +294,7 @@ export type Database = {
           metadata?: Json | null
           original_url?: string | null
           published_at?: string | null
+          scheduled_at?: string | null
           share_count?: number | null
           slug?: string | null
           source_id?: string | null
@@ -1181,6 +1184,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_article_view: {
+        Args: { p_article_id: string }
+        Returns: number
+      }
+      publish_scheduled_articles: { Args: never; Returns: number }
     }
     Enums: {
       app_role:
@@ -1198,6 +1206,7 @@ export type Database = {
         | "published"
         | "archived"
         | "rejected"
+        | "scheduled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1341,6 +1350,7 @@ export const Constants = {
         "published",
         "archived",
         "rejected",
+        "scheduled",
       ],
     },
   },
