@@ -113,7 +113,7 @@ serve(async (req) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) throw new Error("Unauthorized");
 
-    const { prompt, category, title, generateImage } = (await req.json()) as GenerateRequest;
+    const { prompt, category, title, generateImage, articleId } = (await req.json()) as GenerateRequest;
 
     if (!prompt) {
       throw new Error("Prompt is required");
@@ -147,7 +147,6 @@ serve(async (req) => {
           imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
 
         if (dataUrl && dataUrl.startsWith("data:")) {
-          // Parse "data:image/png;base64,XXXX"
           const match = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
           if (match) {
             const mimeType = match[1];
@@ -169,15 +168,38 @@ serve(async (req) => {
                 .from("content-images")
                 .getPublicUrl(filename);
 
+              const dims = getImageDimensions(binary, mimeType);
+              const width = dims?.width ?? null;
+              const height = dims?.height ?? null;
+
+              // Persist meta on the article if we have one
+              if (articleId) {
+                await adminClient
+                  .from("content_articles")
+                  .update({
+                    featured_image_url: pub.publicUrl,
+                    image_width: width,
+                    image_height: height,
+                    image_mime_type: mimeType,
+                  })
+                  .eq("id", articleId);
+              }
+
               return new Response(
-                JSON.stringify({ success: true, imageUrl: pub.publicUrl }),
+                JSON.stringify({
+                  success: true,
+                  imageUrl: pub.publicUrl,
+                  width,
+                  height,
+                  mimeType,
+                  byteSize: binary.byteLength,
+                }),
                 { headers: { ...corsHeaders, "Content-Type": "application/json" } }
               );
             }
             console.error("Storage upload failed:", uploadError);
           }
         } else if (dataUrl) {
-          // Already an https URL
           return new Response(
             JSON.stringify({ success: true, imageUrl: dataUrl }),
             { headers: { ...corsHeaders, "Content-Type": "application/json" } }
