@@ -70,6 +70,7 @@ import AdminIGLManagement from "./pages/admin/AdminIGLManagement";
 import AdminMissions from "./pages/admin/AdminMissions";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminContentMagazine from "./pages/admin/AdminContentMagazine";
+import AdminContentAuditLog from "./pages/admin/AdminContentAuditLog";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
