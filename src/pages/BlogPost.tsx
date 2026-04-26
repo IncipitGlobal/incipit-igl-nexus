@@ -207,6 +207,13 @@ const BlogPost = () => {
   const readTime = Math.max(1, Math.ceil((article.content?.split(' ').length || 0) / 200));
   const keywords = [...(article.categories || []), ...(article.tags || [])].join(', ');
 
+  // Ensure OG/Twitter images are absolute HTTPS URLs (social crawlers reject relative paths/data URIs)
+  const rawImage = (article as any).featured_image_url as string | undefined;
+  const ogImage = rawImage && /^https:\/\//i.test(rawImage) ? rawImage : undefined;
+  const ogImageWidth = (article as any).image_width as number | undefined;
+  const ogImageHeight = (article as any).image_height as number | undefined;
+  const ogImageMime = (article as any).image_mime_type as string | undefined;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
@@ -223,19 +230,23 @@ const BlogPost = () => {
         <meta property="og:url" content={pageUrl} />
         <meta property="og:site_name" content="Incipit Global Magazine" />
         <meta property="og:locale" content="en_US" />
-        {article.featured_image_url && <meta property="og:image" content={article.featured_image_url} />}
-        {article.featured_image_url && <meta property="og:image:alt" content={article.title} />}
+        {ogImage && <meta property="og:image" content={ogImage} />}
+        {ogImage && <meta property="og:image:secure_url" content={ogImage} />}
+        {ogImage && <meta property="og:image:alt" content={article.title} />}
+        {ogImage && ogImageMime && <meta property="og:image:type" content={ogImageMime} />}
+        {ogImage && ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+        {ogImage && ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
         {article.published_at && <meta property="article:published_time" content={article.published_at} />}
         {article.updated_at && <meta property="article:modified_time" content={article.updated_at} />}
         {article.categories?.map(cat => <meta key={cat} property="article:section" content={cat} />)}
         {article.tags?.map(tag => <meta key={tag} property="article:tag" content={tag} />)}
         
         {/* Twitter Card */}
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={article.title} />
         <meta name="twitter:description" content={metaDescription} />
-        {article.featured_image_url && <meta name="twitter:image" content={article.featured_image_url} />}
-        {article.featured_image_url && <meta name="twitter:image:alt" content={article.title} />}
+        {ogImage && <meta name="twitter:image" content={ogImage} />}
+        {ogImage && <meta name="twitter:image:alt" content={article.title} />}
         
         <link rel="canonical" href={pageUrl} />
         
@@ -246,7 +257,11 @@ const BlogPost = () => {
             "@type": "Article",
             headline: article.title,
             description: metaDescription,
-            image: article.featured_image_url || undefined,
+            image: ogImage
+              ? (ogImageWidth && ogImageHeight
+                  ? [{ "@type": "ImageObject", url: ogImage, width: ogImageWidth, height: ogImageHeight }]
+                  : [ogImage])
+              : undefined,
             datePublished: article.published_at,
             dateModified: article.updated_at,
             author: {
