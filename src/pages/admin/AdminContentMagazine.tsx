@@ -227,7 +227,7 @@ const AdminContentMagazine: React.FC = () => {
         status: 'draft',
         featured_image_url: draftContent.featured_image_url || null,
       } as any);
-      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '' });
+      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '', scheduled_at: '' });
     } catch (error) {}
   };
 
@@ -252,7 +252,7 @@ const AdminContentMagazine: React.FC = () => {
         is_ai_generated: true,
       } as any);
       toast.success('Article published successfully!');
-      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '' });
+      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '', scheduled_at: '' });
     } catch (error) {}
   };
 
