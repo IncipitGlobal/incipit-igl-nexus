@@ -212,7 +212,7 @@ async function logArticleAudit(params: {
   notes?: string | null;
 }) {
   try {
-    await supabase.rpc('log_article_audit', {
+    await (supabase as any).rpc('log_article_audit', {
       p_article_id: params.articleId,
       p_action: params.action,
       p_previous_status: params.previousStatus ?? null,
