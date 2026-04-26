@@ -43,6 +43,7 @@ const AdminContentMagazine: React.FC = () => {
     tags: '',
     prompt: '',
     featured_image_url: '',
+    scheduled_at: '',
   });
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isGeneratingExcerpt, setIsGeneratingExcerpt] = useState(false);
