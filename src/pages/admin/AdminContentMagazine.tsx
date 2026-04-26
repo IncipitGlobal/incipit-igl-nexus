@@ -43,6 +43,7 @@ const AdminContentMagazine: React.FC = () => {
     tags: '',
     prompt: '',
     featured_image_url: '',
+    scheduled_at: '',
   });
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isGeneratingExcerpt, setIsGeneratingExcerpt] = useState(false);
@@ -226,7 +227,7 @@ const AdminContentMagazine: React.FC = () => {
         status: 'draft',
         featured_image_url: draftContent.featured_image_url || null,
       } as any);
-      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '' });
+      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '', scheduled_at: '' });
     } catch (error) {}
   };
 
@@ -251,7 +252,7 @@ const AdminContentMagazine: React.FC = () => {
         is_ai_generated: true,
       } as any);
       toast.success('Article published successfully!');
-      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '' });
+      setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '', scheduled_at: '' });
     } catch (error) {}
   };
 
@@ -714,7 +715,40 @@ const AdminContentMagazine: React.FC = () => {
                 <div className="text-sm text-muted-foreground">
                   {draftContent.title ? '✓ Title' : '○ Title'} • {draftContent.body ? '✓ Content' : '○ Content'} • {draftContent.summary ? '✓ Excerpt' : '○ Excerpt'} • {draftContent.featured_image_url ? '✓ Image' : '○ Image'}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2 items-center">
+                  <Input
+                    type="datetime-local"
+                    value={draftContent.scheduled_at}
+                    onChange={(e) => setDraftContent(prev => ({ ...prev, scheduled_at: e.target.value }))}
+                    className="w-56"
+                    placeholder="Schedule date/time"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      if (!draftContent.scheduled_at) { toast.error('Pick a date/time first'); return; }
+                      if (!draftContent.title || !draftContent.body) { toast.error('Title and content required'); return; }
+                      try {
+                        await createArticle.mutateAsync({
+                          title: draftContent.title,
+                          content: draftContent.body,
+                          summary: draftContent.summary,
+                          categories: draftContent.category ? [draftContent.category] : [],
+                          tags: draftContent.tags.split(',').map(t => t.trim()).filter(Boolean),
+                          status: 'scheduled' as any,
+                          scheduled_at: new Date(draftContent.scheduled_at).toISOString(),
+                          featured_image_url: draftContent.featured_image_url || null,
+                          is_ai_generated: true,
+                        } as any);
+                        toast.success(`Scheduled for ${new Date(draftContent.scheduled_at).toLocaleString()}`);
+                        setDraftContent({ title: '', body: '', summary: '', category: '', tags: '', prompt: '', featured_image_url: '', scheduled_at: '' });
+                      } catch {}
+                    }}
+                    disabled={createArticle.isPending || !draftContent.title || !draftContent.body}
+                  >
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Schedule
+                  </Button>
                   <Button variant="outline" onClick={handleSaveDraft} disabled={createArticle.isPending || !draftContent.title}>
                     {createArticle.isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Clock className="h-4 w-4 mr-2" />}
                     Save Draft

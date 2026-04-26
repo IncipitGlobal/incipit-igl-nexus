@@ -12,3 +12,11 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /profile
+Disallow: /wallet
+
+Sitemap: https://incipit-igl-nexus.lovable.app/sitemap.xml
+
