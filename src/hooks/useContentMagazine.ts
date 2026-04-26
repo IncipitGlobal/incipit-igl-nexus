@@ -197,23 +197,70 @@ export const useUpdateArticle = () => {
   });
 };
 
+async function logArticleAudit(params: {
+  articleId: string;
+  action:
+    | 'scheduled'
+    | 'published'
+    | 'unpublished'
+    | 'rescheduled'
+    | 'reverted_to_draft';
+  previousStatus?: string | null;
+  newStatus?: string | null;
+  effectivePublishedAt?: string | null;
+  scheduledAt?: string | null;
+  notes?: string | null;
+}) {
+  try {
+    await (supabase as any).rpc('log_article_audit', {
+      p_article_id: params.articleId,
+      p_action: params.action,
+      p_previous_status: params.previousStatus ?? null,
+      p_new_status: params.newStatus ?? null,
+      p_effective_published_at: params.effectivePublishedAt ?? null,
+      p_scheduled_at: params.scheduledAt ?? null,
+      p_notes: params.notes ?? null,
+      p_metadata: {},
+    });
+  } catch (e) {
+    console.warn('Audit log write failed (non-fatal):', e);
+  }
+}
+
 export const usePublishArticle = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: string) => {
+      // Capture previous status for the audit entry
+      const { data: prev } = await supabase
+        .from('content_articles')
+        .select('status, published_at')
+        .eq('id', id)
+        .single();
+
+      const publishedAt = new Date().toISOString();
       const { data, error } = await supabase
         .from('content_articles')
         .update({
           status: 'published' as const,
-          published_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+          published_at: publishedAt,
+          updated_at: publishedAt,
         })
         .eq('id', id)
         .select()
         .single();
 
       if (error) throw error;
+
+      await logArticleAudit({
+        articleId: id,
+        action: 'published',
+        previousStatus: prev?.status ?? null,
+        newStatus: 'published',
+        effectivePublishedAt: publishedAt,
+      });
+
       return data;
     },
     onSuccess: () => {
@@ -223,6 +270,86 @@ export const usePublishArticle = () => {
     onError: (error) => {
       toast.error(`Failed to publish article: ${error.message}`);
     },
+  });
+};
+
+export const useScheduleArticle = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, scheduledAt }: { id: string; scheduledAt: string }) => {
+      const { data: prev } = await supabase
+        .from('content_articles')
+        .select('status, scheduled_at')
+        .eq('id', id)
+        .single();
+
+      const { data, error } = await supabase
+        .from('content_articles')
+        .update({
+          status: 'scheduled' as const,
+          scheduled_at: scheduledAt,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+
+      await logArticleAudit({
+        articleId: id,
+        action: prev?.status === 'scheduled' ? 'rescheduled' : 'scheduled',
+        previousStatus: prev?.status ?? null,
+        newStatus: 'scheduled',
+        scheduledAt,
+      });
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-articles'] });
+      toast.success('Article scheduled.');
+    },
+    onError: (error) => toast.error(`Failed to schedule: ${error.message}`),
+  });
+};
+
+export const useUnpublishArticle = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, toDraft = true }: { id: string; toDraft?: boolean }) => {
+      const { data: prev } = await supabase
+        .from('content_articles')
+        .select('status, published_at')
+        .eq('id', id)
+        .single();
+
+      const newStatus = toDraft ? 'draft' : 'archived';
+      const { data, error } = await supabase
+        .from('content_articles')
+        .update({
+          status: newStatus as any,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+
+      await logArticleAudit({
+        articleId: id,
+        action: toDraft ? 'reverted_to_draft' : 'unpublished',
+        previousStatus: prev?.status ?? null,
+        newStatus,
+        effectivePublishedAt: prev?.published_at ?? null,
+      });
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-articles'] });
+      toast.success('Article unpublished.');
+    },
+    onError: (error) => toast.error(`Failed to unpublish: ${error.message}`),
   });
 };
 
