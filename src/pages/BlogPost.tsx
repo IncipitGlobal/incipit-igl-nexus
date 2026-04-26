@@ -62,30 +62,31 @@ const BlogPost = () => {
 
   const { data: allArticles } = useContentArticles({ status: 'published' });
 
-  // Track page view
+  // Track page view (atomic increment via RPC)
   useEffect(() => {
     if (article && !viewTracked.current) {
       viewTracked.current = true;
-      
-      // Insert analytics event
+
+      if (!sessionStorage.getItem('session_id')) {
+        sessionStorage.setItem('session_id', crypto.randomUUID());
+      }
+      const sessionId = sessionStorage.getItem('session_id')!;
+
+      // Atomic view counter
+      supabase.rpc('increment_article_view', { p_article_id: article.id }).then(({ error }) => {
+        if (error) console.warn('view increment failed', error);
+      });
+
+      // Analytics event log
       supabase.from('content_analytics').insert({
         article_id: article.id,
         event_type: 'view',
         device_type: /Mobi/.test(navigator.userAgent) ? 'mobile' : 'desktop',
         referrer: document.referrer || null,
-        session_id: sessionStorage.getItem('session_id') || crypto.randomUUID(),
-      }).then(() => {
-        // Increment view_count on the article
-        supabase.from('content_articles')
-          .update({ view_count: (article.view_count || 0) + 1 })
-          .eq('id', article.id)
-          .then(() => {});
+        session_id: sessionId,
+      }).then(({ error }) => {
+        if (error) console.warn('analytics insert failed', error);
       });
-
-      // Ensure session_id persists
-      if (!sessionStorage.getItem('session_id')) {
-        sessionStorage.setItem('session_id', crypto.randomUUID());
-      }
     }
   }, [article]);
 

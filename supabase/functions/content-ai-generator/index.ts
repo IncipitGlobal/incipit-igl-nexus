@@ -42,7 +42,9 @@ serve(async (req) => {
       throw new Error("Prompt is required");
     }
 
-    // Handle image generation request
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Handle image generation request — generate, then upload to Storage as HTTPS URL
     if (generateImage) {
       const imageResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
@@ -64,16 +66,48 @@ serve(async (req) => {
 
       if (imageResponse.ok) {
         const imageData = await imageResponse.json();
-        const imageUrl = imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-        if (imageUrl) {
+        const dataUrl: string | undefined =
+          imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+
+        if (dataUrl && dataUrl.startsWith("data:")) {
+          // Parse "data:image/png;base64,XXXX"
+          const match = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+          if (match) {
+            const mimeType = match[1];
+            const base64 = match[2];
+            const ext = mimeType.split("/")[1].replace("+xml", "") || "png";
+            const binary = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+            const filename = `${user.id}/${crypto.randomUUID()}.${ext}`;
+
+            const { error: uploadError } = await adminClient.storage
+              .from("content-images")
+              .upload(filename, binary, {
+                contentType: mimeType,
+                cacheControl: "31536000",
+                upsert: false,
+              });
+
+            if (!uploadError) {
+              const { data: pub } = adminClient.storage
+                .from("content-images")
+                .getPublicUrl(filename);
+
+              return new Response(
+                JSON.stringify({ success: true, imageUrl: pub.publicUrl }),
+                { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+              );
+            }
+            console.error("Storage upload failed:", uploadError);
+          }
+        } else if (dataUrl) {
+          // Already an https URL
           return new Response(
-            JSON.stringify({ success: true, imageUrl }),
+            JSON.stringify({ success: true, imageUrl: dataUrl }),
             { headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
       }
 
-      // Fallback placeholder
       return new Response(
         JSON.stringify({ success: true, imageUrl: null }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
