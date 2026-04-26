@@ -24,6 +24,7 @@ export interface ContentArticle {
   is_ai_generated: boolean;
   ai_prompt: string | null;
   published_at: string | null;
+  scheduled_at: string | null;
   view_count: number;
   share_count: number;
   created_at: string;
