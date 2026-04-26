@@ -36,23 +36,24 @@ export default function AdminContentAuditLog() {
   const { data, isLoading } = useQuery({
     queryKey: ["article-audit-log"],
     queryFn: async () => {
-      const { data: rows, error } = await supabase
-        .from("article_audit_log" as any)
+      const { data: rows, error } = await (supabase as any)
+        .from("article_audit_log")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
 
-      const ids = Array.from(new Set((rows as AuditRow[] | null)?.map((r) => r.article_id) ?? []));
-      let articles: Record<string, ArticleStub> = {};
+      const typedRows = (rows ?? []) as unknown as AuditRow[];
+      const ids = Array.from(new Set(typedRows.map((r) => r.article_id)));
+      const articles: Record<string, ArticleStub> = {};
       if (ids.length) {
         const { data: arts } = await supabase
           .from("content_articles")
           .select("id, title, slug")
           .in("id", ids);
-        (arts as ArticleStub[] | null)?.forEach((a) => (articles[a.id] = a));
+        ((arts ?? []) as unknown as ArticleStub[]).forEach((a) => (articles[a.id] = a));
       }
-      return { rows: (rows as AuditRow[]) ?? [], articles };
+      return { rows: typedRows, articles };
     },
   });
 
