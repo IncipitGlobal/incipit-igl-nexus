@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { CheckCircle2, XCircle, RefreshCw, ExternalLink } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, ExternalLink, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 
 const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
 const FUNCTIONS_BASE = `https://${PROJECT_ID}.supabase.co/functions/v1`;
@@ -194,7 +195,47 @@ function ResultPanel({ label, result, url }: { label: string; result: ProbeResul
   );
 }
 
+function ForbiddenView({ reason }: { reason: string }) {
+  // Surface a real HTTP-style 403 signal for crawlers/automation, in addition to the visual block.
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.setAttribute("http-equiv", "Status");
+    meta.setAttribute("content", "403 Forbidden");
+    document.head.appendChild(meta);
+    return () => {
+      document.head.removeChild(meta);
+    };
+  }, []);
+  return (
+    <div className="container mx-auto px-4 py-16 max-w-xl">
+      <Helmet>
+        <title>403 Forbidden — Sitemap Debug</title>
+        <meta name="robots" content="noindex,nofollow" />
+        <meta httpEquiv="Status" content="403 Forbidden" />
+      </Helmet>
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-destructive">
+            <ShieldAlert className="h-5 w-5" /> 403 — Forbidden
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <p>You do not have permission to access the sitemap & robots debug page.</p>
+          <p className="text-muted-foreground">{reason}</p>
+          <div className="pt-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/">Return home</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export default function AdminSitemapDebug() {
+  const { user, loading: authLoading, hasRole } = useMultiRoleAuth();
+
   const sitemapUrl = `${FUNCTIONS_BASE}/sitemap`;
   const robotsUrl = `${window.location.origin}/robots.txt`;
 
@@ -203,6 +244,25 @@ export default function AdminSitemapDebug() {
   const [conditional, setConditional] = useState<ProbeResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (authLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8 space-y-3">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <ForbiddenView reason="You must be signed in as an administrator to view this page." />;
+  }
+
+  if (!hasRole("admin")) {
+    return (
+      <ForbiddenView reason="This debug tool is restricted to administrators only." />
+    );
+  }
 
   const runAll = async () => {
     setLoading(true);

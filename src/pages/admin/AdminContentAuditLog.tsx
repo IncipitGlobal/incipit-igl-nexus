@@ -12,7 +12,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, Download, Bug } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ChevronDown, Download, Bug, Filter, X as XIcon } from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
@@ -66,6 +73,8 @@ const daysAgoStr = (d: number) =>
 export default function AdminContentAuditLog() {
   const [from, setFrom] = useState<string>(daysAgoStr(30));
   const [to, setTo] = useState<string>(todayStr());
+  const [fieldFilter, setFieldFilter] = useState<Set<string>>(new Set());
+  const [freqSort, setFreqSort] = useState<"count_desc" | "count_asc" | "name">("count_desc");
 
   const { data, isLoading } = useQuery({
     queryKey: ["article-audit-log", from, to],
@@ -97,8 +106,17 @@ export default function AdminContentAuditLog() {
   });
 
   const handleExportCsv = () => {
-    if (!data?.rows.length) {
-      toast.warning("No entries to export for this date range.");
+    const rowsForExport = (data?.rows ?? []).filter((r) => {
+      if (fieldFilter.size === 0) return true;
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = new Set(
+        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
+      );
+      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      return true;
+    });
+    if (!rowsForExport.length) {
+      toast.warning("No entries to export for this date range / field filter.");
       return;
     }
     const header = [
@@ -118,8 +136,8 @@ export default function AdminContentAuditLog() {
       "notes",
     ];
     const lines: string[] = [header.join(",")];
-    for (const r of data.rows) {
-      const art = data.articles[r.article_id];
+    for (const r of rowsForExport) {
+      const art = data!.articles[r.article_id];
       const meta = (r.metadata || {}) as Record<string, unknown>;
       const changed = Array.isArray(meta.changed_fields)
         ? (meta.changed_fields as string[]).join(" | ")
@@ -155,7 +173,7 @@ export default function AdminContentAuditLog() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success(`Exported ${data.rows.length} entries.`);
+    toast.success(`Exported ${rowsForExport.length} entries.`);
   };
 
   const totalChanged = useMemo(
@@ -166,6 +184,46 @@ export default function AdminContentAuditLog() {
       }, 0) ?? 0,
     [data],
   );
+
+  // Frequency table for the "Changed fields" summary
+  const fieldFrequency = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of data?.rows ?? []) {
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
+      for (const f of fields) counts.set(f, (counts.get(f) ?? 0) + 1);
+    }
+    const entries = Array.from(counts.entries()).map(([field, count]) => ({ field, count }));
+    if (freqSort === "count_desc") entries.sort((a, b) => b.count - a.count || a.field.localeCompare(b.field));
+    else if (freqSort === "count_asc") entries.sort((a, b) => a.count - b.count || a.field.localeCompare(b.field));
+    else entries.sort((a, b) => a.field.localeCompare(b.field));
+    return entries;
+  }, [data, freqSort]);
+
+  const maxFreq = fieldFrequency[0]?.count ?? 0;
+
+  // Apply the active field filter (intersection: row must include EVERY selected field)
+  const filteredRows = useMemo(() => {
+    if (!data?.rows) return [];
+    if (fieldFilter.size === 0) return data.rows;
+    return data.rows.filter((r) => {
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = new Set(
+        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
+      );
+      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      return true;
+    });
+  }, [data, fieldFilter]);
+
+  const toggleField = (f: string) =>
+    setFieldFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(f)) next.delete(f);
+      else next.add(f);
+      return next;
+    });
+  const clearFilter = () => setFieldFilter(new Set());
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
@@ -187,6 +245,88 @@ export default function AdminContentAuditLog() {
           </Link>
         </Button>
       </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Filter className="h-4 w-4" /> Changed fields summary
+              <span className="text-xs font-normal text-muted-foreground">
+                {fieldFrequency.length} distinct field{fieldFrequency.length === 1 ? "" : "s"}
+              </span>
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              {fieldFilter.size > 0 && (
+                <Button variant="ghost" size="sm" onClick={clearFilter}>
+                  <XIcon className="h-3.5 w-3.5 mr-1" /> Clear filter ({fieldFilter.size})
+                </Button>
+              )}
+              <Select value={freqSort} onValueChange={(v) => setFreqSort(v as typeof freqSort)}>
+                <SelectTrigger className="h-8 w-[170px] text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="count_desc">Most frequent first</SelectItem>
+                  <SelectItem value="count_asc">Least frequent first</SelectItem>
+                  <SelectItem value="name">Field name (A–Z)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <Skeleton className="h-20 w-full" />
+          ) : fieldFrequency.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No field-level changes recorded in this range.
+            </p>
+          ) : (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {fieldFrequency.map(({ field, count }) => {
+                const active = fieldFilter.has(field);
+                const pct = maxFreq > 0 ? Math.max(6, Math.round((count / maxFreq) * 100)) : 0;
+                return (
+                  <li key={field}>
+                    <button
+                      type="button"
+                      onClick={() => toggleField(field)}
+                      aria-pressed={active}
+                      className={`w-full text-left rounded-md border px-3 py-2 transition-colors ${
+                        active
+                          ? "border-primary bg-primary/10"
+                          : "border-border hover:bg-muted/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="font-semibold">{field}</span>
+                        <span className="text-muted-foreground">{count}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full ${active ? "bg-primary" : "bg-primary/50"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {fieldFilter.size > 0 && (
+            <p className="text-xs text-muted-foreground mt-3">
+              Showing rows that changed{" "}
+              <strong className="text-foreground">all</strong> of:{" "}
+              {Array.from(fieldFilter).map((f) => (
+                <Badge key={f} variant="secondary" className="ml-1 text-xs">
+                  {f}
+                </Badge>
+              ))}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -216,7 +356,9 @@ export default function AdminContentAuditLog() {
                 />
               </div>
               <div className="text-xs text-muted-foreground pb-2">
-                {data?.rows.length ?? 0} entries · {totalChanged} field changes
+                {filteredRows.length}
+                {fieldFilter.size > 0 && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
+                {totalChanged} field changes total
               </div>
             </div>
             <Button onClick={handleExportCsv} size="sm" disabled={isLoading}>
@@ -232,8 +374,12 @@ export default function AdminContentAuditLog() {
                 <Skeleton key={i} className="h-14 w-full" />
               ))}
             </div>
-          ) : !data?.rows.length ? (
-            <p className="text-muted-foreground text-sm">No audit entries in this range.</p>
+          ) : !filteredRows.length ? (
+            <p className="text-muted-foreground text-sm">
+              {fieldFilter.size > 0
+                ? "No entries match the active field filter."
+                : "No audit entries in this range."}
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -249,8 +395,8 @@ export default function AdminContentAuditLog() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.rows.map((r) => {
-                    const art = data.articles[r.article_id];
+                  {filteredRows.map((r) => {
+                    const art = data!.articles[r.article_id];
                     const meta = (r.metadata || {}) as Record<string, unknown>;
                     const diff = (meta.diff || {}) as Record<
                       string,
