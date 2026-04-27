@@ -356,7 +356,9 @@ export default function AdminContentAuditLog() {
                 />
               </div>
               <div className="text-xs text-muted-foreground pb-2">
-                {data?.rows.length ?? 0} entries · {totalChanged} field changes
+                {filteredRows.length}
+                {fieldFilter.size > 0 && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
+                {totalChanged} field changes total
               </div>
             </div>
             <Button onClick={handleExportCsv} size="sm" disabled={isLoading}>
