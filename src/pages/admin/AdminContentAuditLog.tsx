@@ -66,6 +66,8 @@ const daysAgoStr = (d: number) =>
 export default function AdminContentAuditLog() {
   const [from, setFrom] = useState<string>(daysAgoStr(30));
   const [to, setTo] = useState<string>(todayStr());
+  const [fieldFilter, setFieldFilter] = useState<Set<string>>(new Set());
+  const [freqSort, setFreqSort] = useState<"count_desc" | "count_asc" | "name">("count_desc");
 
   const { data, isLoading } = useQuery({
     queryKey: ["article-audit-log", from, to],
