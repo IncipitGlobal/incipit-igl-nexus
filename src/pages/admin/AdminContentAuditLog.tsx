@@ -169,6 +169,46 @@ export default function AdminContentAuditLog() {
     [data],
   );
 
+  // Frequency table for the "Changed fields" summary
+  const fieldFrequency = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of data?.rows ?? []) {
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
+      for (const f of fields) counts.set(f, (counts.get(f) ?? 0) + 1);
+    }
+    const entries = Array.from(counts.entries()).map(([field, count]) => ({ field, count }));
+    if (freqSort === "count_desc") entries.sort((a, b) => b.count - a.count || a.field.localeCompare(b.field));
+    else if (freqSort === "count_asc") entries.sort((a, b) => a.count - b.count || a.field.localeCompare(b.field));
+    else entries.sort((a, b) => a.field.localeCompare(b.field));
+    return entries;
+  }, [data, freqSort]);
+
+  const maxFreq = fieldFrequency[0]?.count ?? 0;
+
+  // Apply the active field filter (intersection: row must include EVERY selected field)
+  const filteredRows = useMemo(() => {
+    if (!data?.rows) return [];
+    if (fieldFilter.size === 0) return data.rows;
+    return data.rows.filter((r) => {
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = new Set(
+        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
+      );
+      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      return true;
+    });
+  }, [data, fieldFilter]);
+
+  const toggleField = (f: string) =>
+    setFieldFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(f)) next.delete(f);
+      else next.add(f);
+      return next;
+    });
+  const clearFilter = () => setFieldFilter(new Set());
+
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
       <Helmet>
