@@ -247,6 +247,88 @@ export default function AdminContentAuditLog() {
       </div>
 
       <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Filter className="h-4 w-4" /> Changed fields summary
+              <span className="text-xs font-normal text-muted-foreground">
+                {fieldFrequency.length} distinct field{fieldFrequency.length === 1 ? "" : "s"}
+              </span>
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              {fieldFilter.size > 0 && (
+                <Button variant="ghost" size="sm" onClick={clearFilter}>
+                  <XIcon className="h-3.5 w-3.5 mr-1" /> Clear filter ({fieldFilter.size})
+                </Button>
+              )}
+              <Select value={freqSort} onValueChange={(v) => setFreqSort(v as typeof freqSort)}>
+                <SelectTrigger className="h-8 w-[170px] text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="count_desc">Most frequent first</SelectItem>
+                  <SelectItem value="count_asc">Least frequent first</SelectItem>
+                  <SelectItem value="name">Field name (A–Z)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <Skeleton className="h-20 w-full" />
+          ) : fieldFrequency.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No field-level changes recorded in this range.
+            </p>
+          ) : (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {fieldFrequency.map(({ field, count }) => {
+                const active = fieldFilter.has(field);
+                const pct = maxFreq > 0 ? Math.max(6, Math.round((count / maxFreq) * 100)) : 0;
+                return (
+                  <li key={field}>
+                    <button
+                      type="button"
+                      onClick={() => toggleField(field)}
+                      aria-pressed={active}
+                      className={`w-full text-left rounded-md border px-3 py-2 transition-colors ${
+                        active
+                          ? "border-primary bg-primary/10"
+                          : "border-border hover:bg-muted/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="font-semibold">{field}</span>
+                        <span className="text-muted-foreground">{count}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full ${active ? "bg-primary" : "bg-primary/50"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {fieldFilter.size > 0 && (
+            <p className="text-xs text-muted-foreground mt-3">
+              Showing rows that changed{" "}
+              <strong className="text-foreground">all</strong> of:{" "}
+              {Array.from(fieldFilter).map((f) => (
+                <Badge key={f} variant="secondary" className="ml-1 text-xs">
+                  {f}
+                </Badge>
+              ))}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader>
           <div className="flex flex-wrap items-end gap-4 justify-between">
             <div className="flex flex-wrap items-end gap-3">
