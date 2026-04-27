@@ -374,8 +374,12 @@ export default function AdminContentAuditLog() {
                 <Skeleton key={i} className="h-14 w-full" />
               ))}
             </div>
-          ) : !data?.rows.length ? (
-            <p className="text-muted-foreground text-sm">No audit entries in this range.</p>
+          ) : !filteredRows.length ? (
+            <p className="text-muted-foreground text-sm">
+              {fieldFilter.size > 0
+                ? "No entries match the active field filter."
+                : "No audit entries in this range."}
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
