@@ -197,6 +197,41 @@ export const useUpdateArticle = () => {
   });
 };
 
+// Fields we track in field-level audit diffs for publish/unpublish/schedule actions
+const TRACKED_DIFF_FIELDS = [
+  'status',
+  'published_at',
+  'scheduled_at',
+  'title',
+  'slug',
+  'summary',
+  'featured_image_url',
+  'categories',
+  'tags',
+] as const;
+
+type TrackedField = typeof TRACKED_DIFF_FIELDS[number];
+
+export type FieldDiff = Record<string, { before: unknown; after: unknown }>;
+
+export function computeFieldDiff(
+  before: Record<string, unknown> | null | undefined,
+  after: Record<string, unknown> | null | undefined,
+  fields: readonly string[] = TRACKED_DIFF_FIELDS,
+): FieldDiff {
+  const diff: FieldDiff = {};
+  if (!before && !after) return diff;
+  for (const f of fields) {
+    const a = before?.[f] ?? null;
+    const b = after?.[f] ?? null;
+    // Stable comparison covers arrays/objects (categories/tags)
+    if (JSON.stringify(a) !== JSON.stringify(b)) {
+      diff[f] = { before: a, after: b };
+    }
+  }
+  return diff;
+}
+
 async function logArticleAudit(params: {
   articleId: string;
   action:
@@ -210,8 +245,14 @@ async function logArticleAudit(params: {
   effectivePublishedAt?: string | null;
   scheduledAt?: string | null;
   notes?: string | null;
+  diff?: FieldDiff;
 }) {
   try {
+    const metadata: Record<string, unknown> = {};
+    if (params.diff && Object.keys(params.diff).length > 0) {
+      metadata.diff = params.diff;
+      metadata.changed_fields = Object.keys(params.diff);
+    }
     await (supabase as any).rpc('log_article_audit', {
       p_article_id: params.articleId,
       p_action: params.action,
@@ -220,7 +261,7 @@ async function logArticleAudit(params: {
       p_effective_published_at: params.effectivePublishedAt ?? null,
       p_scheduled_at: params.scheduledAt ?? null,
       p_notes: params.notes ?? null,
-      p_metadata: {},
+      p_metadata: metadata,
     });
   } catch (e) {
     console.warn('Audit log write failed (non-fatal):', e);
