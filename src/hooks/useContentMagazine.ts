@@ -273,10 +273,10 @@ export const usePublishArticle = () => {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // Capture previous status for the audit entry
+      // Capture full previous row for the audit diff
       const { data: prev } = await supabase
         .from('content_articles')
-        .select('status, published_at')
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -294,18 +294,25 @@ export const usePublishArticle = () => {
 
       if (error) throw error;
 
+      const diff = computeFieldDiff(
+        prev as Record<string, unknown> | null,
+        data as Record<string, unknown> | null,
+      );
+
       await logArticleAudit({
         articleId: id,
         action: 'published',
-        previousStatus: prev?.status ?? null,
+        previousStatus: (prev as any)?.status ?? null,
         newStatus: 'published',
         effectivePublishedAt: publishedAt,
+        diff,
       });
 
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['content-articles'] });
+      queryClient.invalidateQueries({ queryKey: ['article-audit-log'] });
       toast.success('Article published successfully!');
     },
     onError: (error) => {
@@ -320,7 +327,7 @@ export const useScheduleArticle = () => {
     mutationFn: async ({ id, scheduledAt }: { id: string; scheduledAt: string }) => {
       const { data: prev } = await supabase
         .from('content_articles')
-        .select('status, scheduled_at')
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -336,18 +343,25 @@ export const useScheduleArticle = () => {
         .single();
       if (error) throw error;
 
+      const diff = computeFieldDiff(
+        prev as Record<string, unknown> | null,
+        data as Record<string, unknown> | null,
+      );
+
       await logArticleAudit({
         articleId: id,
-        action: prev?.status === 'scheduled' ? 'rescheduled' : 'scheduled',
-        previousStatus: prev?.status ?? null,
+        action: (prev as any)?.status === 'scheduled' ? 'rescheduled' : 'scheduled',
+        previousStatus: (prev as any)?.status ?? null,
         newStatus: 'scheduled',
         scheduledAt,
+        diff,
       });
 
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['content-articles'] });
+      queryClient.invalidateQueries({ queryKey: ['article-audit-log'] });
       toast.success('Article scheduled.');
     },
     onError: (error) => toast.error(`Failed to schedule: ${error.message}`),
@@ -360,7 +374,7 @@ export const useUnpublishArticle = () => {
     mutationFn: async ({ id, toDraft = true }: { id: string; toDraft?: boolean }) => {
       const { data: prev } = await supabase
         .from('content_articles')
-        .select('status, published_at')
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -376,18 +390,25 @@ export const useUnpublishArticle = () => {
         .single();
       if (error) throw error;
 
+      const diff = computeFieldDiff(
+        prev as Record<string, unknown> | null,
+        data as Record<string, unknown> | null,
+      );
+
       await logArticleAudit({
         articleId: id,
         action: toDraft ? 'reverted_to_draft' : 'unpublished',
-        previousStatus: prev?.status ?? null,
+        previousStatus: (prev as any)?.status ?? null,
         newStatus,
-        effectivePublishedAt: prev?.published_at ?? null,
+        effectivePublishedAt: (prev as any)?.published_at ?? null,
+        diff,
       });
 
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['content-articles'] });
+      queryClient.invalidateQueries({ queryKey: ['article-audit-log'] });
       toast.success('Article unpublished.');
     },
     onError: (error) => toast.error(`Failed to unpublish: ${error.message}`),
