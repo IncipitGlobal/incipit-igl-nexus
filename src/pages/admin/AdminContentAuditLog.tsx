@@ -395,8 +395,8 @@ export default function AdminContentAuditLog() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.rows.map((r) => {
-                    const art = data.articles[r.article_id];
+                  {filteredRows.map((r) => {
+                    const art = data!.articles[r.article_id];
                     const meta = (r.metadata || {}) as Record<string, unknown>;
                     const diff = (meta.diff || {}) as Record<
                       string,
