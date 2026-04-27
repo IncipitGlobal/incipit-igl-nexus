@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { CheckCircle2, XCircle, RefreshCw, ExternalLink } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, ExternalLink, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
 
 const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
 const FUNCTIONS_BASE = `https://${PROJECT_ID}.supabase.co/functions/v1`;
