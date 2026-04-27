@@ -1,11 +1,22 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronDown, Download, Bug } from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 type AuditRow = {
   id: string;
@@ -19,6 +30,7 @@ type AuditRow = {
   scheduled_at: string | null;
   notes: string | null;
   created_at: string;
+  metadata: Record<string, unknown> | null;
 };
 
 type ArticleStub = { id: string; title: string; slug: string | null };
@@ -32,15 +44,42 @@ const actionColor: Record<string, string> = {
   auto_published: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30",
 };
 
+function formatDiffValue(v: unknown): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "string") return v.length > 80 ? v.slice(0, 77) + "…" : v;
+  if (Array.isArray(v)) return `[${v.join(", ")}]`;
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+function csvEscape(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+const todayStr = () => format(new Date(), "yyyy-MM-dd");
+const daysAgoStr = (d: number) =>
+  format(new Date(Date.now() - d * 86400 * 1000), "yyyy-MM-dd");
+
 export default function AdminContentAuditLog() {
+  const [from, setFrom] = useState<string>(daysAgoStr(30));
+  const [to, setTo] = useState<string>(todayStr());
+
   const { data, isLoading } = useQuery({
-    queryKey: ["article-audit-log"],
+    queryKey: ["article-audit-log", from, to],
     queryFn: async () => {
+      const fromIso = new Date(`${from}T00:00:00.000Z`).toISOString();
+      const toIso = new Date(`${to}T23:59:59.999Z`).toISOString();
+
       const { data: rows, error } = await (supabase as any)
         .from("article_audit_log")
         .select("*")
+        .gte("created_at", fromIso)
+        .lte("created_at", toIso)
         .order("created_at", { ascending: false })
-        .limit(200);
+        .limit(1000);
       if (error) throw error;
 
       const typedRows = (rows ?? []) as unknown as AuditRow[];
@@ -57,6 +96,77 @@ export default function AdminContentAuditLog() {
     },
   });
 
+  const handleExportCsv = () => {
+    if (!data?.rows.length) {
+      toast.warning("No entries to export for this date range.");
+      return;
+    }
+    const header = [
+      "created_at",
+      "action",
+      "article_id",
+      "article_title",
+      "article_slug",
+      "actor_email",
+      "actor_id",
+      "previous_status",
+      "new_status",
+      "effective_published_at",
+      "scheduled_at",
+      "changed_fields",
+      "diff_json",
+      "notes",
+    ];
+    const lines: string[] = [header.join(",")];
+    for (const r of data.rows) {
+      const art = data.articles[r.article_id];
+      const meta = (r.metadata || {}) as Record<string, unknown>;
+      const changed = Array.isArray(meta.changed_fields)
+        ? (meta.changed_fields as string[]).join(" | ")
+        : "";
+      const diffJson = meta.diff ? JSON.stringify(meta.diff) : "";
+      lines.push(
+        [
+          r.created_at,
+          r.action,
+          r.article_id,
+          art?.title ?? "",
+          art?.slug ?? "",
+          r.actor_email ?? "",
+          r.actor_id ?? "",
+          r.previous_status ?? "",
+          r.new_status ?? "",
+          r.effective_published_at ?? "",
+          r.scheduled_at ?? "",
+          changed,
+          diffJson,
+          r.notes ?? "",
+        ]
+          .map(csvEscape)
+          .join(","),
+      );
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `content-audit-log_${from}_to_${to}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${data.rows.length} entries.`);
+  };
+
+  const totalChanged = useMemo(
+    () =>
+      data?.rows.reduce((acc, r) => {
+        const m = (r.metadata || {}) as Record<string, unknown>;
+        return acc + (Array.isArray(m.changed_fields) ? (m.changed_fields as unknown[]).length : 0);
+      }, 0) ?? 0,
+    [data],
+  );
+
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
       <Helmet>
@@ -64,16 +174,56 @@ export default function AdminContentAuditLog() {
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
-      <div>
-        <h1 className="text-3xl font-bold">Content Audit Log</h1>
-        <p className="text-muted-foreground">
-          Every schedule, publish, unpublish, and revert action recorded for traceability.
-        </p>
+      <div className="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Content Audit Log</h1>
+          <p className="text-muted-foreground">
+            Field-level diffs for every schedule, publish, and unpublish action.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/sitemap-debug">
+            <Bug className="h-4 w-4 mr-2" /> Sitemap debug
+          </Link>
+        </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent activity (last 200)</CardTitle>
+          <div className="flex flex-wrap items-end gap-4 justify-between">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="from" className="text-xs">From</Label>
+                <Input
+                  id="from"
+                  type="date"
+                  value={from}
+                  max={to}
+                  onChange={(e) => setFrom(e.target.value)}
+                  className="w-[160px]"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="to" className="text-xs">To</Label>
+                <Input
+                  id="to"
+                  type="date"
+                  value={to}
+                  min={from}
+                  max={todayStr()}
+                  onChange={(e) => setTo(e.target.value)}
+                  className="w-[160px]"
+                />
+              </div>
+              <div className="text-xs text-muted-foreground pb-2">
+                {data?.rows.length ?? 0} entries · {totalChanged} field changes
+              </div>
+            </div>
+            <Button onClick={handleExportCsv} size="sm" disabled={isLoading}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -83,64 +233,38 @@ export default function AdminContentAuditLog() {
               ))}
             </div>
           ) : !data?.rows.length ? (
-            <p className="text-muted-foreground text-sm">No audit entries yet.</p>
+            <p className="text-muted-foreground text-sm">No audit entries in this range.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-muted-foreground border-b">
                   <tr>
+                    <th className="py-2 pr-4 w-8"></th>
                     <th className="py-2 pr-4">When</th>
                     <th className="py-2 pr-4">Action</th>
                     <th className="py-2 pr-4">Article</th>
                     <th className="py-2 pr-4">Actor</th>
                     <th className="py-2 pr-4">Status change</th>
-                    <th className="py-2 pr-4">Effective publish</th>
-                    <th className="py-2 pr-4">Scheduled for</th>
+                    <th className="py-2 pr-4">Changed fields</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.rows.map((r) => {
                     const art = data.articles[r.article_id];
+                    const meta = (r.metadata || {}) as Record<string, unknown>;
+                    const diff = (meta.diff || {}) as Record<
+                      string,
+                      { before: unknown; after: unknown }
+                    >;
+                    const changedFields = Object.keys(diff);
                     return (
-                      <tr key={r.id} className="border-b last:border-b-0 align-top">
-                        <td className="py-3 pr-4 whitespace-nowrap">
-                          {format(new Date(r.created_at), "yyyy-MM-dd HH:mm")}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <Badge variant="outline" className={actionColor[r.action] ?? ""}>
-                            {r.action.replace(/_/g, " ")}
-                          </Badge>
-                        </td>
-                        <td className="py-3 pr-4 max-w-xs">
-                          {art ? (
-                            art.slug ? (
-                              <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
-                                {art.title}
-                              </Link>
-                            ) : (
-                              <span>{art.title}</span>
-                            )
-                          ) : (
-                            <span className="text-muted-foreground">[deleted]</span>
-                          )}
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground">
-                          {r.actor_email || (r.actor_id ? r.actor_id.slice(0, 8) : "system")}
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground">
-                          {r.previous_status ?? "—"} → {r.new_status ?? "—"}
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
-                          {r.effective_published_at
-                            ? format(new Date(r.effective_published_at), "yyyy-MM-dd HH:mm")
-                            : "—"}
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
-                          {r.scheduled_at
-                            ? format(new Date(r.scheduled_at), "yyyy-MM-dd HH:mm")
-                            : "—"}
-                        </td>
-                      </tr>
+                      <DiffRow
+                        key={r.id}
+                        row={r}
+                        article={art}
+                        changedFields={changedFields}
+                        diff={diff}
+                      />
                     );
                   })}
                 </tbody>
@@ -150,5 +274,121 @@ export default function AdminContentAuditLog() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function DiffRow({
+  row,
+  article,
+  changedFields,
+  diff,
+}: {
+  row: AuditRow;
+  article?: ArticleStub;
+  changedFields: string[];
+  diff: Record<string, { before: unknown; after: unknown }>;
+}) {
+  const [open, setOpen] = useState(false);
+  const hasDiff = changedFields.length > 0;
+  return (
+    <>
+      <tr className="border-b last:border-b-0 align-top hover:bg-muted/30">
+        <td className="py-3 pr-2">
+          {hasDiff && (
+            <Collapsible open={open} onOpenChange={setOpen}>
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7">
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+                  />
+                </Button>
+              </CollapsibleTrigger>
+            </Collapsible>
+          )}
+        </td>
+        <td className="py-3 pr-4 whitespace-nowrap">
+          {format(new Date(row.created_at), "yyyy-MM-dd HH:mm")}
+        </td>
+        <td className="py-3 pr-4">
+          <Badge variant="outline" className={actionColor[row.action] ?? ""}>
+            {row.action.replace(/_/g, " ")}
+          </Badge>
+        </td>
+        <td className="py-3 pr-4 max-w-xs">
+          {article ? (
+            article.slug ? (
+              <Link to={`/blog/${article.slug}`} className="hover:underline" target="_blank">
+                {article.title}
+              </Link>
+            ) : (
+              <span>{article.title}</span>
+            )
+          ) : (
+            <span className="text-muted-foreground">[deleted]</span>
+          )}
+        </td>
+        <td className="py-3 pr-4 text-muted-foreground">
+          {row.actor_email || (row.actor_id ? row.actor_id.slice(0, 8) : "system")}
+        </td>
+        <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
+          {row.previous_status ?? "—"} → {row.new_status ?? "—"}
+        </td>
+        <td className="py-3 pr-4">
+          {hasDiff ? (
+            <div className="flex flex-wrap gap-1">
+              {changedFields.map((f) => (
+                <Badge key={f} variant="secondary" className="text-xs">
+                  {f}
+                </Badge>
+              ))}
+            </div>
+          ) : (
+            <span className="text-muted-foreground text-xs">no field changes</span>
+          )}
+        </td>
+      </tr>
+      {open && hasDiff && (
+        <tr className="border-b bg-muted/20">
+          <td colSpan={7} className="px-4 py-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              {changedFields.map((f) => (
+                <div key={f} className="border rounded-md p-3 bg-background">
+                  <div className="font-mono font-semibold mb-2">{f}</div>
+                  <div className="space-y-1.5">
+                    <div className="flex gap-2">
+                      <Badge
+                        variant="outline"
+                        className="bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30 shrink-0"
+                      >
+                        before
+                      </Badge>
+                      <code className="break-all text-muted-foreground">
+                        {formatDiffValue(diff[f].before)}
+                      </code>
+                    </div>
+                    <div className="flex gap-2">
+                      <Badge
+                        variant="outline"
+                        className="bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/30 shrink-0"
+                      >
+                        after
+                      </Badge>
+                      <code className="break-all">{formatDiffValue(diff[f].after)}</code>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {row.effective_published_at && (
+              <div className="text-xs text-muted-foreground mt-3">
+                Effective publish: {format(new Date(row.effective_published_at), "yyyy-MM-dd HH:mm")}
+                {row.scheduled_at &&
+                  ` · Scheduled for: ${format(new Date(row.scheduled_at), "yyyy-MM-dd HH:mm")}`}
+              </div>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
