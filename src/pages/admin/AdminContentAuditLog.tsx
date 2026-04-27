@@ -173,7 +173,7 @@ export default function AdminContentAuditLog() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success(`Exported ${data.rows.length} entries.`);
+    toast.success(`Exported ${rowsForExport.length} entries.`);
   };
 
   const totalChanged = useMemo(
