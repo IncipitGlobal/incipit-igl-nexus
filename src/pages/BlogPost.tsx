@@ -207,12 +207,26 @@ const BlogPost = () => {
   const readTime = Math.max(1, Math.ceil((article.content?.split(' ').length || 0) / 200));
   const keywords = [...(article.categories || []), ...(article.tags || [])].join(', ');
 
-  // Ensure OG/Twitter images are absolute HTTPS URLs (social crawlers reject relative paths/data URIs)
+  // Ensure OG/Twitter images are absolute HTTPS URLs (social crawlers reject relative paths/data URIs).
+  // Fallback to a branded HTTPS image with known 1200x630 dimensions when the article image is
+  // missing, non-HTTPS (data URI, http://, relative path), or lacks dimension metadata required
+  // for Facebook/X large-card rendering.
+  const siteOrigin = "https://incipit-igl-nexus.lovable.app";
+  const FALLBACK_OG = {
+    url: `${siteOrigin}/og-default.jpg`,
+    width: 1200,
+    height: 630,
+    mime: "image/jpeg",
+  };
   const rawImage = (article as any).featured_image_url as string | undefined;
-  const ogImage = rawImage && /^https:\/\//i.test(rawImage) ? rawImage : undefined;
-  const ogImageWidth = (article as any).image_width as number | undefined;
-  const ogImageHeight = (article as any).image_height as number | undefined;
-  const ogImageMime = (article as any).image_mime_type as string | undefined;
+  const rawWidth = (article as any).image_width as number | undefined;
+  const rawHeight = (article as any).image_height as number | undefined;
+  const rawMime = (article as any).image_mime_type as string | undefined;
+  const articleImageValid = !!rawImage && /^https:\/\//i.test(rawImage) && !!rawWidth && !!rawHeight;
+  const ogImage = articleImageValid ? rawImage! : FALLBACK_OG.url;
+  const ogImageWidth = articleImageValid ? rawWidth! : FALLBACK_OG.width;
+  const ogImageHeight = articleImageValid ? rawHeight! : FALLBACK_OG.height;
+  const ogImageMime = articleImageValid ? (rawMime || "image/jpeg") : FALLBACK_OG.mime;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
