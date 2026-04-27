@@ -244,23 +244,23 @@ const BlogPost = () => {
         <meta property="og:url" content={pageUrl} />
         <meta property="og:site_name" content="Incipit Global Magazine" />
         <meta property="og:locale" content="en_US" />
-        {ogImage && <meta property="og:image" content={ogImage} />}
-        {ogImage && <meta property="og:image:secure_url" content={ogImage} />}
-        {ogImage && <meta property="og:image:alt" content={article.title} />}
-        {ogImage && ogImageMime && <meta property="og:image:type" content={ogImageMime} />}
-        {ogImage && ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
-        {ogImage && ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:secure_url" content={ogImage} />
+        <meta property="og:image:alt" content={article.title} />
+        <meta property="og:image:type" content={ogImageMime} />
+        <meta property="og:image:width" content={String(ogImageWidth)} />
+        <meta property="og:image:height" content={String(ogImageHeight)} />
         {article.published_at && <meta property="article:published_time" content={article.published_at} />}
         {article.updated_at && <meta property="article:modified_time" content={article.updated_at} />}
         {article.categories?.map(cat => <meta key={cat} property="article:section" content={cat} />)}
         {article.tags?.map(tag => <meta key={tag} property="article:tag" content={tag} />)}
         
         {/* Twitter Card */}
-        <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={article.title} />
         <meta name="twitter:description" content={metaDescription} />
-        {ogImage && <meta name="twitter:image" content={ogImage} />}
-        {ogImage && <meta name="twitter:image:alt" content={article.title} />}
+        <meta name="twitter:image" content={ogImage} />
+        <meta name="twitter:image:alt" content={article.title} />
         
         <link rel="canonical" href={pageUrl} />
         
