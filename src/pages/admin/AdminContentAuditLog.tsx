@@ -12,7 +12,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, Download, Bug } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ChevronDown, Download, Bug, Filter, X as XIcon } from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
