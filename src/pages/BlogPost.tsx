@@ -271,11 +271,7 @@ const BlogPost = () => {
             "@type": "Article",
             headline: article.title,
             description: metaDescription,
-            image: ogImage
-              ? (ogImageWidth && ogImageHeight
-                  ? [{ "@type": "ImageObject", url: ogImage, width: ogImageWidth, height: ogImageHeight }]
-                  : [ogImage])
-              : undefined,
+            image: [{ "@type": "ImageObject", url: ogImage, width: ogImageWidth, height: ogImageHeight }],
             datePublished: article.published_at,
             dateModified: article.updated_at,
             author: {
