@@ -106,8 +106,17 @@ export default function AdminContentAuditLog() {
   });
 
   const handleExportCsv = () => {
-    if (!data?.rows.length) {
-      toast.warning("No entries to export for this date range.");
+    const rowsForExport = (data?.rows ?? []).filter((r) => {
+      if (fieldFilter.size === 0) return true;
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = new Set(
+        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
+      );
+      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      return true;
+    });
+    if (!rowsForExport.length) {
+      toast.warning("No entries to export for this date range / field filter.");
       return;
     }
     const header = [
@@ -127,8 +136,8 @@ export default function AdminContentAuditLog() {
       "notes",
     ];
     const lines: string[] = [header.join(",")];
-    for (const r of data.rows) {
-      const art = data.articles[r.article_id];
+    for (const r of rowsForExport) {
+      const art = data!.articles[r.article_id];
       const meta = (r.metadata || {}) as Record<string, unknown>;
       const changed = Array.isArray(meta.changed_fields)
         ? (meta.changed_fields as string[]).join(" | ")
