@@ -71,6 +71,7 @@ import AdminMissions from "./pages/admin/AdminMissions";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminContentMagazine from "./pages/admin/AdminContentMagazine";
 import AdminContentAuditLog from "./pages/admin/AdminContentAuditLog";
+import AdminSitemapDebug from "./pages/admin/AdminSitemapDebug";
 
 // Lazy loaded components
 const LiveIPs = lazy(() => import("./pages/LiveIPs"));
@@ -221,6 +222,7 @@ const App = () => (
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="content-magazine" element={<AdminContentMagazine />} />
                 <Route path="content-audit-log" element={<AdminContentAuditLog />} />
+                <Route path="sitemap-debug" element={<AdminSitemapDebug />} />
                 <Route path="system" element={<AdminSystem />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
