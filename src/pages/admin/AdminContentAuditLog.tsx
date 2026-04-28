@@ -67,6 +67,27 @@ type AuditRow = {
 type ArticleStub = { id: string; title: string; slug: string | null };
 type DiffMap = Record<string, { before: unknown; after: unknown }>;
 
+type TestVerification = {
+  id: string;
+  action: string;
+  changed_fields_jsonpath_match: boolean;
+  diff_fields_match: boolean;
+  diff_values_match: boolean;
+  ok: boolean;
+  diff?: DiffMap;
+};
+type ValidationProbe = { label: string; rejected: boolean; error: string | null };
+type TestRunResult = {
+  ok: boolean;
+  test_run_id: string;
+  article_id: string;
+  inserted: Record<string, string>;
+  verifications: TestVerification[];
+  validation_probes: ValidationProbe[];
+  note?: string;
+};
+type DiffMap = Record<string, { before: unknown; after: unknown }>;
+
 const actionColor: Record<string, string> = {
   published: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
   scheduled: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
