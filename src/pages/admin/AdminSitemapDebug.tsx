@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CheckCircle2, XCircle, RefreshCw, ExternalLink, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
 const FUNCTIONS_BASE = `https://${PROJECT_ID}.supabase.co/functions/v1`;
