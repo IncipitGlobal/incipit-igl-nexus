@@ -434,6 +434,8 @@ export default function AdminContentAuditLog() {
         </div>
       </div>
 
+      {testResult && <TestResultPanel result={testResult} onClose={() => setTestResult(null)} />}
+
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
