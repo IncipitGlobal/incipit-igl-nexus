@@ -295,23 +295,29 @@ export default function AdminSitemapDebug() {
     setLoading(true);
     setError(null);
     try {
-      const sm = await probe(sitemapUrl);
+      const sm = await probeViaAdminProxy("sitemap");
       setSitemap(sm);
+      if (sm.status === 403) {
+        setError("Server returned 403 — admin authorization required.");
+        setConditional(null);
+        setRobots(null);
+        return;
+      }
 
       // Conditional GET to verify ETag/304 caching behaviour
       const etag = sm.headers["etag"];
       const lastMod = sm.headers["last-modified"];
-      const condHeaders: Record<string, string> = {};
-      if (etag) condHeaders["If-None-Match"] = etag;
-      if (lastMod) condHeaders["If-Modified-Since"] = lastMod;
       if (etag || lastMod) {
-        const cond = await probe(sitemapUrl, { headers: condHeaders });
+        const cond = await probeViaAdminProxy("sitemap", {
+          if_none_match: etag,
+          if_modified_since: lastMod,
+        });
         setConditional(cond);
       } else {
         setConditional(null);
       }
 
-      const r = await probe(robotsUrl);
+      const r = await probeViaAdminProxy("robots");
       setRobots(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
