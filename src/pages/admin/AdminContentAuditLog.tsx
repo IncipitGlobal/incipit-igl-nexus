@@ -86,7 +86,6 @@ type TestRunResult = {
   validation_probes: ValidationProbe[];
   note?: string;
 };
-type DiffMap = Record<string, { before: unknown; after: unknown }>;
 
 const actionColor: Record<string, string> = {
   published: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
