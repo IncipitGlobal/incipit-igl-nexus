@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,10 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -19,10 +29,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronDown, Download, Bug, Filter, X as XIcon } from "lucide-react";
+import {
+  Bug,
+  ChevronDown,
+  ClipboardCheck,
+  Copy,
+  Download,
+  Eye,
+  Filter,
+  PlayCircle,
+  X as XIcon,
+} from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
 type AuditRow = {
@@ -41,6 +61,7 @@ type AuditRow = {
 };
 
 type ArticleStub = { id: string; title: string; slug: string | null };
+type DiffMap = Record<string, { before: unknown; after: unknown }>;
 
 const actionColor: Record<string, string> = {
   published: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
@@ -70,13 +91,66 @@ const todayStr = () => format(new Date(), "yyyy-MM-dd");
 const daysAgoStr = (d: number) =>
   format(new Date(Date.now() - d * 86400 * 1000), "yyyy-MM-dd");
 
-export default function AdminContentAuditLog() {
-  const [from, setFrom] = useState<string>(daysAgoStr(30));
-  const [to, setTo] = useState<string>(todayStr());
-  const [fieldFilter, setFieldFilter] = useState<Set<string>>(new Set());
-  const [freqSort, setFreqSort] = useState<"count_desc" | "count_asc" | "name">("count_desc");
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-  const { data, isLoading } = useQuery({
+async function copyToClipboard(text: string, label = "Copied to clipboard") {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(label);
+  } catch {
+    toast.error("Clipboard not available");
+  }
+}
+
+export default function AdminContentAuditLog() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // ---- URL-driven state (shareable / refresh-safe) ----
+  const initialFrom = searchParams.get("from");
+  const initialTo = searchParams.get("to");
+  const initialFields = searchParams.get("fields");
+  const initialSort = searchParams.get("sort");
+  const initialExport = searchParams.get("export");
+
+  const [from, setFrom] = useState<string>(
+    initialFrom && ISO_DATE_RE.test(initialFrom) ? initialFrom : daysAgoStr(30),
+  );
+  const [to, setTo] = useState<string>(
+    initialTo && ISO_DATE_RE.test(initialTo) ? initialTo : todayStr(),
+  );
+  const [fieldFilter, setFieldFilter] = useState<Set<string>>(
+    () => new Set(initialFields ? initialFields.split(",").filter(Boolean) : []),
+  );
+  const [freqSort, setFreqSort] = useState<"count_desc" | "count_asc" | "name">(
+    initialSort === "count_asc" || initialSort === "name" ? initialSort : "count_desc",
+  );
+  const [exportMode, setExportMode] = useState<"full" | "selected">(
+    initialExport === "selected" ? "selected" : "full",
+  );
+
+  // Sync state -> URL
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    next.set("from", from);
+    next.set("to", to);
+    if (fieldFilter.size) next.set("fields", Array.from(fieldFilter).join(","));
+    else next.delete("fields");
+    if (freqSort !== "count_desc") next.set("sort", freqSort);
+    else next.delete("sort");
+    if (exportMode !== "full") next.set("export", exportMode);
+    else next.delete("export");
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [from, to, fieldFilter, freqSort, exportMode]);
+
+  // ---- Modal state ----
+  const [selectedRow, setSelectedRow] = useState<AuditRow | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<ArticleStub | undefined>(undefined);
+
+  // ---- Diff test runner ----
+  const [running, setRunning] = useState(false);
+
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["article-audit-log", from, to],
     queryFn: async () => {
       const fromIso = new Date(`${from}T00:00:00.000Z`).toISOString();
@@ -105,9 +179,37 @@ export default function AdminContentAuditLog() {
     },
   });
 
-  const handleExportCsv = () => {
-    const rowsForExport = (data?.rows ?? []).filter((r) => {
-      if (fieldFilter.size === 0) return true;
+  const totalChanged = useMemo(
+    () =>
+      data?.rows.reduce((acc, r) => {
+        const m = (r.metadata || {}) as Record<string, unknown>;
+        return acc + (Array.isArray(m.changed_fields) ? (m.changed_fields as unknown[]).length : 0);
+      }, 0) ?? 0,
+    [data],
+  );
+
+  const fieldFrequency = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of data?.rows ?? []) {
+      const m = (r.metadata || {}) as Record<string, unknown>;
+      const fields = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
+      for (const f of fields) counts.set(f, (counts.get(f) ?? 0) + 1);
+    }
+    const entries = Array.from(counts.entries()).map(([field, count]) => ({ field, count }));
+    if (freqSort === "count_desc")
+      entries.sort((a, b) => b.count - a.count || a.field.localeCompare(b.field));
+    else if (freqSort === "count_asc")
+      entries.sort((a, b) => a.count - b.count || a.field.localeCompare(b.field));
+    else entries.sort((a, b) => a.field.localeCompare(b.field));
+    return entries;
+  }, [data, freqSort]);
+
+  const maxFreq = fieldFrequency[0]?.count ?? 0;
+
+  const filteredRows = useMemo(() => {
+    if (!data?.rows) return [];
+    if (fieldFilter.size === 0) return data.rows;
+    return data.rows.filter((r) => {
       const m = (r.metadata || {}) as Record<string, unknown>;
       const fields = new Set(
         (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
@@ -115,10 +217,71 @@ export default function AdminContentAuditLog() {
       for (const sel of fieldFilter) if (!fields.has(sel)) return false;
       return true;
     });
-    if (!rowsForExport.length) {
-      toast.warning("No entries to export for this date range / field filter.");
-      return;
+  }, [data, fieldFilter]);
+
+  const toggleField = (f: string) =>
+    setFieldFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(f)) next.delete(f);
+      else next.add(f);
+      return next;
+    });
+  const clearFilter = () => setFieldFilter(new Set());
+
+  // ---- CSV export ----
+  const buildCsv = (mode: "full" | "selected"): { lines: string[]; count: number } => {
+    const rowsForExport = filteredRows;
+    if (!rowsForExport.length) return { lines: [], count: 0 };
+
+    if (mode === "selected") {
+      // One row per (audit row × selected changed field) with before/after columns.
+      const targetFields =
+        fieldFilter.size > 0
+          ? Array.from(fieldFilter)
+          : Array.from(new Set(rowsForExport.flatMap((r) => {
+              const d = ((r.metadata || {}) as any).diff || {};
+              return Object.keys(d);
+            })));
+      const header = [
+        "created_at",
+        "action",
+        "article_id",
+        "article_title",
+        "article_slug",
+        "actor_email",
+        "field",
+        "before",
+        "after",
+      ];
+      const lines: string[] = [header.join(",")];
+      let count = 0;
+      for (const r of rowsForExport) {
+        const art = data!.articles[r.article_id];
+        const diff = (((r.metadata || {}) as any).diff || {}) as DiffMap;
+        for (const f of targetFields) {
+          if (!(f in diff)) continue;
+          lines.push(
+            [
+              r.created_at,
+              r.action,
+              r.article_id,
+              art?.title ?? "",
+              art?.slug ?? "",
+              r.actor_email ?? "",
+              f,
+              diff[f].before,
+              diff[f].after,
+            ]
+              .map(csvEscape)
+              .join(","),
+          );
+          count++;
+        }
+      }
+      return { lines, count };
     }
+
+    // Full export
     const header = [
       "created_at",
       "action",
@@ -164,66 +327,54 @@ export default function AdminContentAuditLog() {
           .join(","),
       );
     }
+    return { lines, count: rowsForExport.length };
+  };
+
+  const handleExportCsv = (mode: "full" | "selected") => {
+    setExportMode(mode);
+    const { lines, count } = buildCsv(mode);
+    if (!count) {
+      toast.warning("No entries to export for this date range / field filter.");
+      return;
+    }
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `content-audit-log_${from}_to_${to}.csv`;
+    const suffix = mode === "selected" ? "_selected-fields" : "";
+    a.download = `content-audit-log_${from}_to_${to}${suffix}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success(`Exported ${rowsForExport.length} entries.`);
+    toast.success(
+      mode === "selected"
+        ? `Exported ${count} field-level rows.`
+        : `Exported ${count} entries.`,
+    );
   };
 
-  const totalChanged = useMemo(
-    () =>
-      data?.rows.reduce((acc, r) => {
-        const m = (r.metadata || {}) as Record<string, unknown>;
-        return acc + (Array.isArray(m.changed_fields) ? (m.changed_fields as unknown[]).length : 0);
-      }, 0) ?? 0,
-    [data],
-  );
-
-  // Frequency table for the "Changed fields" summary
-  const fieldFrequency = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const r of data?.rows ?? []) {
-      const m = (r.metadata || {}) as Record<string, unknown>;
-      const fields = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
-      for (const f of fields) counts.set(f, (counts.get(f) ?? 0) + 1);
+  // ---- Diff test runner ----
+  const runDiffTest = async () => {
+    setRunning(true);
+    try {
+      const { data: res, error } = await supabase.functions.invoke("audit-diff-test", {
+        body: {},
+      });
+      if (error) throw error;
+      if (res?.ok) {
+        toast.success("Audit diff test passed — schedule/publish/unpublish round-trip OK.");
+      } else {
+        toast.error("Audit diff test reported failures — check console.");
+        console.warn("audit-diff-test result", res);
+      }
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Test failed");
+    } finally {
+      setRunning(false);
     }
-    const entries = Array.from(counts.entries()).map(([field, count]) => ({ field, count }));
-    if (freqSort === "count_desc") entries.sort((a, b) => b.count - a.count || a.field.localeCompare(b.field));
-    else if (freqSort === "count_asc") entries.sort((a, b) => a.count - b.count || a.field.localeCompare(b.field));
-    else entries.sort((a, b) => a.field.localeCompare(b.field));
-    return entries;
-  }, [data, freqSort]);
-
-  const maxFreq = fieldFrequency[0]?.count ?? 0;
-
-  // Apply the active field filter (intersection: row must include EVERY selected field)
-  const filteredRows = useMemo(() => {
-    if (!data?.rows) return [];
-    if (fieldFilter.size === 0) return data.rows;
-    return data.rows.filter((r) => {
-      const m = (r.metadata || {}) as Record<string, unknown>;
-      const fields = new Set(
-        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
-      );
-      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
-      return true;
-    });
-  }, [data, fieldFilter]);
-
-  const toggleField = (f: string) =>
-    setFieldFilter((prev) => {
-      const next = new Set(prev);
-      if (next.has(f)) next.delete(f);
-      else next.add(f);
-      return next;
-    });
-  const clearFilter = () => setFieldFilter(new Set());
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
@@ -239,11 +390,17 @@ export default function AdminContentAuditLog() {
             Field-level diffs for every schedule, publish, and unpublish action.
           </p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/admin/sitemap-debug">
-            <Bug className="h-4 w-4 mr-2" /> Sitemap debug
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={runDiffTest} variant="outline" size="sm" disabled={running}>
+            <PlayCircle className={`h-4 w-4 mr-2 ${running ? "animate-pulse" : ""}`} />
+            {running ? "Running…" : "Run diff round-trip test"}
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/sitemap-debug">
+              <Bug className="h-4 w-4 mr-2" /> Sitemap debug
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -361,10 +518,37 @@ export default function AdminContentAuditLog() {
                 {totalChanged} field changes total
               </div>
             </div>
-            <Button onClick={handleExportCsv} size="sm" disabled={isLoading}>
-              <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" disabled={isLoading}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Export CSV
+                  <ChevronDown className="h-4 w-4 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72">
+                <DropdownMenuItem onSelect={() => handleExportCsv("full")}>
+                  <Download className="h-4 w-4 mr-2" />
+                  <div className="flex flex-col">
+                    <span>Full audit rows</span>
+                    <span className="text-xs text-muted-foreground">
+                      One row per audit entry · full diff JSON
+                    </span>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => handleExportCsv("selected")}>
+                  <Download className="h-4 w-4 mr-2" />
+                  <div className="flex flex-col">
+                    <span>Selected fields only</span>
+                    <span className="text-xs text-muted-foreground">
+                      One row per (entry × field) · before/after columns
+                      {fieldFilter.size > 0 ? ` · ${fieldFilter.size} field(s)` : " · all fields"}
+                    </span>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </CardHeader>
         <CardContent>
@@ -385,32 +569,78 @@ export default function AdminContentAuditLog() {
               <table className="w-full text-sm">
                 <thead className="text-left text-muted-foreground border-b">
                   <tr>
-                    <th className="py-2 pr-4 w-8"></th>
                     <th className="py-2 pr-4">When</th>
                     <th className="py-2 pr-4">Action</th>
                     <th className="py-2 pr-4">Article</th>
                     <th className="py-2 pr-4">Actor</th>
                     <th className="py-2 pr-4">Status change</th>
                     <th className="py-2 pr-4">Changed fields</th>
+                    <th className="py-2 pr-4 w-16 text-right">Diff</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredRows.map((r) => {
                     const art = data!.articles[r.article_id];
                     const meta = (r.metadata || {}) as Record<string, unknown>;
-                    const diff = (meta.diff || {}) as Record<
-                      string,
-                      { before: unknown; after: unknown }
-                    >;
+                    const diff = (meta.diff || {}) as DiffMap;
                     const changedFields = Object.keys(diff);
                     return (
-                      <DiffRow
-                        key={r.id}
-                        row={r}
-                        article={art}
-                        changedFields={changedFields}
-                        diff={diff}
-                      />
+                      <tr key={r.id} className="border-b last:border-b-0 align-top hover:bg-muted/30">
+                        <td className="py-3 pr-4 whitespace-nowrap">
+                          {format(new Date(r.created_at), "yyyy-MM-dd HH:mm")}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <Badge variant="outline" className={actionColor[r.action] ?? ""}>
+                            {r.action.replace(/_/g, " ")}
+                          </Badge>
+                        </td>
+                        <td className="py-3 pr-4 max-w-xs">
+                          {art ? (
+                            art.slug ? (
+                              <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
+                                {art.title}
+                              </Link>
+                            ) : (
+                              <span>{art.title}</span>
+                            )
+                          ) : (
+                            <span className="text-muted-foreground">[deleted]</span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 text-muted-foreground">
+                          {r.actor_email || (r.actor_id ? r.actor_id.slice(0, 8) : "system")}
+                        </td>
+                        <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
+                          {r.previous_status ?? "—"} → {r.new_status ?? "—"}
+                        </td>
+                        <td className="py-3 pr-4">
+                          {changedFields.length ? (
+                            <div className="flex flex-wrap gap-1">
+                              {changedFields.map((f) => (
+                                <Badge key={f} variant="secondary" className="text-xs">
+                                  {f}
+                                </Badge>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">no field changes</span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-2 text-right">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            onClick={() => {
+                              setSelectedRow(r);
+                              setSelectedArticle(art);
+                            }}
+                            aria-label="View diff"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
                     );
                   })}
                 </tbody>
@@ -419,122 +649,109 @@ export default function AdminContentAuditLog() {
           )}
         </CardContent>
       </Card>
+
+      <DiffModal
+        row={selectedRow}
+        article={selectedArticle}
+        onClose={() => setSelectedRow(null)}
+      />
     </div>
   );
 }
 
-function DiffRow({
+function DiffModal({
   row,
   article,
-  changedFields,
-  diff,
+  onClose,
 }: {
-  row: AuditRow;
+  row: AuditRow | null;
   article?: ArticleStub;
-  changedFields: string[];
-  diff: Record<string, { before: unknown; after: unknown }>;
+  onClose: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const hasDiff = changedFields.length > 0;
+  const meta = (row?.metadata || {}) as Record<string, unknown>;
+  const diff = (meta.diff || {}) as DiffMap;
+  const fields = Object.keys(diff);
+  const fullJson = JSON.stringify(meta, null, 2);
+  const diffJson = JSON.stringify(diff, null, 2);
+
   return (
-    <>
-      <tr className="border-b last:border-b-0 align-top hover:bg-muted/30">
-        <td className="py-3 pr-2">
-          {hasDiff && (
-            <Collapsible open={open} onOpenChange={setOpen}>
-              <CollapsibleTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7">
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
-                  />
-                </Button>
-              </CollapsibleTrigger>
-            </Collapsible>
-          )}
-        </td>
-        <td className="py-3 pr-4 whitespace-nowrap">
-          {format(new Date(row.created_at), "yyyy-MM-dd HH:mm")}
-        </td>
-        <td className="py-3 pr-4">
-          <Badge variant="outline" className={actionColor[row.action] ?? ""}>
-            {row.action.replace(/_/g, " ")}
-          </Badge>
-        </td>
-        <td className="py-3 pr-4 max-w-xs">
-          {article ? (
-            article.slug ? (
-              <Link to={`/blog/${article.slug}`} className="hover:underline" target="_blank">
-                {article.title}
-              </Link>
-            ) : (
-              <span>{article.title}</span>
-            )
-          ) : (
-            <span className="text-muted-foreground">[deleted]</span>
-          )}
-        </td>
-        <td className="py-3 pr-4 text-muted-foreground">
-          {row.actor_email || (row.actor_id ? row.actor_id.slice(0, 8) : "system")}
-        </td>
-        <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
-          {row.previous_status ?? "—"} → {row.new_status ?? "—"}
-        </td>
-        <td className="py-3 pr-4">
-          {hasDiff ? (
-            <div className="flex flex-wrap gap-1">
-              {changedFields.map((f) => (
-                <Badge key={f} variant="secondary" className="text-xs">
-                  {f}
-                </Badge>
-              ))}
-            </div>
-          ) : (
-            <span className="text-muted-foreground text-xs">no field changes</span>
-          )}
-        </td>
-      </tr>
-      {open && hasDiff && (
-        <tr className="border-b bg-muted/20">
-          <td colSpan={7} className="px-4 py-3">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              {changedFields.map((f) => (
-                <div key={f} className="border rounded-md p-3 bg-background">
-                  <div className="font-mono font-semibold mb-2">{f}</div>
-                  <div className="space-y-1.5">
-                    <div className="flex gap-2">
-                      <Badge
-                        variant="outline"
-                        className="bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30 shrink-0"
-                      >
-                        before
-                      </Badge>
-                      <code className="break-all text-muted-foreground">
-                        {formatDiffValue(diff[f].before)}
-                      </code>
+    <Dialog open={!!row} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {row && (
+              <Badge variant="outline" className={actionColor[row.action] ?? ""}>
+                {row.action.replace(/_/g, " ")}
+              </Badge>
+            )}
+            <span className="truncate">{article?.title ?? "Audit entry"}</span>
+          </DialogTitle>
+          <DialogDescription>
+            {row && format(new Date(row.created_at), "PPpp")} ·{" "}
+            {row?.actor_email ?? "system"} ·{" "}
+            {row?.previous_status ?? "—"} → {row?.new_status ?? "—"}
+          </DialogDescription>
+        </DialogHeader>
+
+        {fields.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No field-level changes recorded.</p>
+        ) : (
+          <div className="space-y-3">
+            {fields.map((f) => (
+              <div key={f} className="border rounded-md p-3 bg-muted/20">
+                <div className="font-mono text-xs font-semibold mb-2">{f}</div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                  <div className="rounded border bg-red-500/5 p-2">
+                    <div className="text-[10px] uppercase tracking-wide text-red-700 dark:text-red-400 mb-1 font-semibold">
+                      Before
                     </div>
-                    <div className="flex gap-2">
-                      <Badge
-                        variant="outline"
-                        className="bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/30 shrink-0"
-                      >
-                        after
-                      </Badge>
-                      <code className="break-all">{formatDiffValue(diff[f].after)}</code>
+                    <code className="break-all whitespace-pre-wrap block text-muted-foreground">
+                      {formatDiffValue(diff[f].before)}
+                    </code>
+                  </div>
+                  <div className="rounded border bg-green-500/5 p-2">
+                    <div className="text-[10px] uppercase tracking-wide text-green-700 dark:text-green-400 mb-1 font-semibold">
+                      After
                     </div>
+                    <code className="break-all whitespace-pre-wrap block">
+                      {formatDiffValue(diff[f].after)}
+                    </code>
                   </div>
                 </div>
-              ))}
-            </div>
-            {row.effective_published_at && (
-              <div className="text-xs text-muted-foreground mt-3">
-                Effective publish: {format(new Date(row.effective_published_at), "yyyy-MM-dd HH:mm")}
-                {row.scheduled_at &&
-                  ` · Scheduled for: ${format(new Date(row.scheduled_at), "yyyy-MM-dd HH:mm")}`}
               </div>
-            )}
-          </td>
-        </tr>
-      )}
-    </>
+            ))}
+          </div>
+        )}
+
+        {row?.effective_published_at && (
+          <p className="text-xs text-muted-foreground">
+            Effective publish: {format(new Date(row.effective_published_at), "yyyy-MM-dd HH:mm")}
+            {row.scheduled_at &&
+              ` · Scheduled for: ${format(new Date(row.scheduled_at), "yyyy-MM-dd HH:mm")}`}
+          </p>
+        )}
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => copyToClipboard(diffJson, "Diff JSON copied")}
+            disabled={fields.length === 0}
+          >
+            <Copy className="h-4 w-4 mr-2" /> Copy diff JSON
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => copyToClipboard(fullJson, "Metadata JSON copied")}
+          >
+            <ClipboardCheck className="h-4 w-4 mr-2" /> Copy full metadata
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
