@@ -147,12 +147,18 @@ export default function AdminContentAuditLog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, fieldFilter, freqSort, exportMode]);
 
-  // ---- Modal state ----
-  const [selectedRow, setSelectedRow] = useState<AuditRow | null>(null);
-  const [selectedArticle, setSelectedArticle] = useState<ArticleStub | undefined>(undefined);
+  // ---- Modal state (row id persisted in URL) ----
+  const selectedRowId = searchParams.get("row");
+  const setSelectedRowId = (id: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set("row", id);
+    else next.delete("row");
+    setSearchParams(next, { replace: true });
+  };
 
   // ---- Diff test runner ----
   const [running, setRunning] = useState(false);
+  const [testResult, setTestResult] = useState<TestRunResult | null>(null);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["article-audit-log", from, to],
