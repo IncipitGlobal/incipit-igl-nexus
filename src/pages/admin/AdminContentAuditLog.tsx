@@ -31,14 +31,18 @@ import {
 } from "@/components/ui/select";
 import {
   Bug,
+  CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   Copy,
   Download,
   Eye,
   Filter,
   PlayCircle,
+  ShieldCheck,
   X as XIcon,
+  XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
