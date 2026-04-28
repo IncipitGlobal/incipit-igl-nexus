@@ -31,14 +31,18 @@ import {
 } from "@/components/ui/select";
 import {
   Bug,
+  CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   Copy,
   Download,
   Eye,
   Filter,
   PlayCircle,
+  ShieldCheck,
   X as XIcon,
+  XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
@@ -62,6 +66,26 @@ type AuditRow = {
 
 type ArticleStub = { id: string; title: string; slug: string | null };
 type DiffMap = Record<string, { before: unknown; after: unknown }>;
+
+type TestVerification = {
+  id: string;
+  action: string;
+  changed_fields_jsonpath_match: boolean;
+  diff_fields_match: boolean;
+  diff_values_match: boolean;
+  ok: boolean;
+  diff?: DiffMap;
+};
+type ValidationProbe = { label: string; rejected: boolean; error: string | null };
+type TestRunResult = {
+  ok: boolean;
+  test_run_id: string;
+  article_id: string;
+  inserted: Record<string, string>;
+  verifications: TestVerification[];
+  validation_probes: ValidationProbe[];
+  note?: string;
+};
 
 const actionColor: Record<string, string> = {
   published: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
@@ -143,12 +167,18 @@ export default function AdminContentAuditLog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, fieldFilter, freqSort, exportMode]);
 
-  // ---- Modal state ----
-  const [selectedRow, setSelectedRow] = useState<AuditRow | null>(null);
-  const [selectedArticle, setSelectedArticle] = useState<ArticleStub | undefined>(undefined);
+  // ---- Modal state (row id persisted in URL) ----
+  const selectedRowId = searchParams.get("row");
+  const setSelectedRowId = (id: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set("row", id);
+    else next.delete("row");
+    setSearchParams(next, { replace: true });
+  };
 
   // ---- Diff test runner ----
   const [running, setRunning] = useState(false);
+  const [testResult, setTestResult] = useState<TestRunResult | null>(null);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["article-audit-log", from, to],
@@ -357,16 +387,17 @@ export default function AdminContentAuditLog() {
   // ---- Diff test runner ----
   const runDiffTest = async () => {
     setRunning(true);
+    setTestResult(null);
     try {
       const { data: res, error } = await supabase.functions.invoke("audit-diff-test", {
         body: {},
       });
       if (error) throw error;
+      setTestResult(res as TestRunResult);
       if (res?.ok) {
         toast.success("Audit diff test passed — schedule/publish/unpublish round-trip OK.");
       } else {
-        toast.error("Audit diff test reported failures — check console.");
-        console.warn("audit-diff-test result", res);
+        toast.error("Audit diff test reported failures — see results panel.");
       }
       await refetch();
     } catch (e) {
@@ -402,6 +433,8 @@ export default function AdminContentAuditLog() {
           </Button>
         </div>
       </div>
+
+      {testResult && <TestResultPanel result={testResult} onClose={() => setTestResult(null)} />}
 
       <Card>
         <CardHeader className="pb-3">
@@ -631,10 +664,7 @@ export default function AdminContentAuditLog() {
                             size="icon"
                             variant="ghost"
                             className="h-7 w-7"
-                            onClick={() => {
-                              setSelectedRow(r);
-                              setSelectedArticle(art);
-                            }}
+                            onClick={() => setSelectedRowId(r.id)}
                             aria-label="View diff"
                           >
                             <Eye className="h-4 w-4" />
@@ -651,13 +681,92 @@ export default function AdminContentAuditLog() {
       </Card>
 
       <DiffModal
-        row={selectedRow}
-        article={selectedArticle}
-        onClose={() => setSelectedRow(null)}
+        row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
+        article={
+          selectedRowId
+            ? data?.articles[
+                data?.rows.find((r) => r.id === selectedRowId)?.article_id ?? ""
+              ]
+            : undefined
+        }
+        onClose={() => setSelectedRowId(null)}
       />
     </div>
   );
 }
+
+/* ----------------------------- JSON Highlighter ----------------------------- */
+// Lightweight JSON syntax highlighter with line wrapping. Avoids pulling in a
+// heavy dependency just to read audit diffs. Tokenizes strings/numbers/keys/
+// booleans/null and wraps each in a span with a semantic-token class.
+function highlightJson(json: string): { __html: string } {
+  const escaped = json
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  const html = escaped.replace(
+    /("(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+    (match) => {
+      let cls = "text-foreground";
+      if (/^"/.test(match)) {
+        cls = /:$/.test(match)
+          ? "text-blue-600 dark:text-blue-400"
+          : "text-emerald-700 dark:text-emerald-400";
+      } else if (/true|false/.test(match)) {
+        cls = "text-amber-600 dark:text-amber-400";
+      } else if (/null/.test(match)) {
+        cls = "text-muted-foreground italic";
+      } else {
+        cls = "text-purple-600 dark:text-purple-400";
+      }
+      return `<span class="${cls}">${match}</span>`;
+    },
+  );
+  return { __html: html };
+}
+
+function HighlightedJson({ json }: { json: string }) {
+  return (
+    <pre className="text-xs font-mono bg-muted/40 border rounded-md p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-72">
+      <code dangerouslySetInnerHTML={highlightJson(json)} />
+    </pre>
+  );
+}
+
+/* ----------------------------- Collapsible section ----------------------------- */
+
+function CollapsibleSection({
+  title,
+  defaultOpen = true,
+  badge,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  badge?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border rounded-md bg-muted/20">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/40 rounded-t-md"
+        aria-expanded={open}
+      >
+        <span className="flex items-center gap-2 font-mono text-xs font-semibold">
+          {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          {title}
+        </span>
+        {badge}
+      </button>
+      {open && <div className="px-3 pb-3">{children}</div>}
+    </div>
+  );
+}
+
+/* ----------------------------- Diff Modal ----------------------------- */
 
 function DiffModal({
   row,
@@ -673,6 +782,17 @@ function DiffModal({
   const fields = Object.keys(diff);
   const fullJson = JSON.stringify(meta, null, 2);
   const diffJson = JSON.stringify(diff, null, 2);
+
+  const [allOpen, setAllOpen] = useState(true);
+  const [sectionKey, setSectionKey] = useState(0);
+  const expandAll = () => {
+    setAllOpen(true);
+    setSectionKey((k) => k + 1);
+  };
+  const collapseAll = () => {
+    setAllOpen(false);
+    setSectionKey((k) => k + 1);
+  };
 
   return (
     <Dialog open={!!row} onOpenChange={(o) => !o && onClose()}>
@@ -696,31 +816,65 @@ function DiffModal({
         {fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">No field-level changes recorded.</p>
         ) : (
-          <div className="space-y-3">
-            {fields.map((f) => (
-              <div key={f} className="border rounded-md p-3 bg-muted/20">
-                <div className="font-mono text-xs font-semibold mb-2">{f}</div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                  <div className="rounded border bg-red-500/5 p-2">
-                    <div className="text-[10px] uppercase tracking-wide text-red-700 dark:text-red-400 mb-1 font-semibold">
-                      Before
-                    </div>
-                    <code className="break-all whitespace-pre-wrap block text-muted-foreground">
-                      {formatDiffValue(diff[f].before)}
-                    </code>
-                  </div>
-                  <div className="rounded border bg-green-500/5 p-2">
-                    <div className="text-[10px] uppercase tracking-wide text-green-700 dark:text-green-400 mb-1 font-semibold">
-                      After
-                    </div>
-                    <code className="break-all whitespace-pre-wrap block">
-                      {formatDiffValue(diff[f].after)}
-                    </code>
-                  </div>
-                </div>
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                {fields.length} changed field{fields.length === 1 ? "" : "s"}
+              </span>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" onClick={expandAll} className="h-7 text-xs">
+                  Expand all
+                </Button>
+                <Button variant="ghost" size="sm" onClick={collapseAll} className="h-7 text-xs">
+                  Collapse all
+                </Button>
               </div>
-            ))}
-          </div>
+            </div>
+
+            <div className="space-y-2">
+              {fields.map((f) => (
+                <CollapsibleSection
+                  key={`${f}-${sectionKey}`}
+                  title={f}
+                  defaultOpen={allOpen}
+                  badge={
+                    <Badge variant="outline" className="text-[10px] font-mono">
+                      {typeof diff[f].after === typeof diff[f].before
+                        ? typeof diff[f].after
+                        : "changed"}
+                    </Badge>
+                  }
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                    <div className="rounded border bg-red-500/5 p-2">
+                      <div className="text-[10px] uppercase tracking-wide text-red-700 dark:text-red-400 mb-1 font-semibold">
+                        Before
+                      </div>
+                      <code className="break-all whitespace-pre-wrap block text-muted-foreground">
+                        {formatDiffValue(diff[f].before)}
+                      </code>
+                    </div>
+                    <div className="rounded border bg-green-500/5 p-2">
+                      <div className="text-[10px] uppercase tracking-wide text-green-700 dark:text-green-400 mb-1 font-semibold">
+                        After
+                      </div>
+                      <code className="break-all whitespace-pre-wrap block">
+                        {formatDiffValue(diff[f].after)}
+                      </code>
+                    </div>
+                  </div>
+                </CollapsibleSection>
+              ))}
+            </div>
+
+            <CollapsibleSection title="Raw diff JSON" defaultOpen={false}>
+              <HighlightedJson json={diffJson} />
+            </CollapsibleSection>
+
+            <CollapsibleSection title="Full metadata JSON" defaultOpen={false}>
+              <HighlightedJson json={fullJson} />
+            </CollapsibleSection>
+          </>
         )}
 
         {row?.effective_published_at && (
@@ -753,5 +907,153 @@ function DiffModal({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* ----------------------------- Test Result Panel ----------------------------- */
+
+function CheckLine({ label, ok }: { label: string; ok: boolean }) {
+  return (
+    <li className="flex items-center gap-1.5">
+      {ok ? (
+        <CheckCircle2 className="h-3 w-3 text-green-600" />
+      ) : (
+        <XCircle className="h-3 w-3 text-red-600" />
+      )}
+      <span className={ok ? "" : "text-red-700 dark:text-red-400"}>{label}</span>
+    </li>
+  );
+}
+
+function TestResultPanel({
+  result,
+  onClose,
+}: {
+  result: TestRunResult;
+  onClose: () => void;
+}) {
+  return (
+    <Card className={result.ok ? "border-green-500/40" : "border-red-500/40"}>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" />
+            Diff round-trip test
+            <Badge
+              variant="outline"
+              className={
+                result.ok
+                  ? "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30"
+                  : "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30"
+              }
+            >
+              {result.ok ? (
+                <>
+                  <CheckCircle2 className="h-3 w-3 mr-1" /> all checks passed
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-3 w-3 mr-1" /> failures detected
+                </>
+              )}
+            </Badge>
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] text-muted-foreground">
+              run {result.test_run_id.slice(0, 8)}
+            </span>
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              <XIcon className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <h4 className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+            Action verifications
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {result.verifications.map((v) => (
+              <div
+                key={v.id}
+                className={`border rounded-md p-3 ${
+                  v.ok ? "bg-green-500/5 border-green-500/30" : "bg-red-500/5 border-red-500/30"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <Badge variant="outline" className={actionColor[v.action] ?? ""}>
+                    {v.action}
+                  </Badge>
+                  {v.ok ? (
+                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  ) : (
+                    <XCircle className="h-4 w-4 text-red-600" />
+                  )}
+                </div>
+                <ul className="text-xs space-y-1 font-mono">
+                  <CheckLine label="changed_fields match" ok={v.changed_fields_jsonpath_match} />
+                  <CheckLine label="diff fields match" ok={v.diff_fields_match} />
+                  <CheckLine label="diff values match" ok={v.diff_values_match} />
+                </ul>
+                {v.diff && (
+                  <details className="mt-2">
+                    <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
+                      Returned diff
+                    </summary>
+                    <div className="mt-1">
+                      <HighlightedJson json={JSON.stringify(v.diff, null, 2)} />
+                    </div>
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+            Server-side validation probes
+            <span className="ml-2 font-normal normal-case text-[11px]">
+              (malformed payloads must be rejected by <code>log_article_audit</code>)
+            </span>
+          </h4>
+          <ul className="space-y-1.5">
+            {result.validation_probes.map((p, i) => (
+              <li
+                key={i}
+                className={`border rounded-md px-3 py-2 text-xs ${
+                  p.rejected
+                    ? "bg-green-500/5 border-green-500/30"
+                    : "bg-red-500/5 border-red-500/30"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium">{p.label}</span>
+                  {p.rejected ? (
+                    <Badge variant="outline" className="bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30">
+                      <CheckCircle2 className="h-3 w-3 mr-1" /> rejected
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30">
+                      <XCircle className="h-3 w-3 mr-1" /> accepted (BUG)
+                    </Badge>
+                  )}
+                </div>
+                {p.error && (
+                  <code className="block mt-1 text-[11px] text-muted-foreground break-words">
+                    {p.error}
+                  </code>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {result.note && (
+          <p className="text-[11px] text-muted-foreground italic">{result.note}</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }

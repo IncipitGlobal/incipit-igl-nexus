@@ -169,10 +169,62 @@ Deno.serve(async (req) => {
       diff_fields_match: fieldsMatch,
       diff_values_match: valuesMatch,
       ok: fieldsMatch && valuesMatch,
+      diff,
     };
   });
 
-  const allOk = verifications.length === cases.length && verifications.every((v) => v.ok);
+  // Server-side validation probe: call the validating RPC with a malformed
+  // diff and assert it raises. This proves the DB layer rejects bad payloads.
+  const malformedCases = [
+    {
+      label: "diff is not an object",
+      payload: { diff: "not-an-object", changed_fields: [] },
+    },
+    {
+      label: "diff entry missing 'after'",
+      payload: {
+        diff: { status: { before: "draft" } },
+        changed_fields: ["status"],
+      },
+    },
+    {
+      label: "changed_fields mismatches diff keys",
+      payload: {
+        diff: { status: { before: "a", after: "b" } },
+        changed_fields: ["status", "title"],
+      },
+    },
+  ];
+
+  const userAdminClient = createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: authHeader } },
+  });
+
+  const validation_probes: Array<{
+    label: string;
+    rejected: boolean;
+    error: string | null;
+  }> = [];
+  for (const mc of malformedCases) {
+    const { error: rpcErr } = await userAdminClient.rpc("log_article_audit", {
+      p_article_id: articleId,
+      p_action: "scheduled",
+      p_previous_status: "draft",
+      p_new_status: "scheduled",
+      p_notes: `validation probe ${runId}`,
+      p_metadata: { test_run_id: runId, ...mc.payload },
+    });
+    validation_probes.push({
+      label: mc.label,
+      rejected: !!rpcErr,
+      error: rpcErr?.message ?? null,
+    });
+  }
+
+  const allOk =
+    verifications.length === cases.length &&
+    verifications.every((v) => v.ok) &&
+    validation_probes.every((p) => p.rejected);
 
   return j({
     ok: allOk,
@@ -180,7 +232,8 @@ Deno.serve(async (req) => {
     article_id: articleId,
     inserted: insertedIds,
     verifications,
+    validation_probes,
     note:
-      "Sample audit rows inserted and read back via JSON-path filter on metadata->>test_run_id. Rows are kept for inspection in /admin/content-audit-log.",
+      "Sample audit rows inserted and read back via JSON-path filter on metadata->>test_run_id. Validation probes call the log_article_audit RPC with malformed diff payloads and expect the server to reject them with a clear error.",
   });
 });
