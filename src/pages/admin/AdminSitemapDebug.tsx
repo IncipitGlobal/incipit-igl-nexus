@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CheckCircle2, XCircle, RefreshCw, ExternalLink, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMultiRoleAuth } from "@/contexts/MultiRoleAuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
 const FUNCTIONS_BASE = `https://${PROJECT_ID}.supabase.co/functions/v1`;
@@ -52,18 +53,45 @@ function validateXml(text: string): { valid: boolean; error?: string; urlCount: 
   }
 }
 
-async function probe(url: string, opts?: RequestInit): Promise<ProbeResult> {
+async function probeViaAdminProxy(
+  target: "sitemap" | "robots",
+  conditional?: { if_none_match?: string; if_modified_since?: string },
+): Promise<ProbeResult> {
   const start = performance.now();
-  const res = await fetch(url, { cache: "no-store", ...opts });
-  const text = await res.text();
+  const { data, error } = await supabase.functions.invoke("sitemap-debug", {
+    body: { target, conditional },
+  });
   const durationMs = Math.round(performance.now() - start);
-  const headers: Record<string, string> = {};
-  res.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
 
+  if (error) {
+    // FunctionsHttpError exposes the response status (e.g. 403 for non-admins)
+    const ctx: any = (error as any).context;
+    const status = ctx?.status ?? 500;
+    const statusText = ctx?.statusText ?? error.message;
+    let body = error.message;
+    try {
+      if (ctx && typeof ctx.text === "function") body = await ctx.text();
+    } catch {
+      /* ignore */
+    }
+    return {
+      status,
+      statusText,
+      ok: false,
+      durationMs,
+      headers: {},
+      body,
+      bodyTruncated: false,
+      fetchedAt: new Date().toISOString(),
+    };
+  }
+
+  const text = data?.body ?? "";
+  const headers = (data?.headers ?? {}) as Record<string, string>;
   const isXml = (headers["content-type"] || "").includes("xml");
   let xmlValid: boolean | undefined;
   let xmlError: string | undefined;
-  let urlCount: number | undefined;
+  let urlCount: number | undefined = data?.urlCount;
   if (isXml) {
     const v = validateXml(text);
     xmlValid = v.valid;
@@ -71,19 +99,18 @@ async function probe(url: string, opts?: RequestInit): Promise<ProbeResult> {
     urlCount = v.urlCount;
   }
 
-  const truncated = text.length > 4000;
   return {
-    status: res.status,
-    statusText: res.statusText,
-    ok: res.ok,
+    status: data?.status ?? 0,
+    statusText: data?.statusText ?? "",
+    ok: !!data?.ok,
     durationMs,
     headers,
-    body: truncated ? text.slice(0, 4000) : text,
-    bodyTruncated: truncated,
+    body: text,
+    bodyTruncated: !!data?.bodyTruncated,
     xmlValid,
     xmlError,
     urlCount,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt: data?.fetchedAt ?? new Date().toISOString(),
   };
 }
 
@@ -268,23 +295,29 @@ export default function AdminSitemapDebug() {
     setLoading(true);
     setError(null);
     try {
-      const sm = await probe(sitemapUrl);
+      const sm = await probeViaAdminProxy("sitemap");
       setSitemap(sm);
+      if (sm.status === 403) {
+        setError("Server returned 403 — admin authorization required.");
+        setConditional(null);
+        setRobots(null);
+        return;
+      }
 
       // Conditional GET to verify ETag/304 caching behaviour
       const etag = sm.headers["etag"];
       const lastMod = sm.headers["last-modified"];
-      const condHeaders: Record<string, string> = {};
-      if (etag) condHeaders["If-None-Match"] = etag;
-      if (lastMod) condHeaders["If-Modified-Since"] = lastMod;
       if (etag || lastMod) {
-        const cond = await probe(sitemapUrl, { headers: condHeaders });
+        const cond = await probeViaAdminProxy("sitemap", {
+          if_none_match: etag,
+          if_modified_since: lastMod,
+        });
         setConditional(cond);
       } else {
         setConditional(null);
       }
 
-      const r = await probe(robotsUrl);
+      const r = await probeViaAdminProxy("robots");
       setRobots(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

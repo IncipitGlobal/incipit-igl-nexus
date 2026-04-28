@@ -17,3 +17,9 @@ verify_jwt = true
 
 [functions.content-ai-generator]
 verify_jwt = true
+
+[functions.audit-diff-test]
+verify_jwt = true
+
+[functions.sitemap-debug]
+verify_jwt = true
