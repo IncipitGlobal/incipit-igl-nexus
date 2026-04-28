@@ -387,16 +387,17 @@ export default function AdminContentAuditLog() {
   // ---- Diff test runner ----
   const runDiffTest = async () => {
     setRunning(true);
+    setTestResult(null);
     try {
       const { data: res, error } = await supabase.functions.invoke("audit-diff-test", {
         body: {},
       });
       if (error) throw error;
+      setTestResult(res as TestRunResult);
       if (res?.ok) {
         toast.success("Audit diff test passed — schedule/publish/unpublish round-trip OK.");
       } else {
-        toast.error("Audit diff test reported failures — check console.");
-        console.warn("audit-diff-test result", res);
+        toast.error("Audit diff test reported failures — see results panel.");
       }
       await refetch();
     } catch (e) {
