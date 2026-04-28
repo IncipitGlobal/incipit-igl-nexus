@@ -661,10 +661,7 @@ export default function AdminContentAuditLog() {
                             size="icon"
                             variant="ghost"
                             className="h-7 w-7"
-                            onClick={() => {
-                              setSelectedRow(r);
-                              setSelectedArticle(art);
-                            }}
+                            onClick={() => setSelectedRowId(r.id)}
                             aria-label="View diff"
                           >
                             <Eye className="h-4 w-4" />
@@ -681,9 +678,15 @@ export default function AdminContentAuditLog() {
       </Card>
 
       <DiffModal
-        row={selectedRow}
-        article={selectedArticle}
-        onClose={() => setSelectedRow(null)}
+        row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
+        article={
+          selectedRowId
+            ? data?.articles[
+                data?.rows.find((r) => r.id === selectedRowId)?.article_id ?? ""
+              ]
+            : undefined
+        }
+        onClose={() => setSelectedRowId(null)}
       />
     </div>
   );
