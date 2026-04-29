@@ -38,8 +38,10 @@ import {
   Copy,
   Download,
   Eye,
+  FileJson,
   Filter,
   PlayCircle,
+  Search,
   ShieldCheck,
   X as XIcon,
   XCircle,
@@ -135,6 +137,7 @@ export default function AdminContentAuditLog() {
   const initialFields = searchParams.get("fields");
   const initialSort = searchParams.get("sort");
   const initialExport = searchParams.get("export");
+  const initialQuery = searchParams.get("q") ?? "";
 
   const [from, setFrom] = useState<string>(
     initialFrom && ISO_DATE_RE.test(initialFrom) ? initialFrom : daysAgoStr(30),
@@ -151,6 +154,7 @@ export default function AdminContentAuditLog() {
   const [exportMode, setExportMode] = useState<"full" | "selected">(
     initialExport === "selected" ? "selected" : "full",
   );
+  const [query, setQuery] = useState<string>(initialQuery);
 
   // Sync state -> URL
   useEffect(() => {
@@ -163,16 +167,30 @@ export default function AdminContentAuditLog() {
     else next.delete("sort");
     if (exportMode !== "full") next.set("export", exportMode);
     else next.delete("export");
+    if (query.trim()) next.set("q", query.trim());
+    else next.delete("q");
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, fieldFilter, freqSort, exportMode]);
+  }, [from, to, fieldFilter, freqSort, exportMode, query]);
 
   // ---- Modal state (row id persisted in URL) ----
   const selectedRowId = searchParams.get("row");
   const setSelectedRowId = (id: string | null) => {
     const next = new URLSearchParams(searchParams);
     if (id) next.set("row", id);
-    else next.delete("row");
+    else {
+      next.delete("row");
+      next.delete("sub"); // clear sub-section selection when modal closes
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  // Sub-section state for modal (Raw diff JSON / Full metadata JSON)
+  const subSection = (searchParams.get("sub") ?? "") as "" | "diff" | "meta";
+  const setSubSection = (s: "" | "diff" | "meta") => {
+    const next = new URLSearchParams(searchParams);
+    if (s) next.set("sub", s);
+    else next.delete("sub");
     setSearchParams(next, { replace: true });
   };
 
@@ -238,16 +256,23 @@ export default function AdminContentAuditLog() {
 
   const filteredRows = useMemo(() => {
     if (!data?.rows) return [];
-    if (fieldFilter.size === 0) return data.rows;
+    const q = query.trim().toLowerCase();
     return data.rows.filter((r) => {
       const m = (r.metadata || {}) as Record<string, unknown>;
-      const fields = new Set(
-        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
-      );
-      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      const cf = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
+      const diffKeys = m.diff && typeof m.diff === "object" ? Object.keys(m.diff as object) : [];
+      const allKeys = new Set([...cf, ...diffKeys]);
+
+      if (fieldFilter.size > 0) {
+        for (const sel of fieldFilter) if (!allKeys.has(sel)) return false;
+      }
+      if (q) {
+        const hit = Array.from(allKeys).some((k) => k.toLowerCase().includes(q));
+        if (!hit) return false;
+      }
       return true;
     });
-  }, [data, fieldFilter]);
+  }, [data, fieldFilter, query]);
 
   const toggleField = (f: string) =>
     setFieldFilter((prev) => {
@@ -545,9 +570,33 @@ export default function AdminContentAuditLog() {
                   className="w-[160px]"
                 />
               </div>
+              <div className="space-y-1">
+                <Label htmlFor="search" className="text-xs">Search changed fields</Label>
+                <div className="relative">
+                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <Input
+                    id="search"
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="e.g. status, tags, slug…"
+                    className="w-[220px] pl-7"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      aria-label="Clear search"
+                    >
+                      <XIcon className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="text-xs text-muted-foreground pb-2">
                 {filteredRows.length}
-                {fieldFilter.size > 0 && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
+                {(fieldFilter.size > 0 || query.trim()) && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
                 {totalChanged} field changes total
               </div>
             </div>
@@ -593,8 +642,8 @@ export default function AdminContentAuditLog() {
             </div>
           ) : !filteredRows.length ? (
             <p className="text-muted-foreground text-sm">
-              {fieldFilter.size > 0
-                ? "No entries match the active field filter."
+              {fieldFilter.size > 0 || query.trim()
+                ? "No entries match the active filter / search."
                 : "No audit entries in this range."}
             </p>
           ) : (
@@ -680,6 +729,8 @@ export default function AdminContentAuditLog() {
         </CardContent>
       </Card>
 
+      <ValidatePayloadCard />
+
       <DiffModal
         row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
         article={
@@ -689,6 +740,8 @@ export default function AdminContentAuditLog() {
               ]
             : undefined
         }
+        subSection={subSection}
+        setSubSection={setSubSection}
         onClose={() => setSelectedRowId(null)}
       />
     </div>
@@ -740,18 +793,29 @@ function CollapsibleSection({
   defaultOpen = true,
   badge,
   children,
+  controlledOpen,
+  onToggle,
 }: {
   title: string;
   defaultOpen?: boolean;
   badge?: React.ReactNode;
   children: React.ReactNode;
+  controlledOpen?: boolean;
+  onToggle?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = isControlled ? !!controlledOpen : internalOpen;
+  const toggle = () => {
+    const next = !open;
+    if (isControlled) onToggle?.(next);
+    else setInternalOpen(next);
+  };
   return (
     <div className="border rounded-md bg-muted/20">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/40 rounded-t-md"
         aria-expanded={open}
       >
@@ -768,13 +832,29 @@ function CollapsibleSection({
 
 /* ----------------------------- Diff Modal ----------------------------- */
 
+function downloadBlob(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function DiffModal({
   row,
   article,
+  subSection,
+  setSubSection,
   onClose,
 }: {
   row: AuditRow | null;
   article?: ArticleStub;
+  subSection: "" | "diff" | "meta";
+  setSubSection: (s: "" | "diff" | "meta") => void;
   onClose: () => void;
 }) {
   const meta = (row?.metadata || {}) as Record<string, unknown>;
@@ -792,6 +872,61 @@ function DiffModal({
   const collapseAll = () => {
     setAllOpen(false);
     setSectionKey((k) => k + 1);
+  };
+
+  // Compact 2-line summary
+  const summaryLines = fields.slice(0, 2).map((f) => ({
+    field: f,
+    before: formatDiffValue(diff[f].before),
+    after: formatDiffValue(diff[f].after),
+  }));
+  const remaining = Math.max(0, fields.length - summaryLines.length);
+
+  const slugSafe = (article?.slug || article?.title || row?.id || "audit")
+    .toString()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+  const exportRowJson = () => {
+    if (!row) return;
+    const payload = {
+      audit_id: row.id,
+      article_id: row.article_id,
+      article_title: article?.title ?? null,
+      article_slug: article?.slug ?? null,
+      action: row.action,
+      created_at: row.created_at,
+      actor_email: row.actor_email,
+      previous_status: row.previous_status,
+      new_status: row.new_status,
+      effective_published_at: row.effective_published_at,
+      scheduled_at: row.scheduled_at,
+      changed_fields: fields,
+      diff,
+    };
+    downloadBlob(
+      `audit-diff_${slugSafe}_${row.id.slice(0, 8)}.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json",
+    );
+    toast.success("Diff JSON downloaded");
+  };
+
+  const exportRowCsv = () => {
+    if (!row) return;
+    const header = ["field", "before", "after"];
+    const lines = [header.join(",")];
+    for (const f of fields) {
+      lines.push([f, diff[f].before, diff[f].after].map(csvEscape).join(","));
+    }
+    downloadBlob(
+      `audit-diff_${slugSafe}_${row.id.slice(0, 8)}.csv`,
+      lines.join("\n"),
+      "text/csv",
+    );
+    toast.success("Diff CSV downloaded");
   };
 
   return (
@@ -812,6 +947,28 @@ function DiffModal({
             {row?.previous_status ?? "—"} → {row?.new_status ?? "—"}
           </DialogDescription>
         </DialogHeader>
+
+        {/* Compact top summary: first 2 lines inline */}
+        {summaryLines.length > 0 && (
+          <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs space-y-1">
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+              Summary
+            </div>
+            {summaryLines.map((s) => (
+              <div key={s.field} className="font-mono break-words">
+                <span className="font-semibold text-foreground">{s.field}</span>:{" "}
+                <span className="text-red-700 dark:text-red-400 line-through">{s.before}</span>{" "}
+                <span className="text-muted-foreground">→</span>{" "}
+                <span className="text-green-700 dark:text-green-400">{s.after}</span>
+              </div>
+            ))}
+            {remaining > 0 && (
+              <div className="text-[11px] text-muted-foreground">
+                +{remaining} more field{remaining === 1 ? "" : "s"} below
+              </div>
+            )}
+          </div>
+        )}
 
         {fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">No field-level changes recorded.</p>
@@ -867,11 +1024,20 @@ function DiffModal({
               ))}
             </div>
 
-            <CollapsibleSection title="Raw diff JSON" defaultOpen={false}>
+            {/* URL-persistent sub-sections: Raw diff JSON / Full metadata JSON */}
+            <CollapsibleSection
+              title="Raw diff JSON"
+              controlledOpen={subSection === "diff"}
+              onToggle={(open) => setSubSection(open ? "diff" : subSection === "diff" ? "" : subSection)}
+            >
               <HighlightedJson json={diffJson} />
             </CollapsibleSection>
 
-            <CollapsibleSection title="Full metadata JSON" defaultOpen={false}>
+            <CollapsibleSection
+              title="Full metadata JSON"
+              controlledOpen={subSection === "meta"}
+              onToggle={(open) => setSubSection(open ? "meta" : subSection === "meta" ? "" : subSection)}
+            >
               <HighlightedJson json={fullJson} />
             </CollapsibleSection>
           </>
@@ -885,7 +1051,23 @@ function DiffModal({
           </p>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter className="gap-2 sm:gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportRowJson}
+            disabled={fields.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download JSON
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportRowCsv}
+            disabled={fields.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download CSV
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -1052,6 +1234,157 @@ function TestResultPanel({
 
         {result.note && (
           <p className="text-[11px] text-muted-foreground italic">{result.note}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ----------------------------- Validate Payload Card ----------------------------- */
+
+const SAMPLE_PAYLOAD = JSON.stringify(
+  {
+    changed_fields: ["status", "tags"],
+    diff: {
+      status: { before: "draft", after: "published" },
+      tags: { before: [], after: ["alpha", "beta"] },
+    },
+  },
+  null,
+  2,
+);
+
+function ValidatePayloadCard() {
+  const [payload, setPayload] = useState(SAMPLE_PAYLOAD);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<{
+    accepted: boolean;
+    error: string | null;
+    inserted_audit_id: string | null;
+    cleaned_up: boolean;
+  } | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+
+  const handleValidate = async () => {
+    setParseError(null);
+    setResult(null);
+    let metadata: unknown;
+    try {
+      metadata = JSON.parse(payload);
+    } catch (e) {
+      setParseError(e instanceof Error ? e.message : "Invalid JSON");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("audit-diff-test", {
+        body: { mode: "validate", metadata },
+      });
+      if (error) throw error;
+      setResult(data as typeof result);
+      if ((data as any)?.accepted) {
+        toast.success("Payload accepted by server-side validator.");
+      } else {
+        toast.message("Payload rejected — see error below.", {
+          description: (data as any)?.error ?? undefined,
+        });
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Validation failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <FileJson className="h-4 w-4" />
+          Validate sample payload
+          <span className="text-xs font-normal text-muted-foreground">
+            Pastes <code>metadata</code> into <code>log_article_audit</code> and shows the
+            server-side validation result. Successful inserts are auto-cleaned.
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <textarea
+          value={payload}
+          onChange={(e) => setPayload(e.target.value)}
+          spellCheck={false}
+          className="w-full h-56 font-mono text-xs rounded-md border bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          placeholder='{"changed_fields": ["status"], "diff": {"status": {"before": "draft", "after": "published"}}}'
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={handleValidate} disabled={submitting}>
+            <ShieldCheck className={`h-4 w-4 mr-2 ${submitting ? "animate-pulse" : ""}`} />
+            {submitting ? "Validating…" : "Validate payload"}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setPayload(SAMPLE_PAYLOAD);
+              setResult(null);
+              setParseError(null);
+            }}
+          >
+            Reset to sample
+          </Button>
+        </div>
+
+        {parseError && (
+          <div className="border rounded-md p-3 text-xs bg-red-500/5 border-red-500/30">
+            <div className="font-semibold text-red-700 dark:text-red-400 mb-1">
+              JSON parse error
+            </div>
+            <code className="break-all">{parseError}</code>
+          </div>
+        )}
+
+        {result && (
+          <div
+            className={`border rounded-md p-3 text-xs ${
+              result.accepted
+                ? "bg-green-500/5 border-green-500/30"
+                : "bg-red-500/5 border-red-500/30"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-semibold">
+                {result.accepted ? "Accepted by server" : "Rejected by server"}
+              </span>
+              <Badge
+                variant="outline"
+                className={
+                  result.accepted
+                    ? "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30"
+                    : "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30"
+                }
+              >
+                {result.accepted ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3 mr-1" /> valid
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3 w-3 mr-1" /> invalid
+                  </>
+                )}
+              </Badge>
+            </div>
+            {result.error && (
+              <code className="block break-words text-muted-foreground">
+                {result.error}
+              </code>
+            )}
+            {result.accepted && result.cleaned_up && (
+              <p className="text-muted-foreground italic">
+                Inserted audit row was automatically deleted to keep the log clean.
+              </p>
+            )}
+          </div>
         )}
       </CardContent>
     </Card>
