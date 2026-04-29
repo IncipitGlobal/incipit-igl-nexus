@@ -1194,8 +1194,8 @@ const MultiStepRegistrationForm: React.FC = () => {
             <ArrowRight className="h-4 w-4 ml-2" />
           </Button>
         ) : (
-          <Button onClick={handleSubmit}>
-            Submit Application
+          <Button onClick={handleSubmit} disabled={isSubmitting}>
+            {isSubmitting ? 'Submitting…' : 'Submit Application'}
             <CheckCircle className="h-4 w-4 ml-2" />
           </Button>
         )}
