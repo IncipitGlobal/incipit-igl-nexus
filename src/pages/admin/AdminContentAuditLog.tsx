@@ -53,7 +53,9 @@ import { toast } from "sonner";
 
 type AuditRow = {
   id: string;
-  article_id: string;
+  article_id: string | null;
+  ip_asset_id: string | null;
+  entity_type: "article" | "ip_asset";
   actor_id: string | null;
   actor_email: string | null;
   action: string;
@@ -67,6 +69,7 @@ type AuditRow = {
 };
 
 type ArticleStub = { id: string; title: string; slug: string | null };
+type IpStub = { id: string; title: string; registration_number: string | null };
 type DiffMap = Record<string, { before: unknown; after: unknown }>;
 
 type TestVerification = {
@@ -214,16 +217,34 @@ export default function AdminContentAuditLog() {
       if (error) throw error;
 
       const typedRows = (rows ?? []) as unknown as AuditRow[];
-      const ids = Array.from(new Set(typedRows.map((r) => r.article_id)));
+
+      const articleIds = Array.from(
+        new Set(typedRows.filter((r) => r.article_id).map((r) => r.article_id as string)),
+      );
+      const ipIds = Array.from(
+        new Set(typedRows.filter((r) => r.ip_asset_id).map((r) => r.ip_asset_id as string)),
+      );
+
       const articles: Record<string, ArticleStub> = {};
-      if (ids.length) {
+      const ips: Record<string, IpStub> = {};
+
+      if (articleIds.length) {
         const { data: arts } = await supabase
           .from("content_articles")
           .select("id, title, slug")
-          .in("id", ids);
+          .in("id", articleIds);
         ((arts ?? []) as unknown as ArticleStub[]).forEach((a) => (articles[a.id] = a));
       }
-      return { rows: typedRows, articles };
+
+      if (ipIds.length) {
+        const { data: ipRows } = await (supabase as any)
+          .from("ip_assets")
+          .select("id, title, registration_number")
+          .in("id", ipIds);
+        ((ipRows ?? []) as unknown as IpStub[]).forEach((i) => (ips[i.id] = i));
+      }
+
+      return { rows: typedRows, articles, ips };
     },
   });
 
