@@ -332,7 +332,8 @@ export default function AdminContentAuditLog() {
       const lines: string[] = [header.join(",")];
       let count = 0;
       for (const r of rowsForExport) {
-        const art = data!.articles[r.article_id];
+        const art = r.article_id ? data!.articles[r.article_id] : undefined;
+        const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
         const diff = (((r.metadata || {}) as any).diff || {}) as DiffMap;
         for (const f of targetFields) {
           if (!(f in diff)) continue;
@@ -340,8 +341,8 @@ export default function AdminContentAuditLog() {
             [
               r.created_at,
               r.action,
-              r.article_id,
-              art?.title ?? "",
+              r.article_id ?? r.ip_asset_id ?? "",
+              art?.title ?? ip?.title ?? "",
               art?.slug ?? "",
               r.actor_email ?? "",
               f,
