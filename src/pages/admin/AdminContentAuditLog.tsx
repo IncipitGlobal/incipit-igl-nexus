@@ -821,13 +821,29 @@ function CollapsibleSection({
 
 /* ----------------------------- Diff Modal ----------------------------- */
 
+function downloadBlob(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function DiffModal({
   row,
   article,
+  subSection,
+  setSubSection,
   onClose,
 }: {
   row: AuditRow | null;
   article?: ArticleStub;
+  subSection: "" | "diff" | "meta";
+  setSubSection: (s: "" | "diff" | "meta") => void;
   onClose: () => void;
 }) {
   const meta = (row?.metadata || {}) as Record<string, unknown>;
@@ -845,6 +861,61 @@ function DiffModal({
   const collapseAll = () => {
     setAllOpen(false);
     setSectionKey((k) => k + 1);
+  };
+
+  // Compact 2-line summary
+  const summaryLines = fields.slice(0, 2).map((f) => ({
+    field: f,
+    before: formatDiffValue(diff[f].before),
+    after: formatDiffValue(diff[f].after),
+  }));
+  const remaining = Math.max(0, fields.length - summaryLines.length);
+
+  const slugSafe = (article?.slug || article?.title || row?.id || "audit")
+    .toString()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+  const exportRowJson = () => {
+    if (!row) return;
+    const payload = {
+      audit_id: row.id,
+      article_id: row.article_id,
+      article_title: article?.title ?? null,
+      article_slug: article?.slug ?? null,
+      action: row.action,
+      created_at: row.created_at,
+      actor_email: row.actor_email,
+      previous_status: row.previous_status,
+      new_status: row.new_status,
+      effective_published_at: row.effective_published_at,
+      scheduled_at: row.scheduled_at,
+      changed_fields: fields,
+      diff,
+    };
+    downloadBlob(
+      `audit-diff_${slugSafe}_${row.id.slice(0, 8)}.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json",
+    );
+    toast.success("Diff JSON downloaded");
+  };
+
+  const exportRowCsv = () => {
+    if (!row) return;
+    const header = ["field", "before", "after"];
+    const lines = [header.join(",")];
+    for (const f of fields) {
+      lines.push([f, diff[f].before, diff[f].after].map(csvEscape).join(","));
+    }
+    downloadBlob(
+      `audit-diff_${slugSafe}_${row.id.slice(0, 8)}.csv`,
+      lines.join("\n"),
+      "text/csv",
+    );
+    toast.success("Diff CSV downloaded");
   };
 
   return (
@@ -865,6 +936,28 @@ function DiffModal({
             {row?.previous_status ?? "—"} → {row?.new_status ?? "—"}
           </DialogDescription>
         </DialogHeader>
+
+        {/* Compact top summary: first 2 lines inline */}
+        {summaryLines.length > 0 && (
+          <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs space-y-1">
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+              Summary
+            </div>
+            {summaryLines.map((s) => (
+              <div key={s.field} className="font-mono break-words">
+                <span className="font-semibold text-foreground">{s.field}</span>:{" "}
+                <span className="text-red-700 dark:text-red-400 line-through">{s.before}</span>{" "}
+                <span className="text-muted-foreground">→</span>{" "}
+                <span className="text-green-700 dark:text-green-400">{s.after}</span>
+              </div>
+            ))}
+            {remaining > 0 && (
+              <div className="text-[11px] text-muted-foreground">
+                +{remaining} more field{remaining === 1 ? "" : "s"} below
+              </div>
+            )}
+          </div>
+        )}
 
         {fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">No field-level changes recorded.</p>
@@ -920,11 +1013,20 @@ function DiffModal({
               ))}
             </div>
 
-            <CollapsibleSection title="Raw diff JSON" defaultOpen={false}>
+            {/* URL-persistent sub-sections: Raw diff JSON / Full metadata JSON */}
+            <CollapsibleSection
+              title="Raw diff JSON"
+              controlledOpen={subSection === "diff"}
+              onToggle={(open) => setSubSection(open ? "diff" : subSection === "diff" ? "" : subSection)}
+            >
               <HighlightedJson json={diffJson} />
             </CollapsibleSection>
 
-            <CollapsibleSection title="Full metadata JSON" defaultOpen={false}>
+            <CollapsibleSection
+              title="Full metadata JSON"
+              controlledOpen={subSection === "meta"}
+              onToggle={(open) => setSubSection(open ? "meta" : subSection === "meta" ? "" : subSection)}
+            >
               <HighlightedJson json={fullJson} />
             </CollapsibleSection>
           </>
@@ -938,7 +1040,23 @@ function DiffModal({
           </p>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter className="gap-2 sm:gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportRowJson}
+            disabled={fields.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download JSON
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportRowCsv}
+            disabled={fields.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download CSV
+          </Button>
           <Button
             variant="outline"
             size="sm"
