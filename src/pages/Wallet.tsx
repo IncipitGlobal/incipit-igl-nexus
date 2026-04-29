@@ -372,6 +372,8 @@ const Wallet = () => {
         <h1 className="text-2xl font-semibold">Digital Wallet</h1>
       </div>
 
+      <ClaimIGLBonusCard onViewHistory={() => setActiveTab("history")} />
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid grid-cols-4 md:grid-cols-12 md:w-full">
           <TabsTrigger value="balance">Balance</TabsTrigger>
