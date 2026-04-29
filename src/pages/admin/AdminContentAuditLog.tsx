@@ -683,7 +683,8 @@ export default function AdminContentAuditLog() {
                 </thead>
                 <tbody>
                   {filteredRows.map((r) => {
-                    const art = data!.articles[r.article_id];
+                    const art = r.article_id ? data!.articles[r.article_id] : undefined;
+                    const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
                     const meta = (r.metadata || {}) as Record<string, unknown>;
                     const diff = (meta.diff || {}) as DiffMap;
                     const changedFields = Object.keys(diff);
@@ -698,14 +699,40 @@ export default function AdminContentAuditLog() {
                           </Badge>
                         </td>
                         <td className="py-3 pr-4 max-w-xs">
-                          {art ? (
-                            art.slug ? (
-                              <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
-                                {art.title}
+                          {r.entity_type === "ip_asset" ? (
+                            ip ? (
+                              <Link
+                                to={`/dashboard/ip-profile/${ip.id}`}
+                                className="hover:underline inline-flex items-center gap-1.5"
+                              >
+                                <Badge variant="outline" className="text-[10px] px-1 py-0">IP</Badge>
+                                {ip.title}
+                                {ip.registration_number && (
+                                  <span className="text-xs text-muted-foreground font-mono">
+                                    · {ip.registration_number}
+                                  </span>
+                                )}
                               </Link>
                             ) : (
-                              <span>{art.title}</span>
+                              <span className="text-muted-foreground">[IP deleted]</span>
                             )
+                          ) : art ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <Badge variant="outline" className="text-[10px] px-1 py-0">Article</Badge>
+                              {art.slug ? (
+                                <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
+                                  {art.title}
+                                </Link>
+                              ) : (
+                                <span>{art.title}</span>
+                              )}
+                              <Link
+                                to={`/admin/content-magazine?article=${art.id}`}
+                                className="text-xs text-muted-foreground hover:underline"
+                              >
+                                edit
+                              </Link>
+                            </span>
                           ) : (
                             <span className="text-muted-foreground">[deleted]</span>
                           )}
@@ -754,13 +781,15 @@ export default function AdminContentAuditLog() {
 
       <DiffModal
         row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
-        article={
-          selectedRowId
-            ? data?.articles[
-                data?.rows.find((r) => r.id === selectedRowId)?.article_id ?? ""
-              ]
-            : undefined
-        }
+        article={(() => {
+          const sel = data?.rows.find((r) => r.id === selectedRowId);
+          if (!sel) return undefined;
+          if (sel.entity_type === "ip_asset" && sel.ip_asset_id) {
+            const ip = data?.ips[sel.ip_asset_id];
+            return ip ? { id: ip.id, title: ip.title, slug: null } : undefined;
+          }
+          return sel.article_id ? data?.articles[sel.article_id] : undefined;
+        })()}
         subSection={subSection}
         setSubSection={setSubSection}
         onClose={() => setSelectedRowId(null)}
