@@ -377,7 +377,8 @@ export default function AdminContentAuditLog() {
     ];
     const lines: string[] = [header.join(",")];
     for (const r of rowsForExport) {
-      const art = data!.articles[r.article_id];
+      const art = r.article_id ? data!.articles[r.article_id] : undefined;
+      const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
       const meta = (r.metadata || {}) as Record<string, unknown>;
       const changed = Array.isArray(meta.changed_fields)
         ? (meta.changed_fields as string[]).join(" | ")
@@ -387,8 +388,8 @@ export default function AdminContentAuditLog() {
         [
           r.created_at,
           r.action,
-          r.article_id,
-          art?.title ?? "",
+          r.article_id ?? r.ip_asset_id ?? "",
+          art?.title ?? ip?.title ?? "",
           art?.slug ?? "",
           r.actor_email ?? "",
           r.actor_id ?? "",
