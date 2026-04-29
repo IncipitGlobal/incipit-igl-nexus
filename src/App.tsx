@@ -46,6 +46,7 @@ import CoCreationDashboard from "./pages/CoCreationDashboard";
 import IPAssetManagement from "./pages/IPAssetManagement";
 import IPAssets from "./pages/IPAssets";
 import CreateIP from "./pages/CreateIP";
+import IPRegistrationReceipt from "./pages/IPRegistrationReceipt";
 import Profile from "./pages/Profile";
 import IPProfile from "./pages/IPProfile";
 import IPAIIntelligence from "./pages/IPAIIntelligence";
@@ -176,6 +177,7 @@ const App = () => (
                 <Route path="ip-management" element={<IPAssetManagement />} />
                 <Route path="ip-assets" element={<IPAssets />} />
                 <Route path="ip-management/create" element={<CreateIP />} />
+                <Route path="ip-management/receipt/:id" element={<IPRegistrationReceipt />} />
                 <Route path="ip-profile/:id" element={<IPProfile />} />
                 <Route path="ip-registry" element={<IPRegistry />} />
                 <Route path="licensing" element={<div>Licensing</div>} />

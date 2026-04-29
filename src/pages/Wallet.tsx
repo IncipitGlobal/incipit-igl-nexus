@@ -16,6 +16,7 @@ import PortfolioAnalytics from "@/components/wallet/PortfolioAnalytics";
 import YieldFarming from "@/components/wallet/YieldFarming";
 import SavingsAccount from "@/components/wallet/SavingsAccount";
 import { WalletAIAssistant } from "@/components/wallet/WalletAIAssistant";
+import ClaimIGLBonusCard from "@/components/wallet/ClaimIGLBonusCard";
 import { useUser } from "@/contexts/UserContext";
 
 const Wallet = () => {
