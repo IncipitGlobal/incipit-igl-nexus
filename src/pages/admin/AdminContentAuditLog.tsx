@@ -137,6 +137,7 @@ export default function AdminContentAuditLog() {
   const initialFields = searchParams.get("fields");
   const initialSort = searchParams.get("sort");
   const initialExport = searchParams.get("export");
+  const initialQuery = searchParams.get("q") ?? "";
 
   const [from, setFrom] = useState<string>(
     initialFrom && ISO_DATE_RE.test(initialFrom) ? initialFrom : daysAgoStr(30),
@@ -153,6 +154,7 @@ export default function AdminContentAuditLog() {
   const [exportMode, setExportMode] = useState<"full" | "selected">(
     initialExport === "selected" ? "selected" : "full",
   );
+  const [query, setQuery] = useState<string>(initialQuery);
 
   // Sync state -> URL
   useEffect(() => {
@@ -165,16 +167,30 @@ export default function AdminContentAuditLog() {
     else next.delete("sort");
     if (exportMode !== "full") next.set("export", exportMode);
     else next.delete("export");
+    if (query.trim()) next.set("q", query.trim());
+    else next.delete("q");
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, fieldFilter, freqSort, exportMode]);
+  }, [from, to, fieldFilter, freqSort, exportMode, query]);
 
   // ---- Modal state (row id persisted in URL) ----
   const selectedRowId = searchParams.get("row");
   const setSelectedRowId = (id: string | null) => {
     const next = new URLSearchParams(searchParams);
     if (id) next.set("row", id);
-    else next.delete("row");
+    else {
+      next.delete("row");
+      next.delete("sub"); // clear sub-section selection when modal closes
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  // Sub-section state for modal (Raw diff JSON / Full metadata JSON)
+  const subSection = (searchParams.get("sub") ?? "") as "" | "diff" | "meta";
+  const setSubSection = (s: "" | "diff" | "meta") => {
+    const next = new URLSearchParams(searchParams);
+    if (s) next.set("sub", s);
+    else next.delete("sub");
     setSearchParams(next, { replace: true });
   };
 
