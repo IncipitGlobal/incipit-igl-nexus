@@ -793,18 +793,29 @@ function CollapsibleSection({
   defaultOpen = true,
   badge,
   children,
+  controlledOpen,
+  onToggle,
 }: {
   title: string;
   defaultOpen?: boolean;
   badge?: React.ReactNode;
   children: React.ReactNode;
+  controlledOpen?: boolean;
+  onToggle?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = isControlled ? !!controlledOpen : internalOpen;
+  const toggle = () => {
+    const next = !open;
+    if (isControlled) onToggle?.(next);
+    else setInternalOpen(next);
+  };
   return (
     <div className="border rounded-md bg-muted/20">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/40 rounded-t-md"
         aria-expanded={open}
       >
