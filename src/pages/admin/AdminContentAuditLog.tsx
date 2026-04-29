@@ -729,6 +729,8 @@ export default function AdminContentAuditLog() {
         </CardContent>
       </Card>
 
+      <ValidatePayloadCard />
+
       <DiffModal
         row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
         article={
@@ -738,6 +740,8 @@ export default function AdminContentAuditLog() {
               ]
             : undefined
         }
+        subSection={subSection}
+        setSubSection={setSubSection}
         onClose={() => setSelectedRowId(null)}
       />
     </div>
