@@ -642,8 +642,8 @@ export default function AdminContentAuditLog() {
             </div>
           ) : !filteredRows.length ? (
             <p className="text-muted-foreground text-sm">
-              {fieldFilter.size > 0
-                ? "No entries match the active field filter."
+              {fieldFilter.size > 0 || query.trim()
+                ? "No entries match the active filter / search."
                 : "No audit entries in this range."}
             </p>
           ) : (
