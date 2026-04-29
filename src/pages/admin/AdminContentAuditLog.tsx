@@ -256,16 +256,23 @@ export default function AdminContentAuditLog() {
 
   const filteredRows = useMemo(() => {
     if (!data?.rows) return [];
-    if (fieldFilter.size === 0) return data.rows;
+    const q = query.trim().toLowerCase();
     return data.rows.filter((r) => {
       const m = (r.metadata || {}) as Record<string, unknown>;
-      const fields = new Set(
-        (Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : []),
-      );
-      for (const sel of fieldFilter) if (!fields.has(sel)) return false;
+      const cf = Array.isArray(m.changed_fields) ? (m.changed_fields as string[]) : [];
+      const diffKeys = m.diff && typeof m.diff === "object" ? Object.keys(m.diff as object) : [];
+      const allKeys = new Set([...cf, ...diffKeys]);
+
+      if (fieldFilter.size > 0) {
+        for (const sel of fieldFilter) if (!allKeys.has(sel)) return false;
+      }
+      if (q) {
+        const hit = Array.from(allKeys).some((k) => k.toLowerCase().includes(q));
+        if (!hit) return false;
+      }
       return true;
     });
-  }, [data, fieldFilter]);
+  }, [data, fieldFilter, query]);
 
   const toggleField = (f: string) =>
     setFieldFilter((prev) => {
