@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,11 +36,11 @@ import {
 const MultiStepRegistrationForm: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useMultiRoleAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [certificateNumber, setCertificateNumber] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -327,72 +329,109 @@ const MultiStepRegistrationForm: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateStep(4)) return;
-
-    try {
-      const generatedCertificateNumber = generateCertificateNumber();
-      setCertificateNumber(generatedCertificateNumber);
-      
-      // Simulate API submission
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      const registrationData = {
-        ...formData,
-        certificateNumber: generatedCertificateNumber,
-        status: 'submitted',
-        submittedAt: new Date().toISOString()
-      };
-      
-      localStorage.removeItem('ip-registration-draft');
-      localStorage.setItem(`ip-registration-${generatedCertificateNumber}`, JSON.stringify(registrationData));
-      
-      setShowConfirmation(true);
-    } catch (error) {
+    // Re-validate every previous step before allowing submit
+    if (!validateStep(1) || !validateStep(2)) {
       toast({
-        title: "Submission Failed",
-        description: "Please try again later.",
+        title: "Please complete required fields",
+        description: "Some required information is missing in earlier steps.",
         variant: "destructive",
       });
+      return;
+    }
+
+    if (!user?.id) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to register an IP.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const certNumber = generateCertificateNumber();
+
+      // Build a clean payload that mirrors the ip_assets schema
+      const ipTypeMap: Record<string, string> = {
+        'copyright': 'copyright',
+        'trademark': 'trademark',
+        'creative-asset': 'creative-asset',
+      };
+
+      const insertPayload = {
+        owner_id: user.id,
+        title: formData.title.trim(),
+        description: formData.description.trim() || null,
+        ip_type: ipTypeMap[formData.type] ?? formData.type,
+        status: 'submitted',
+        registration_number: certNumber,
+        registration_date: formData.creationDate || new Date().toISOString().slice(0, 10),
+        jurisdiction: formData.country || null,
+        categories: formData.searchCategories,
+        tags: formData.trademarkClasses,
+        is_public: false,
+        metadata: {
+          ip_owner: formData.ipOwner,
+          social_media_platform: formData.socialMediaPlatform || null,
+          social_media_url: formData.socialMediaUrl || null,
+          trademark_number: formData.trademarkNumber || null,
+          brand_guidelines: formData.brandGuidelines || null,
+          usage_examples: formData.usageExamples || null,
+          licensing_conditions: formData.licensingConditions || null,
+          additional_info: formData.additionalInfo || null,
+          submitted_via: 'multi_step_form_v2',
+        },
+      };
+
+      const { data: created, error: insertErr } = await (supabase as any)
+        .from('ip_assets')
+        .insert(insertPayload)
+        .select('id, registration_number')
+        .single();
+
+      if (insertErr || !created) {
+        throw insertErr ?? new Error('Failed to create IP record');
+      }
+
+      // Best-effort audit log entry — don't block the receipt if it fails
+      try {
+        await (supabase as any).rpc('log_ip_audit', {
+          p_ip_asset_id: created.id,
+          p_action: 'registered',
+          p_previous_status: null,
+          p_new_status: 'submitted',
+          p_notes: 'IP submitted via multi-step registration form',
+          p_metadata: {
+            certificate_number: certNumber,
+            ip_type: insertPayload.ip_type,
+          },
+        });
+      } catch (auditErr) {
+        console.warn('IP audit log failed (non-blocking):', auditErr);
+      }
+
+      localStorage.removeItem('ip-registration-draft');
+
+      toast({
+        title: "Registration submitted",
+        description: `Certificate ${certNumber} created.`,
+      });
+
+      navigate(`/dashboard/ip-management/receipt/${created.id}`);
+    } catch (error) {
+      console.error('IP registration failed:', error);
+      toast({
+        title: "Submission failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const getCharacterCount = (text: string) => text.length;
-
-  if (showConfirmation) {
-    return (
-      <Card className="max-w-md mx-auto text-center">
-        <CardContent className="p-8">
-          <div className="animate-bounce mb-6">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Application Submitted Successfully!
-          </h2>
-          <div className="space-y-4">
-            <div className="bg-green-100 border border-green-200 rounded-lg p-4">
-              <p className="text-green-800 font-medium">Certificate Number:</p>
-              <p className="text-green-900 font-mono text-lg">{certificateNumber}</p>
-            </div>
-            <p className="text-gray-600">
-              Your IP registration has been submitted for review. You'll receive updates via email.
-            </p>
-            <div className="flex items-center justify-center space-x-2 text-sm text-gray-500">
-              <Sparkles className="h-4 w-4" />
-              <span>Review process typically takes 3-5 business days</span>
-            </div>
-          </div>
-          <div className="flex space-x-3 mt-6">
-            <Button onClick={() => navigate('/dashboard/ip-management')} className="flex-1">
-              View My IPs
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/dashboard')} className="flex-1">
-              Back to Dashboard
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
 
   const steps = [
     { number: 1, title: 'Basic Information', icon: FileText },
@@ -1155,8 +1194,8 @@ const MultiStepRegistrationForm: React.FC = () => {
             <ArrowRight className="h-4 w-4 ml-2" />
           </Button>
         ) : (
-          <Button onClick={handleSubmit}>
-            Submit Application
+          <Button onClick={handleSubmit} disabled={isSubmitting}>
+            {isSubmitting ? 'Submitting…' : 'Submit Application'}
             <CheckCircle className="h-4 w-4 ml-2" />
           </Button>
         )}

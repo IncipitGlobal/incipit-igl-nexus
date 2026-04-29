@@ -106,10 +106,12 @@ export type Database = {
           action: string
           actor_email: string | null
           actor_id: string | null
-          article_id: string
+          article_id: string | null
           created_at: string
           effective_published_at: string | null
+          entity_type: string
           id: string
+          ip_asset_id: string | null
           metadata: Json | null
           new_status: string | null
           notes: string | null
@@ -120,10 +122,12 @@ export type Database = {
           action: string
           actor_email?: string | null
           actor_id?: string | null
-          article_id: string
+          article_id?: string | null
           created_at?: string
           effective_published_at?: string | null
+          entity_type?: string
           id?: string
+          ip_asset_id?: string | null
           metadata?: Json | null
           new_status?: string | null
           notes?: string | null
@@ -134,10 +138,12 @@ export type Database = {
           action?: string
           actor_email?: string | null
           actor_id?: string | null
-          article_id?: string
+          article_id?: string | null
           created_at?: string
           effective_published_at?: string | null
+          entity_type?: string
           id?: string
+          ip_asset_id?: string | null
           metadata?: Json | null
           new_status?: string | null
           notes?: string | null
@@ -1260,6 +1266,17 @@ export type Database = {
           p_notes?: string
           p_previous_status?: string
           p_scheduled_at?: string
+        }
+        Returns: string
+      }
+      log_ip_audit: {
+        Args: {
+          p_action: string
+          p_ip_asset_id: string
+          p_metadata?: Json
+          p_new_status?: string
+          p_notes?: string
+          p_previous_status?: string
         }
         Returns: string
       }

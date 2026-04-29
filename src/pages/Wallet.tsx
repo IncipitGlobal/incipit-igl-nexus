@@ -16,6 +16,7 @@ import PortfolioAnalytics from "@/components/wallet/PortfolioAnalytics";
 import YieldFarming from "@/components/wallet/YieldFarming";
 import SavingsAccount from "@/components/wallet/SavingsAccount";
 import { WalletAIAssistant } from "@/components/wallet/WalletAIAssistant";
+import ClaimIGLBonusCard from "@/components/wallet/ClaimIGLBonusCard";
 import { useUser } from "@/contexts/UserContext";
 
 const Wallet = () => {
@@ -370,6 +371,8 @@ const Wallet = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Digital Wallet</h1>
       </div>
+
+      <ClaimIGLBonusCard onViewHistory={() => setActiveTab("history")} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid grid-cols-4 md:grid-cols-12 md:w-full">

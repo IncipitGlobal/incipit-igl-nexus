@@ -53,7 +53,9 @@ import { toast } from "sonner";
 
 type AuditRow = {
   id: string;
-  article_id: string;
+  article_id: string | null;
+  ip_asset_id: string | null;
+  entity_type: "article" | "ip_asset";
   actor_id: string | null;
   actor_email: string | null;
   action: string;
@@ -67,6 +69,7 @@ type AuditRow = {
 };
 
 type ArticleStub = { id: string; title: string; slug: string | null };
+type IpStub = { id: string; title: string; registration_number: string | null };
 type DiffMap = Record<string, { before: unknown; after: unknown }>;
 
 type TestVerification = {
@@ -214,16 +217,34 @@ export default function AdminContentAuditLog() {
       if (error) throw error;
 
       const typedRows = (rows ?? []) as unknown as AuditRow[];
-      const ids = Array.from(new Set(typedRows.map((r) => r.article_id)));
+
+      const articleIds = Array.from(
+        new Set(typedRows.filter((r) => r.article_id).map((r) => r.article_id as string)),
+      );
+      const ipIds = Array.from(
+        new Set(typedRows.filter((r) => r.ip_asset_id).map((r) => r.ip_asset_id as string)),
+      );
+
       const articles: Record<string, ArticleStub> = {};
-      if (ids.length) {
+      const ips: Record<string, IpStub> = {};
+
+      if (articleIds.length) {
         const { data: arts } = await supabase
           .from("content_articles")
           .select("id, title, slug")
-          .in("id", ids);
+          .in("id", articleIds);
         ((arts ?? []) as unknown as ArticleStub[]).forEach((a) => (articles[a.id] = a));
       }
-      return { rows: typedRows, articles };
+
+      if (ipIds.length) {
+        const { data: ipRows } = await (supabase as any)
+          .from("ip_assets")
+          .select("id, title, registration_number")
+          .in("id", ipIds);
+        ((ipRows ?? []) as unknown as IpStub[]).forEach((i) => (ips[i.id] = i));
+      }
+
+      return { rows: typedRows, articles, ips };
     },
   });
 
@@ -311,7 +332,8 @@ export default function AdminContentAuditLog() {
       const lines: string[] = [header.join(",")];
       let count = 0;
       for (const r of rowsForExport) {
-        const art = data!.articles[r.article_id];
+        const art = r.article_id ? data!.articles[r.article_id] : undefined;
+        const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
         const diff = (((r.metadata || {}) as any).diff || {}) as DiffMap;
         for (const f of targetFields) {
           if (!(f in diff)) continue;
@@ -319,8 +341,8 @@ export default function AdminContentAuditLog() {
             [
               r.created_at,
               r.action,
-              r.article_id,
-              art?.title ?? "",
+              r.article_id ?? r.ip_asset_id ?? "",
+              art?.title ?? ip?.title ?? "",
               art?.slug ?? "",
               r.actor_email ?? "",
               f,
@@ -355,7 +377,8 @@ export default function AdminContentAuditLog() {
     ];
     const lines: string[] = [header.join(",")];
     for (const r of rowsForExport) {
-      const art = data!.articles[r.article_id];
+      const art = r.article_id ? data!.articles[r.article_id] : undefined;
+      const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
       const meta = (r.metadata || {}) as Record<string, unknown>;
       const changed = Array.isArray(meta.changed_fields)
         ? (meta.changed_fields as string[]).join(" | ")
@@ -365,8 +388,8 @@ export default function AdminContentAuditLog() {
         [
           r.created_at,
           r.action,
-          r.article_id,
-          art?.title ?? "",
+          r.article_id ?? r.ip_asset_id ?? "",
+          art?.title ?? ip?.title ?? "",
           art?.slug ?? "",
           r.actor_email ?? "",
           r.actor_id ?? "",
@@ -662,7 +685,8 @@ export default function AdminContentAuditLog() {
                 </thead>
                 <tbody>
                   {filteredRows.map((r) => {
-                    const art = data!.articles[r.article_id];
+                    const art = r.article_id ? data!.articles[r.article_id] : undefined;
+                    const ip = r.ip_asset_id ? data!.ips[r.ip_asset_id] : undefined;
                     const meta = (r.metadata || {}) as Record<string, unknown>;
                     const diff = (meta.diff || {}) as DiffMap;
                     const changedFields = Object.keys(diff);
@@ -677,14 +701,40 @@ export default function AdminContentAuditLog() {
                           </Badge>
                         </td>
                         <td className="py-3 pr-4 max-w-xs">
-                          {art ? (
-                            art.slug ? (
-                              <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
-                                {art.title}
+                          {r.entity_type === "ip_asset" ? (
+                            ip ? (
+                              <Link
+                                to={`/dashboard/ip-profile/${ip.id}`}
+                                className="hover:underline inline-flex items-center gap-1.5"
+                              >
+                                <Badge variant="outline" className="text-[10px] px-1 py-0">IP</Badge>
+                                {ip.title}
+                                {ip.registration_number && (
+                                  <span className="text-xs text-muted-foreground font-mono">
+                                    · {ip.registration_number}
+                                  </span>
+                                )}
                               </Link>
                             ) : (
-                              <span>{art.title}</span>
+                              <span className="text-muted-foreground">[IP deleted]</span>
                             )
+                          ) : art ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <Badge variant="outline" className="text-[10px] px-1 py-0">Article</Badge>
+                              {art.slug ? (
+                                <Link to={`/blog/${art.slug}`} className="hover:underline" target="_blank">
+                                  {art.title}
+                                </Link>
+                              ) : (
+                                <span>{art.title}</span>
+                              )}
+                              <Link
+                                to={`/admin/content-magazine?article=${art.id}`}
+                                className="text-xs text-muted-foreground hover:underline"
+                              >
+                                edit
+                              </Link>
+                            </span>
                           ) : (
                             <span className="text-muted-foreground">[deleted]</span>
                           )}
@@ -733,13 +783,15 @@ export default function AdminContentAuditLog() {
 
       <DiffModal
         row={data?.rows.find((r) => r.id === selectedRowId) ?? null}
-        article={
-          selectedRowId
-            ? data?.articles[
-                data?.rows.find((r) => r.id === selectedRowId)?.article_id ?? ""
-              ]
-            : undefined
-        }
+        article={(() => {
+          const sel = data?.rows.find((r) => r.id === selectedRowId);
+          if (!sel) return undefined;
+          if (sel.entity_type === "ip_asset" && sel.ip_asset_id) {
+            const ip = data?.ips[sel.ip_asset_id];
+            return ip ? { id: ip.id, title: ip.title, slug: null } : undefined;
+          }
+          return sel.article_id ? data?.articles[sel.article_id] : undefined;
+        })()}
         subSection={subSection}
         setSubSection={setSubSection}
         onClose={() => setSelectedRowId(null)}
