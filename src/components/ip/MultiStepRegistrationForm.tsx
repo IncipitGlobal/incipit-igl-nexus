@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { useMultiRoleAuth } from '@/contexts/MultiRoleAuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,11 +36,11 @@ import {
 const MultiStepRegistrationForm: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useMultiRoleAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [certificateNumber, setCertificateNumber] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
