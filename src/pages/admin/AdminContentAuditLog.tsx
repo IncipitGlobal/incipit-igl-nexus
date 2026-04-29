@@ -570,9 +570,33 @@ export default function AdminContentAuditLog() {
                   className="w-[160px]"
                 />
               </div>
+              <div className="space-y-1">
+                <Label htmlFor="search" className="text-xs">Search changed fields</Label>
+                <div className="relative">
+                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <Input
+                    id="search"
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="e.g. status, tags, slug…"
+                    className="w-[220px] pl-7"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      aria-label="Clear search"
+                    >
+                      <XIcon className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="text-xs text-muted-foreground pb-2">
                 {filteredRows.length}
-                {fieldFilter.size > 0 && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
+                {(fieldFilter.size > 0 || query.trim()) && ` of ${data?.rows.length ?? 0}`} entries ·{" "}
                 {totalChanged} field changes total
               </div>
             </div>
