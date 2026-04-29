@@ -1239,3 +1239,154 @@ function TestResultPanel({
     </Card>
   );
 }
+
+/* ----------------------------- Validate Payload Card ----------------------------- */
+
+const SAMPLE_PAYLOAD = JSON.stringify(
+  {
+    changed_fields: ["status", "tags"],
+    diff: {
+      status: { before: "draft", after: "published" },
+      tags: { before: [], after: ["alpha", "beta"] },
+    },
+  },
+  null,
+  2,
+);
+
+function ValidatePayloadCard() {
+  const [payload, setPayload] = useState(SAMPLE_PAYLOAD);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<{
+    accepted: boolean;
+    error: string | null;
+    inserted_audit_id: string | null;
+    cleaned_up: boolean;
+  } | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+
+  const handleValidate = async () => {
+    setParseError(null);
+    setResult(null);
+    let metadata: unknown;
+    try {
+      metadata = JSON.parse(payload);
+    } catch (e) {
+      setParseError(e instanceof Error ? e.message : "Invalid JSON");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("audit-diff-test", {
+        body: { mode: "validate", metadata },
+      });
+      if (error) throw error;
+      setResult(data as typeof result);
+      if ((data as any)?.accepted) {
+        toast.success("Payload accepted by server-side validator.");
+      } else {
+        toast.message("Payload rejected — see error below.", {
+          description: (data as any)?.error ?? undefined,
+        });
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Validation failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <FileJson className="h-4 w-4" />
+          Validate sample payload
+          <span className="text-xs font-normal text-muted-foreground">
+            Pastes <code>metadata</code> into <code>log_article_audit</code> and shows the
+            server-side validation result. Successful inserts are auto-cleaned.
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <textarea
+          value={payload}
+          onChange={(e) => setPayload(e.target.value)}
+          spellCheck={false}
+          className="w-full h-56 font-mono text-xs rounded-md border bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          placeholder='{"changed_fields": ["status"], "diff": {"status": {"before": "draft", "after": "published"}}}'
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={handleValidate} disabled={submitting}>
+            <ShieldCheck className={`h-4 w-4 mr-2 ${submitting ? "animate-pulse" : ""}`} />
+            {submitting ? "Validating…" : "Validate payload"}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setPayload(SAMPLE_PAYLOAD);
+              setResult(null);
+              setParseError(null);
+            }}
+          >
+            Reset to sample
+          </Button>
+        </div>
+
+        {parseError && (
+          <div className="border rounded-md p-3 text-xs bg-red-500/5 border-red-500/30">
+            <div className="font-semibold text-red-700 dark:text-red-400 mb-1">
+              JSON parse error
+            </div>
+            <code className="break-all">{parseError}</code>
+          </div>
+        )}
+
+        {result && (
+          <div
+            className={`border rounded-md p-3 text-xs ${
+              result.accepted
+                ? "bg-green-500/5 border-green-500/30"
+                : "bg-red-500/5 border-red-500/30"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-semibold">
+                {result.accepted ? "Accepted by server" : "Rejected by server"}
+              </span>
+              <Badge
+                variant="outline"
+                className={
+                  result.accepted
+                    ? "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30"
+                    : "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30"
+                }
+              >
+                {result.accepted ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3 mr-1" /> valid
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3 w-3 mr-1" /> invalid
+                  </>
+                )}
+              </Badge>
+            </div>
+            {result.error && (
+              <code className="block break-words text-muted-foreground">
+                {result.error}
+              </code>
+            )}
+            {result.accepted && result.cleaned_up && (
+              <p className="text-muted-foreground italic">
+                Inserted audit row was automatically deleted to keep the log clean.
+              </p>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
