@@ -19,7 +19,21 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				display: ['"Instrument Serif"', 'Georgia', 'serif'],
+				lm: ['Manrope', 'system-ui', 'sans-serif'],
+			},
 			colors: {
+				lm: {
+					ink: 'hsl(var(--lm-ink))',
+					body: 'hsl(var(--lm-body))',
+					canvas: 'hsl(var(--lm-canvas))',
+					accent: 'hsl(var(--lm-accent))',
+					'accent-soft': 'hsl(var(--lm-accent-soft))',
+					warm: 'hsl(var(--lm-warm))',
+					mint: 'hsl(var(--lm-mint))',
+					line: 'hsl(var(--lm-line))',
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
