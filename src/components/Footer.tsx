@@ -77,27 +77,27 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-igl-gray-dark text-white pt-16 pb-8">
+    <footer className="relative border-t border-lm-line/70 bg-background/60 backdrop-blur-xl text-lm-body pt-20 pb-10 font-lm">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
           <div className="lg:col-span-2">
             <div className="mb-6">
-              <Link to="/" className="text-2xl font-bold gradient-text">Incipit Global</Link>
+              <Link to="/" className="font-display text-3xl text-lm-ink">Licenseme</Link>
             </div>
-            <p className="text-gray-400 mb-6 max-w-xs">
-              The revolutionary platform for AI-powered IP monetization, licensing, and global distribution.
+            <p className="text-lm-body mb-6 max-w-xs">
+              The operating system for global IP monetization, autonomous licensing and provable rights distribution.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="hover:text-igl-purple transition-colors">
+            <div className="flex gap-3">
+              <a href="#" className="grid h-10 w-10 place-items-center rounded-full border border-lm-line bg-background/70 text-lm-ink hover:border-lm-accent hover:text-lm-accent transition-all hover:-translate-y-0.5">
                 <Twitter size={20} />
               </a>
-              <a href="#" className="hover:text-igl-purple transition-colors">
+              <a href="#" className="grid h-10 w-10 place-items-center rounded-full border border-lm-line bg-background/70 text-lm-ink hover:border-lm-accent hover:text-lm-accent transition-all hover:-translate-y-0.5">
                 <Facebook size={20} />
               </a>
-              <a href="#" className="hover:text-igl-purple transition-colors">
+              <a href="#" className="grid h-10 w-10 place-items-center rounded-full border border-lm-line bg-background/70 text-lm-ink hover:border-lm-accent hover:text-lm-accent transition-all hover:-translate-y-0.5">
                 <Instagram size={20} />
               </a>
-              <a href="#" className="hover:text-igl-purple transition-colors">
+              <a href="#" className="grid h-10 w-10 place-items-center rounded-full border border-lm-line bg-background/70 text-lm-ink hover:border-lm-accent hover:text-lm-accent transition-all hover:-translate-y-0.5">
                 <Linkedin size={20} />
               </a>
             </div>
@@ -105,13 +105,13 @@ const Footer = () => {
 
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category}>
-              <h3 className="font-bold text-lg mb-4">{category}</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-lm-ink mb-5">{category}</h3>
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link 
                       to={link.href} 
-                      className="text-gray-400 hover:text-white transition-colors"
+                      className="text-sm text-lm-body hover:text-lm-accent transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -123,11 +123,11 @@ const Footer = () => {
         </div>
 
         {/* Newsletter signup */}
-        <div className="mt-12 pt-8 border-t border-gray-800">
+        <div className="mt-12 pt-8 border-t border-lm-line/70">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
-              <h3 className="text-xl font-bold mb-4">Stay Updated</h3>
-              <p className="text-gray-400 mb-4">
+              <h3 className="font-display text-3xl text-lm-ink mb-3">Stay in the loop</h3>
+              <p className="text-lm-body mb-4">
                 Subscribe to our newsletter for the latest news, updates, and exclusive content.
               </p>
               <form onSubmit={handleSubscribe} className="space-y-4">
@@ -135,11 +135,11 @@ const Footer = () => {
                   <Input
                     type="email"
                     placeholder="Your email address"
-                    className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                    className="rounded-full bg-background/80 border-lm-line text-lm-ink"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
-                  <Button type="submit" className="bg-igl-purple hover:bg-igl-purple-dark">
+                  <Button type="submit" className="rounded-full bg-lm-ink text-background hover:bg-lm-accent">
                     Subscribe
                   </Button>
                 </div>
@@ -151,14 +151,14 @@ const Footer = () => {
                   />
                   <label 
                     htmlFor="terms" 
-                    className="text-sm text-gray-400 cursor-pointer"
+                    className="text-sm text-lm-body cursor-pointer"
                   >
                     I agree to the{" "}
-                    <Link to="/terms" className="text-igl-purple hover:underline">
+                    <Link to="/terms" className="text-lm-accent hover:underline">
                       Terms and Conditions
                     </Link>
                     {" "}and{" "}
-                    <Link to="/privacy" className="text-igl-purple hover:underline">
+                    <Link to="/privacy" className="text-lm-accent hover:underline">
                       Privacy Policy
                     </Link>
                   </label>
@@ -169,25 +169,24 @@ const Footer = () => {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
               <div className="mb-4 md:mb-0">
                 <div className="flex items-center space-x-4">
-                  <span className="text-gray-400">Select Language:</span>
+                  <span className="text-lm-body text-sm">Language:</span>
                   <LanguageSwitcher />
                 </div>
               </div>
               
               <div className="flex items-center">
-                <Button 
+                <Button asChild
                   variant="outline"
-                  className="bg-white/10 hover:bg-white/20 border-white/20 text-white flex items-center gap-2"
+                  className="rounded-full bg-lm-ink text-background hover:bg-lm-accent border-0 flex items-center gap-2"
                 >
-                  Sign Up and Get 1000 Free IGL
-                  <ArrowRight size={16} />
+                  <Link to="/auth?mode=signup">Get started on Licenseme<ArrowRight size={16} /></Link>
                 </Button>
               </div>
             </div>
           </div>
           
-          <div className="mt-8 text-center text-gray-500 text-sm">
-            <p>© {new Date().getFullYear()} Incipit Global. All rights reserved.</p>
+          <div className="mt-8 text-center text-lm-body text-sm">
+            <p>© {new Date().getFullYear()} Licenseme. All rights reserved.</p>
           </div>
         </div>
       </div>
