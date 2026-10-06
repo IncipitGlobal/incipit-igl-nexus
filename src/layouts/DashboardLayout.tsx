@@ -12,7 +12,7 @@ const DashboardLayout = () => {
   
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex w-full lm-page">
         <DashboardSidebar />
         
         <div className="flex flex-col flex-grow w-full transition-all duration-300">

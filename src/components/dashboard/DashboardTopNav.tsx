@@ -51,15 +51,15 @@ const DashboardTopNav = () => {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white px-4 dark:bg-gray-950 dark:border-gray-800">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-lm-line/60 bg-background/75 backdrop-blur-md px-4 font-lm">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="ml-0" />
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-gray-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-lm-body" />
           <Input
             type="search"
-            placeholder="Search..."
-            className="w-full bg-gray-100 dark:bg-gray-800 pl-8 focus-visible:ring-igl-purple"
+            placeholder="Search assets, deals, partners…"
+            className="w-full md:w-80 rounded-full bg-lm-canvas border-lm-line pl-8 focus-visible:ring-lm-accent/30"
           />
         </div>
       </div>
@@ -69,7 +69,7 @@ const DashboardTopNav = () => {
           variant="ghost"
           size="icon"
           onClick={toggleDarkMode}
-          className="text-gray-700 dark:text-gray-300"
+          className="text-lm-body hover:text-lm-ink"
         >
           {darkMode ? (
             <Sun className="h-[1.2rem] w-[1.2rem]" />
@@ -83,10 +83,7 @@ const DashboardTopNav = () => {
         
         <LanguageSwitcher />
         
-        <div className="hidden md:flex items-center text-sm font-medium px-3 py-1.5 rounded-full bg-igl-purple/10 text-igl-purple">
-          <span className="mr-1">💰</span>
-          <span>{user?.iglBalance?.toLocaleString() || "0"} IGL</span>
-        </div>
+        
         
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -107,17 +104,14 @@ const DashboardTopNav = () => {
             <DropdownMenuLabel>
               <div className="flex flex-col">
                 <span className="font-semibold">{user?.name || "Guest User"}</span>
-                <span className="text-xs text-gray-500">{user?.email || "guest@example.com"}</span>
-                <div className="md:hidden flex items-center mt-1 text-sm">
-                  <span className="mr-1">💰</span>
-                  <span>{user?.iglBalance?.toLocaleString() || "0"} IGL</span>
-                </div>
+                <span className="text-xs text-lm-body">{user?.email || "guest@example.com"}</span>
+                
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {isAdmin && (
               <DropdownMenuItem asChild>
-                <Link to="/admin" className="flex items-center text-purple-600 font-medium">
+                <Link to="/admin" className="flex items-center text-lm-accent font-medium">
                   <Shield className="mr-2 h-4 w-4" />
                   <span>Admin Dashboard</span>
                 </Link>
@@ -142,7 +136,7 @@ const DashboardTopNav = () => {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout} className="flex items-center text-red-500 focus:bg-red-50 focus:text-red-500">
+            <DropdownMenuItem onClick={logout} className="flex items-center text-destructive focus:text-destructive">
               <LogOut className="mr-2 h-4 w-4" />
               <span>Log out</span>
             </DropdownMenuItem>
