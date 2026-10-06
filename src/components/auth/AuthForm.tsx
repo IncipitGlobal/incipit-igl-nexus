@@ -10,7 +10,6 @@ import {
   ArrowRight,
   User,
   KeyRound,
-  DollarSign,
   Shield,
   FileText,
   Globe,
@@ -118,7 +117,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
     } else {
       toast({
         title: t('common.success'),
-        description: 'Account created successfully! You received 1,000 free IGL tokens.',
+        description: 'Welcome to Licenseme — your account is ready.',
       });
       navigate('/dashboard');
     }
@@ -158,20 +157,20 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
   ];
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex lm-page">
       {/* Left Panel - Auth Forms */}
-      <div className="w-full lg:w-1/2 flex flex-col p-6 md:p-12 bg-white">
+      <div className="w-full lg:w-1/2 flex flex-col p-6 md:p-12 bg-background/70 backdrop-blur-xl border-r border-lm-line/60">
         {/* Logo */}
         <Link to="/" className="flex items-center space-x-2 mb-12">
-          <span className="font-bold text-2xl text-igl-purple">Incipit</span>
-          <span className="font-bold text-2xl text-igl-blue">Global</span>
+          <span className="h-9 w-9 rounded-xl bg-lm-ink text-background grid place-items-center font-display text-xl">L</span>
+          <span className="font-display text-3xl text-lm-ink">Licenseme</span>
         </Link>
 
         <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full">
           {mode === 'forgot' ? (
             <>
               <div className="text-center mb-8">
-                <div className="w-16 h-16 bg-gradient-to-br from-igl-purple to-igl-blue rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-igl-purple/20">
+                <div className="w-16 h-16 bg-lm-ink rounded-2xl flex items-center justify-center mx-auto mb-4 ">
                   <KeyRound className="w-8 h-8 text-white" />
                 </div>
                 <h1 className="text-2xl font-bold text-foreground mb-2">Reset Password</h1>
@@ -188,7 +187,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                   <Button variant="outline" onClick={() => setResetSent(false)} className="w-full h-12">
                     Send Another Email
                   </Button>
-                  <button onClick={() => setMode('signin')} className="text-igl-purple hover:underline text-sm w-full text-center">
+                  <button onClick={() => setMode('signin')} className="text-lm-accent hover:underline text-sm w-full text-center">
                     Back to Sign In
                   </button>
                 </div>
@@ -205,7 +204,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       id="reset-email"
                       type="email"
                       placeholder="you@example.com"
-                      className="h-12 bg-muted/30 border-border/50 focus:border-igl-purple"
+                      className="h-12 bg-muted/30 border-border/50 rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                       value={resetEmail}
                       onChange={(e) => setResetEmail(e.target.value)}
                       required
@@ -213,12 +212,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                   </div>
                   <Button 
                     type="submit" 
-                    className="w-full h-12 bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white font-medium"
+                    className="w-full h-12 rounded-full bg-lm-ink hover:bg-lm-ink/90 text-background transition-all hover:-translate-y-0.5 hover:shadow-xl font-medium"
                     disabled={isSubmitting || loading}
                   >
                     {isSubmitting ? "Sending..." : "Send Reset Link"}
                   </Button>
-                  <button type="button" onClick={() => setMode('signin')} className="text-igl-purple hover:underline text-sm w-full text-center">
+                  <button type="button" onClick={() => setMode('signin')} className="text-lm-accent hover:underline text-sm w-full text-center">
                     Back to Sign In
                   </button>
                 </form>
@@ -227,9 +226,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
           ) : mode === 'signup' ? (
             <>
               <div className="mb-8">
-                <h1 className="text-3xl font-bold text-foreground mb-2">Create your account</h1>
+                <h1 className="font-display text-5xl tracking-tight text-lm-ink mb-2">Create your account</h1>
                 <p className="text-muted-foreground">
-                  Join Incipit Global and get <span className="font-semibold text-foreground">$1,000 in free credits</span>
+                  Join Licenseme and start licensing your IP worldwide
                 </p>
               </div>
 
@@ -246,7 +245,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                     id="fullName"
                     type="text"
                     placeholder="John Smith"
-                    className="h-12 bg-white border-border/80 focus:border-igl-purple"
+                    className="h-12 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                     value={formData.fullName}
                     onChange={(e) => handleInputChange('fullName', e.target.value)}
                     required
@@ -259,7 +258,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                     id="signup-email"
                     type="email"
                     placeholder="you@example.com"
-                    className="h-12 bg-white border-border/80 focus:border-igl-purple"
+                    className="h-12 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
                     required
@@ -273,7 +272,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       id="signup-password"
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
-                      className="h-12 pr-10 bg-white border-border/80 focus:border-igl-purple"
+                      className="h-12 pr-10 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                       value={formData.password}
                       onChange={(e) => handleInputChange('password', e.target.value)}
                       required
@@ -296,7 +295,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       id="confirm-password"
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
-                      className="h-12 pr-10 bg-white border-border/80 focus:border-igl-purple"
+                      className="h-12 pr-10 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
                       required
@@ -308,7 +307,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                 <div className="space-y-2">
                   <Label>I am a...</Label>
                   <Select value={selectedRole} onValueChange={(value: SignupRole) => setSelectedRole(value)}>
-                    <SelectTrigger className="h-12 bg-white border-border/80">
+                    <SelectTrigger className="h-12 bg-background/80 border-lm-line">
                       <SelectValue placeholder="Select your role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -333,27 +332,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                   />
                   <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
                     I agree to the{' '}
-                    <Link to="/terms" className="text-igl-purple hover:underline">Terms of Service</Link>
+                    <Link to="/terms" className="text-lm-accent hover:underline">Terms of Service</Link>
                     {' '}and{' '}
-                    <Link to="/privacy" className="text-igl-purple hover:underline">Privacy Policy</Link>
+                    <Link to="/privacy" className="text-lm-accent hover:underline">Privacy Policy</Link>
                   </Label>
                 </div>
 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white font-medium text-base"
+                  className="w-full h-12 rounded-full bg-lm-ink hover:bg-lm-ink/90 text-background transition-all hover:-translate-y-0.5 hover:shadow-xl font-medium text-base"
                   disabled={isSubmitting || loading}
                 >
                   {isSubmitting ? 'Creating account...' : 'Create account'}
                 </Button>
 
-                <p className="text-center text-sm text-muted-foreground">
-                  By signing up, you'll receive <span className="font-semibold text-foreground">1,000 free IGL tokens</span> to explore our premium features!
-                </p>
+                
 
                 <p className="text-center text-sm text-muted-foreground pt-2">
                   Already have an account?{' '}
-                  <button type="button" onClick={() => setMode('signin')} className="text-igl-purple font-medium hover:underline">
+                  <button type="button" onClick={() => setMode('signin')} className="text-lm-accent font-medium hover:underline">
                     Sign in
                   </button>
                 </p>
@@ -362,7 +359,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
           ) : (
             <>
               <div className="mb-8">
-                <h1 className="text-3xl font-bold text-foreground mb-2">Welcome back</h1>
+                <h1 className="font-display text-5xl tracking-tight text-lm-ink mb-2">Welcome back</h1>
                 <p className="text-muted-foreground">Sign in to continue to your dashboard</p>
               </div>
 
@@ -381,7 +378,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       id="signin-email"
                       type="email"
                       placeholder="you@example.com"
-                      className="h-12 pl-10 bg-white border-border/80 focus:border-igl-purple"
+                      className="h-12 pl-10 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       required
@@ -395,7 +392,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                     <button 
                       type="button" 
                       onClick={() => setMode('forgot')} 
-                      className="text-sm text-igl-purple hover:underline"
+                      className="text-sm text-lm-accent hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -406,7 +403,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
                       id="signin-password"
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
-                      className="h-12 pl-10 pr-10 bg-white border-border/80 focus:border-igl-purple"
+                      className="h-12 pl-10 pr-10 bg-background/80 border-lm-line rounded-xl focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                       value={formData.password}
                       onChange={(e) => handleInputChange('password', e.target.value)}
                       required
@@ -423,7 +420,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 bg-gradient-to-r from-igl-purple to-igl-blue hover:opacity-90 text-white font-medium text-base"
+                  className="w-full h-12 rounded-full bg-lm-ink hover:bg-lm-ink/90 text-background transition-all hover:-translate-y-0.5 hover:shadow-xl font-medium text-base"
                   disabled={isSubmitting || loading}
                 >
                   {isSubmitting ? 'Signing in...' : 'Sign in'}
@@ -432,7 +429,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
 
                 <p className="text-center text-sm text-muted-foreground pt-2">
                   Don't have an account?{' '}
-                  <button type="button" onClick={() => setMode('signup')} className="text-igl-purple font-medium hover:underline">
+                  <button type="button" onClick={() => setMode('signup')} className="text-lm-accent font-medium hover:underline">
                     Create account
                   </button>
                 </p>
@@ -442,68 +439,49 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'signin' }) =>
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-8">
-          © 2024 Incipit Global. All rights reserved.
+          © 2026 Licenseme. All rights reserved.
         </p>
       </div>
 
       {/* Right Panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-igl-purple via-igl-blue to-igl-purple relative overflow-hidden p-12">
-        {/* Background Elements */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-10 right-10 w-64 h-64 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-20 left-10 w-96 h-96 bg-white rounded-full blur-3xl" />
-        </div>
-        
-        <div className="relative z-10 flex flex-col justify-between text-white w-full">
-          {/* Top Badge */}
-          <div className="flex justify-end">
-            <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium">
-              Premium IP Licensing Platform
-            </span>
-          </div>
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden p-12 items-center justify-center">
+        <div className="relative z-10 w-full max-w-lg space-y-8">
+          <span className="lm-eyebrow">Global IP Licensing</span>
+          <h2 className="font-display text-5xl xl:text-6xl leading-[1.05] tracking-tight text-lm-ink">
+            Every idea deserves a <span className="lm-shimmer bg-clip-text text-transparent">fair, provable</span> deal.
+          </h2>
+          <p className="text-lg text-lm-body">Register, license and monetize your intellectual property across every territory — from one workspace.</p>
 
-          {/* Main Content */}
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-4xl xl:text-5xl font-bold leading-tight mb-4">
-                Join the future of IP management
-              </h2>
-              <p className="text-lg text-white/80 max-w-lg">
-                Create, manage, license, and monetize your intellectual property with our comprehensive platform.
-              </p>
-            </div>
-
-            {/* Free Credits Card */}
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <DollarSign className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-1">$1,000 in Free Credits</h3>
-                  <p className="text-white/80 text-sm leading-relaxed">
-                    New users receive <span className="font-semibold">1,000 IGL tokens</span> to explore our premium features and start monetizing their intellectual property.
-                  </p>
-                </div>
+          <div className="lm-glass p-6 space-y-4 transition-transform duration-500 hover:-translate-y-1">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase tracking-[0.18em] text-lm-body">Active deal</p>
+                <p className="font-semibold text-lm-ink">Character IP × Apparel · EU + APAC</p>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lm-mint/10 px-3 py-1 text-xs font-semibold text-lm-mint">
+                <span className="h-1.5 w-1.5 rounded-full bg-lm-mint animate-pulse" /> Running
+              </span>
             </div>
-
-            {/* Feature Cards Grid */}
-            <div className="grid grid-cols-2 gap-4">
-              {features.map((feature, index) => (
-                <div 
-                  key={index} 
-                  className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors"
-                >
-                  <h4 className="font-semibold mb-1">{feature.title}</h4>
-                  <p className="text-white/70 text-sm">{feature.description}</p>
-                </div>
-              ))}
+            <div className="grid grid-cols-3 gap-3 text-sm">
+              <div><p className="text-lm-body text-xs">Royalty</p><p className="font-semibold text-lm-ink">8.5%</p></div>
+              <div><p className="text-lm-body text-xs">Territories</p><p className="font-semibold text-lm-ink">14</p></div>
+              <div><p className="text-lm-body text-xs">Paid YTD</p><p className="font-semibold text-lm-ink">$412K</p></div>
+            </div>
+            <div>
+              <div className="flex justify-between text-xs text-lm-body mb-1"><span>Advance recouped</span><span>78%</span></div>
+              <div className="h-2 rounded-full bg-lm-line/60 overflow-hidden"><div className="h-full w-[78%] rounded-full bg-gradient-to-r from-lm-accent to-lm-warm" /></div>
             </div>
           </div>
 
-          {/* Bottom spacer */}
-          <div />
+          <div className="grid grid-cols-2 gap-3">
+            {features.map((feature, index) => (
+              <div key={index} className="lm-glass rounded-2xl p-4 transition-all hover:-translate-y-0.5 hover:border-lm-accent/40">
+                <feature.icon className="h-5 w-5 text-lm-accent mb-2" />
+                <h4 className="font-semibold text-sm text-lm-ink">{feature.title}</h4>
+                <p className="text-lm-body text-xs mt-0.5">{feature.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

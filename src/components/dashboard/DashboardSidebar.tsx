@@ -202,15 +202,15 @@ const DashboardSidebar = () => {
     <Sidebar 
       variant="inset" 
       collapsible="icon" 
-      className="border-r border-igl-purple/10 bg-gradient-to-b from-white to-igl-gray-light/30 transition-all duration-300 ease-in-out"
+      className="border-r border-lm-line/60 bg-background/80 backdrop-blur-xl font-lm transition-all duration-300 ease-in-out"
     >
-      <SidebarHeader className="p-4 border-b border-igl-purple/10 group-data-[collapsible=icon]:p-2">
+      <SidebarHeader className="p-4 border-b border-lm-line/60 group-data-[collapsible=icon]:p-2">
         <div className="flex items-center space-x-3 group-data-[collapsible=icon]:justify-center">
-          <div className="w-10 h-10 bg-gradient-to-br from-igl-purple to-igl-blue rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-igl-purple/20">
-            <Globe className="h-5 w-5 text-white" />
+          <div className="w-10 h-10 bg-lm-ink rounded-xl flex items-center justify-center flex-shrink-0">
+            <span className="font-display text-xl text-background">L</span>
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-lg text-igl-purple">Incipit Global</span>
+            <span className="font-display text-2xl text-lm-ink">Licenseme</span>
           </div>
         </div>
       </SidebarHeader>
@@ -226,19 +226,19 @@ const DashboardSidebar = () => {
                       className={cn(
                         "w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200",
                         item.isActive
-                          ? "bg-gradient-to-r from-igl-purple/10 to-igl-blue/5 text-igl-purple-dark border border-igl-purple/20"
-                          : "text-igl-gray hover:bg-igl-purple/5 hover:text-igl-purple-dark"
+                          ? "bg-lm-accent-soft text-lm-accent"
+                          : "text-lm-body hover:bg-lm-accent-soft/60 hover:text-lm-accent"
                       )}
                     >
                       <div className="flex items-center space-x-3">
-                        <item.icon className={cn("h-5 w-5", item.isActive ? "text-igl-purple" : "text-igl-gray")} />
+                        <item.icon className={cn("h-5 w-5", item.isActive ? "text-lm-accent" : "text-lm-body")} />
                         <span>{item.title}</span>
                       </div>
                       <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                     </SidebarMenuButton>
                   </CollapsibleTrigger>
                   <CollapsibleContent>
-                    <SidebarMenuSub className="ml-6 mt-1 space-y-1 border-l-2 border-igl-purple/10 pl-4">
+                    <SidebarMenuSub className="ml-6 mt-1 space-y-1 border-l-2 border-lm-line/60 pl-4">
                       {item.subItems.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
                           <SidebarMenuSubButton asChild>
@@ -247,8 +247,8 @@ const DashboardSidebar = () => {
                               className={cn(
                                 "block px-3 py-2 text-sm rounded-lg transition-all duration-200",
                                 isActiveLink(subItem.url) 
-                                  ? "text-igl-purple font-medium bg-igl-purple/5" 
-                                  : "text-igl-gray hover:text-igl-purple-dark hover:bg-igl-purple/5"
+                                  ? "text-lm-accent font-medium bg-lm-accent-soft/60" 
+                                  : "text-lm-body hover:text-lm-accent hover:bg-lm-accent-soft/60"
                               )}
                             >
                               {subItem.title}
@@ -266,16 +266,16 @@ const DashboardSidebar = () => {
                     className={cn(
                       "flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200",
                       item.isActive
-                        ? "bg-gradient-to-r from-igl-purple to-igl-blue text-white shadow-lg shadow-igl-purple/20"
-                        : "text-igl-gray hover:bg-igl-purple/5 hover:text-igl-purple-dark"
+                        ? "bg-lm-accent-soft text-lm-accent font-semibold"
+                        : "text-lm-body hover:bg-lm-accent-soft/60 hover:text-lm-accent"
                     )}
                   >
                     <div className="flex items-center space-x-3">
-                      <item.icon className={cn("h-5 w-5", item.isActive ? "text-white" : "text-igl-gray")} />
+                      <item.icon className={cn("h-5 w-5", item.isActive ? "text-lm-accent" : "text-lm-body")} />
                       <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                     </div>
                     {item.badge && (
-                      <Badge className="bg-gradient-to-r from-igl-purple to-pink-500 text-white text-[10px] px-2 py-0.5 rounded-full font-medium group-data-[collapsible=icon]:hidden">
+                      <Badge className="bg-lm-warm/15 text-lm-warm hover:bg-lm-warm/15 text-[10px] px-2 py-0.5 rounded-full font-medium group-data-[collapsible=icon]:hidden">
                         {item.badge}
                       </Badge>
                     )}
@@ -287,7 +287,7 @@ const DashboardSidebar = () => {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-igl-purple/10 group-data-[collapsible=icon]:p-2">
+      <SidebarFooter className="p-3 border-t border-lm-line/60 group-data-[collapsible=icon]:p-2">
         <SidebarMenu className="space-y-1 mb-3">
           {footerItems.map((item) => (
             <SidebarMenuItem key={item.title}>
@@ -297,11 +297,11 @@ const DashboardSidebar = () => {
                   className={cn(
                     "flex items-center space-x-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200",
                     item.isActive
-                      ? "bg-igl-purple/10 text-igl-purple-dark"
-                      : "text-igl-gray hover:bg-igl-purple/5 hover:text-igl-purple-dark"
+                      ? "bg-lm-accent-soft text-lm-accent"
+                      : "text-lm-body hover:bg-lm-accent-soft/60 hover:text-lm-accent"
                   )}
                 >
-                  <item.icon className={cn("h-5 w-5", item.isActive ? "text-igl-purple" : "text-igl-gray")} />
+                  <item.icon className={cn("h-5 w-5", item.isActive ? "text-lm-accent" : "text-lm-body")} />
                   <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
@@ -310,10 +310,10 @@ const DashboardSidebar = () => {
         </SidebarMenu>
 
         {/* User Profile Section */}
-        <div className="flex items-center space-x-3 p-3 rounded-xl bg-igl-purple/5 group-data-[collapsible=icon]:hidden">
-          <Avatar className="h-9 w-9 border-2 border-igl-purple/20">
+        <div className="flex items-center space-x-3 p-3 rounded-xl bg-lm-accent-soft/60 group-data-[collapsible=icon]:hidden">
+          <Avatar className="h-9 w-9 border-2 border-lm-line">
             <AvatarImage src={user?.user_metadata?.avatar_url} />
-            <AvatarFallback className="bg-gradient-to-br from-igl-purple to-igl-blue text-white text-xs">
+            <AvatarFallback className="bg-lm-ink text-background text-xs">
               {user?.email?.substring(0, 2).toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
