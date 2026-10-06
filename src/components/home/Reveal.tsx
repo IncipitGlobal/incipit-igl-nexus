@@ -27,11 +27,8 @@ export const WordReveal: React.FC<{ text: string; className?: string; start?: nu
   <span className={className}>
     {text.split(" ").map((w, i) => (
       <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-        <span
-          className={`lm-word ${highlight.includes(w.replace(/[.,]/g, "")) ? "lm-shimmer italic" : ""}`}
-          style={{ animationDelay: `${start + i * 70}ms` }}
-        >
-          {w}&nbsp;
+        <span className="lm-word" style={{ animationDelay: `${start + i * 70}ms` }}>
+          {highlight.includes(w.replace(/[.,]/g, "")) ? <span className="lm-shimmer italic pr-1">{w}</span> : w}&nbsp;
         </span>
       </span>
     ))}
