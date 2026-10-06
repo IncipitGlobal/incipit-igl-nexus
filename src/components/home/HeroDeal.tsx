@@ -62,7 +62,7 @@ const DealCard = () => {
         </div>
 
         <div
-          className="pointer-events-none absolute -right-5 -top-5 grid h-20 w-20 place-items-center rounded-full border border-background bg-gradient-to-br from-lm-accent via-lm-warm to-lm-mint text-center text-[9px] font-bold uppercase leading-tight text-background shadow-xl"
+          className="pointer-events-none absolute -right-5 -bottom-8 grid h-20 w-20 place-items-center rounded-full border border-background bg-gradient-to-br from-lm-accent via-lm-warm to-lm-mint text-center text-[9px] font-bold uppercase leading-tight text-background shadow-xl"
           style={{ transform: `translateZ(60px) rotate(${tilt.y * 2}deg)` }}
         >
           Sealed<br />& signed
