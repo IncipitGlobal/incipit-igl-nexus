@@ -1,106 +1,91 @@
-
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Plus, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CoCreationSearch from "@/components/co-creation/CoCreationSearch";
 import TendersList from "@/components/co-creation/TendersList";
 import SubmitOpportunityForm from "@/components/co-creation/SubmitOpportunityForm";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
-const CoCreation = () => {
-  const [showSubmitForm, setShowSubmitForm] = useState(false);
-  const [searchParams] = useSearchParams();
-  const { toast } = useToast();
-  
-  // Get filter values from URL parameters
-  const typeFilter = searchParams.get("type") || "";
-  const countryFilter = searchParams.get("country") || "";
-  const categoryFilter = searchParams.get("category") || "";
-  const prizeFilter = searchParams.get("prize") || "";
+const stats = [
+  ["Open briefs", "28"],
+  ["Prize & budget pool", "$1.45M"],
+  ["Participating brands", "64"],
+  ["Countries", "19"],
+];
 
-  const handleSubmitSuccess = () => {
-    setShowSubmitForm(false);
-    toast({
-      title: "Opportunity submitted",
-      description: "Your co-creation opportunity has been submitted for review.",
-    });
+const CoCreation = () => {
+  const [showForm, setShowForm] = useState(false);
+  const [params] = useSearchParams();
+  const { toast } = useToast();
+
+  const onSuccess = () => {
+    setShowForm(false);
+    toast({ title: "Opportunity submitted", description: "Your brief has been sent for review." });
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="lm-page min-h-screen flex flex-col font-lm">
       <Navbar />
-      
-      <main className="flex-grow">
-        {/* Hero section */}
-        <section className="hero-gradient text-white py-16 md:py-24">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto text-center space-y-6">
-              <h1 className="font-bold">Co-Creation Opportunities</h1>
-              <p className="text-lg md:text-xl opacity-90">
-                Discover collaboration opportunities, tenders, events, and competitions to monetize 
-                your intellectual property through co-branding partnerships.
+      <main className="flex-grow pt-28">
+        <section className="container mx-auto px-4 md:px-6 pb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="lm-eyebrow">Co-Creation Exchange</p>
+              <h1 className="font-display text-5xl md:text-6xl text-lm-ink mt-3 leading-[1.05] max-w-3xl">
+                Tenders, contests & <em className="text-lm-accent">co-branding deals.</em>
+              </h1>
+              <p className="text-lg text-lm-body mt-4 max-w-2xl">
+                Answer briefs from brands, museums and studios — and turn your IP into paid collaborations worldwide.
               </p>
-              <Button 
-                onClick={() => setShowSubmitForm(true)} 
-                className="btn-primary"
-                size="lg"
-              >
-                Submit New Opportunity
-              </Button>
             </div>
+            <button onClick={() => setShowForm(true)} className="lm-btn self-start lg:self-auto"><Plus className="h-4 w-4" />Launch a brief</button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+            {stats.map(([l, v]) => (
+              <div key={l} className="lm-glass rounded-2xl px-4 py-3">
+                <div className="text-2xl font-semibold text-lm-ink">{v}</div>
+                <div className="text-xs text-lm-body">{l}</div>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Search filters section */}
-        <section className="bg-white py-8 border-b">
-          <div className="container mx-auto px-4">
-            <CoCreationSearch 
-              initialType={typeFilter}
-              initialCountry={countryFilter}
-              initialCategory={categoryFilter}
-              initialPrize={prizeFilter}
+        <section className="container mx-auto px-4 md:px-6">
+          <div className="lm-glass rounded-3xl p-4 md:p-6">
+            <CoCreationSearch
+              initialType={params.get("type") || ""}
+              initialCountry={params.get("country") || ""}
+              initialCategory={params.get("category") || ""}
+              initialPrize={params.get("prize") || ""}
             />
           </div>
         </section>
 
-        {/* Opportunities listing */}
-        <section className="bg-gray-50 py-12 md:py-16">
-          <div className="container mx-auto px-4">
-            <TendersList 
-              typeFilter={typeFilter}
-              countryFilter={countryFilter}
-              categoryFilter={categoryFilter}
-              prizeFilter={prizeFilter}
-            />
-          </div>
+        <section className="container mx-auto px-4 md:px-6 py-10">
+          <TendersList
+            typeFilter={params.get("type") || ""}
+            countryFilter={params.get("country") || ""}
+            categoryFilter={params.get("category") || ""}
+            prizeFilter={params.get("prize") || ""}
+          />
         </section>
 
-        {/* Submit form modal */}
-        {showSubmitForm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        {showForm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-lm-ink/30 backdrop-blur-sm" onClick={() => setShowForm(false)}>
+            <div className="bg-background rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-lm-line" onClick={(e) => e.stopPropagation()}>
               <div className="p-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-2xl font-bold">Submit Co-Creation Opportunity</h2>
-                  <Button 
-                    variant="ghost" 
-                    onClick={() => setShowSubmitForm(false)}
-                  >
-                    ✕
-                  </Button>
+                  <h2 className="font-display text-3xl text-lm-ink">Launch a co-creation brief</h2>
+                  <button aria-label="Close" onClick={() => setShowForm(false)} className="h-9 w-9 grid place-items-center rounded-full hover:bg-lm-canvas text-lm-body"><X className="h-4 w-4" /></button>
                 </div>
-                <SubmitOpportunityForm 
-                  onSuccess={handleSubmitSuccess} 
-                  onCancel={() => setShowSubmitForm(false)} 
-                />
+                <SubmitOpportunityForm onSuccess={onSuccess} onCancel={() => setShowForm(false)} />
               </div>
             </div>
           </div>
         )}
       </main>
-      
       <Footer />
     </div>
   );

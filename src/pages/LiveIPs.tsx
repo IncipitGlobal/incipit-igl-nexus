@@ -1,522 +1,157 @@
-import React, { useState } from "react";
-import { ArrowRight, Search, Filter, MapPin, Briefcase, Image, Star, MoreHorizontal, Verified, Share2, BookmarkPlus, ThumbsUp } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, MapPin, BadgeCheck, Bookmark, FileDown, ArrowUpRight, LayoutGrid, List, Globe2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { 
-  HoverCard, 
-  HoverCardContent, 
-  HoverCardTrigger 
-} from "@/components/ui/hover-card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Badge } from "@/components/ui/badge";
 import RequestPartnershipModal from "@/components/RequestPartnershipModal";
 import { toast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
 
-// Sample data - would come from an API in a real app
+// Sample listings — replace with live registry data
 const ipsData = [
-  {
-    id: "ip-001",
-    name: "Tech Innovations Corp",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
-    category: "Business IP",
-    isVerified: true,
-    location: "San Francisco, USA",
-    type: "Business",
-    subCategory: "Tech",
-    marketValue: "$1.2M",
-    description: "Leading technology company specializing in AI-driven solutions.",
-    bookmarks: 42,
-    shares: 28
-  },
-  {
-    id: "ip-002",
-    name: "Gaming Universe",
-    image: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=800&q=80",
-    category: "Creative Asset IP",
-    isVerified: true,
-    location: "Tokyo, Japan",
-    type: "Creative",
-    subCategory: "Gaming",
-    marketValue: "$3.7M",
-    description: "Revolutionary gaming IP with cross-platform capabilities.",
-    bookmarks: 128,
-    shares: 97
-  },
-  {
-    id: "ip-003",
-    name: "Fashion Forward",
-    image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80",
-    category: "Creative Asset IP",
-    isVerified: false,
-    location: "Paris, France",
-    type: "Creative",
-    subCategory: "Fashion",
-    marketValue: "$850K",
-    description: "Cutting-edge fashion design studio with multiple award-winning collections.",
-    bookmarks: 64,
-    shares: 41
-  },
-  {
-    id: "ip-004",
-    name: "Wellness Retreat",
-    image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80",
-    category: "Business IP",
-    isVerified: true,
-    location: "Bali, Indonesia",
-    type: "Business",
-    subCategory: "Wellness",
-    marketValue: "$2.5M",
-    description: "Holistic wellness brand with global recognition and franchising opportunities.",
-    bookmarks: 75,
-    shares: 52
-  },
-  {
-    id: "ip-005",
-    name: "Celebrity Brand Co",
-    image: "https://images.unsplash.com/photo-1594434533760-02e0f3faaa68?auto=format&fit=crop&w=800&q=80",
-    category: "Business IP",
-    isVerified: true,
-    location: "Los Angeles, USA",
-    type: "Creative",
-    subCategory: "Celebrities & Sports Stars",
-    marketValue: "$7.2M",
-    description: "Celebrity-endorsed product line with international distribution.",
-    bookmarks: 203,
-    shares: 187
-  },
-  {
-    id: "ip-006",
-    name: "Automotive Design Masters",
-    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80",
-    category: "Creative Asset IP",
-    isVerified: true,
-    location: "Munich, Germany",
-    type: "Creative",
-    subCategory: "Automotive",
-    marketValue: "$5.4M",
-    description: "Award-winning automotive design studio specializing in concept vehicles.",
-    bookmarks: 91,
-    shares: 68
-  },
+  { id: "ip-001", name: "Tech Innovations Corp", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80", category: "Business IP", isVerified: true, location: "San Francisco, USA", region: "North America", type: "Business", subCategory: "Tech", marketValue: "$1.2M", royalty: "5–8%", rights: "Software · Co-branding", description: "AI-driven solutions brand open to co-branded product lines.", bookmarks: 42 },
+  { id: "ip-002", name: "Gaming Universe", image: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=800&q=80", category: "Creative Asset IP", isVerified: true, location: "Tokyo, Japan", region: "APAC", type: "Creative", subCategory: "Gaming", marketValue: "$3.7M", royalty: "6–10%", rights: "Merch · Digital · Toys", description: "Cross-platform gaming universe with a growing character roster.", bookmarks: 128 },
+  { id: "ip-003", name: "Fashion Forward", image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80", category: "Creative Asset IP", isVerified: false, location: "Paris, France", region: "EMEA", type: "Creative", subCategory: "Fashion", marketValue: "$850K", royalty: "8–12%", rights: "Apparel · Accessories", description: "Award-winning design studio licensing capsule collections.", bookmarks: 64 },
+  { id: "ip-004", name: "Wellness Retreat", image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80", category: "Business IP", isVerified: true, location: "Bali, Indonesia", region: "APAC", type: "Business", subCategory: "Wellness", marketValue: "$2.5M", royalty: "4–7%", rights: "Franchise · Products", description: "Holistic wellness brand with global franchising opportunities.", bookmarks: 75 },
+  { id: "ip-005", name: "Celebrity Brand Co", image: "https://images.unsplash.com/photo-1594434533760-02e0f3faaa68?auto=format&fit=crop&w=800&q=80", category: "Business IP", isVerified: true, location: "Los Angeles, USA", region: "North America", type: "Creative", subCategory: "Celebrities & Sports Stars", marketValue: "$7.2M", royalty: "10–15%", rights: "Endorsement · Merch", description: "Celebrity-endorsed product line with international distribution.", bookmarks: 203 },
+  { id: "ip-006", name: "Automotive Design Masters", image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80", category: "Creative Asset IP", isVerified: true, location: "Munich, Germany", region: "EMEA", type: "Creative", subCategory: "Automotive", marketValue: "$5.4M", royalty: "5–9%", rights: "Scale models · Apparel", description: "Concept-vehicle design studio licensing iconic silhouettes.", bookmarks: 91 },
 ];
 
-// Categories for filtering
-const categories = [
-  "All Categories",
-  "Art & Design",
-  "Automotive",
-  "Celebrities & Sports Stars",
-  "Fashion",
-  "Gaming",
-  "Wellness",
-  "Tech",
+const tabs = [
+  { v: "all", l: "All IPs" },
+  { v: "Creative", l: "Creative assets" },
+  { v: "Business", l: "Brands & business" },
 ];
+const categories = ["All", "Tech", "Gaming", "Fashion", "Wellness", "Automotive", "Celebrities & Sports Stars"];
+const regions = ["Global", "North America", "EMEA", "APAC"];
 
-// Locations for filtering
-const locations = [
-  "All Locations",
-  "San Francisco, USA",
-  "Tokyo, Japan",
-  "Paris, France",
-  "Bali, Indonesia",
-  "Los Angeles, USA",
-  "Munich, Germany",
-];
+const chip = (active: boolean) =>
+  `px-3.5 py-1.5 rounded-full text-sm transition-all border ${active ? "bg-lm-ink text-background border-lm-ink" : "bg-background/70 text-lm-body border-lm-line hover:border-lm-accent/40 hover:text-lm-ink"}`;
 
 const LiveIPs = () => {
-  const [activeTab, setActiveTab] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const [selectedLocation, setSelectedLocation] = useState("All Locations");
-  const [partnershipModalOpen, setPartnershipModalOpen] = useState(false);
-  const [selectedIP, setSelectedIP] = useState<any>(null);
-  const [displayedIPs, setDisplayedIPs] = useState(ipsData);
-  const [bookmarkedIPs, setBookmarkedIPs] = useState<string[]>([]);
-  const [sharedIPs, setSharedIPs] = useState<string[]>([]);
   const navigate = useNavigate();
+  const [tab, setTab] = useState("all");
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("All");
+  const [region, setRegion] = useState("Global");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [saved, setSaved] = useState<string[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selected, setSelected] = useState<any>(null);
 
-  // Apply filters
-  React.useEffect(() => {
-    let filtered = ipsData;
-    
-    // Filter by tab (type)
-    if (activeTab === "business") {
-      filtered = filtered.filter(ip => ip.type === "Business");
-    } else if (activeTab === "creative") {
-      filtered = filtered.filter(ip => ip.type === "Creative");
-    }
-    
-    // Filter by search query
-    if (searchQuery) {
-      filtered = filtered.filter(ip => 
-        ip.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        ip.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
-    // Filter by category
-    if (selectedCategory !== "All Categories") {
-      filtered = filtered.filter(ip => ip.subCategory === selectedCategory);
-    }
-    
-    // Filter by location
-    if (selectedLocation !== "All Locations") {
-      filtered = filtered.filter(ip => ip.location === selectedLocation);
-    }
-    
-    setDisplayedIPs(filtered);
-  }, [activeTab, searchQuery, selectedCategory, selectedLocation]);
+  const list = useMemo(() => ipsData.filter((ip) =>
+    (tab === "all" || ip.type === tab) &&
+    (cat === "All" || ip.subCategory === cat) &&
+    (region === "Global" || ip.region === region) &&
+    (!q || `${ip.name} ${ip.description}`.toLowerCase().includes(q.toLowerCase()))
+  ), [tab, q, cat, region]);
 
-  const handleRequestPartnership = (ip: any) => {
-    setSelectedIP(ip);
-    setPartnershipModalOpen(true);
+  const toggleSave = (ip: any) => {
+    const on = !saved.includes(ip.id);
+    setSaved(on ? [...saved, ip.id] : saved.filter((x) => x !== ip.id));
+    toast({ title: on ? "Added to your watchlist" : "Removed from watchlist", description: ip.name });
   };
 
-  const handleBookmark = (ip: any) => {
-    if (!bookmarkedIPs.includes(ip.id)) {
-      setBookmarkedIPs([...bookmarkedIPs, ip.id]);
-      // Update the displayed IP with +1 bookmark
-      setDisplayedIPs(prev =>
-        prev.map(displayedIp => 
-          displayedIp.id === ip.id 
-            ? { ...displayedIp, bookmarks: displayedIp.bookmarks + 1 } 
-            : displayedIp
-        )
-      );
-      // Show reward notification
-      toast({
-        title: "IP Bookmarked",
-        description: `You earned 30 IGL tokens for bookmarking ${ip.name}.`,
-      });
-    } else {
-      setBookmarkedIPs(bookmarkedIPs.filter(id => id !== ip.id));
-      // Update the displayed IP with -1 bookmark
-      setDisplayedIPs(prev =>
-        prev.map(displayedIp => 
-          displayedIp.id === ip.id 
-            ? { ...displayedIp, bookmarks: displayedIp.bookmarks - 1 } 
-            : displayedIp
-        )
-      );
-    }
-  };
-
-  const handleShare = (ip: any, platform: string) => {
-    if (!sharedIPs.includes(ip.id)) {
-      setSharedIPs([...sharedIPs, ip.id]);
-      // Update the displayed IP with +1 share
-      setDisplayedIPs(prev =>
-        prev.map(displayedIp => 
-          displayedIp.id === ip.id 
-            ? { ...displayedIp, shares: displayedIp.shares + 1 } 
-            : displayedIp
-        )
-      );
-    }
-    
-    // Show reward notification
-    toast({
-      title: `Shared on ${platform}!`,
-      description: `You earned 50 IGL tokens for sharing ${ip.name} on ${platform}.`,
-    });
-  };
-
-  const handleDownloadCertificate = (ip: any) => {
-    toast({
-      title: "Downloading Certificate",
-      description: `The certificate for ${ip.name} is being downloaded.`,
-    });
-  };
-
-  const handleViewIPProfile = (ip: any) => {
-    navigate(`/dashboard/ip-profile/${ip.id}`);
-  };
+  const reset = () => { setTab("all"); setQ(""); setCat("All"); setRegion("Global"); };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="lm-page min-h-screen flex flex-col font-lm">
       <Navbar />
-      
-      <main className="flex-grow pt-24">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-igl-purple/10 to-igl-blue/10 py-12">
-          <div className="container mx-auto px-4 md:px-6">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Explore Live IPs</h1>
-            <p className="text-lg text-gray-600 max-w-3xl">
-              Discover and connect with verified intellectual properties available for licensing, partnerships, and collaborations.
-            </p>
+      <main className="flex-grow pt-28">
+        <section className="container mx-auto px-4 md:px-6 pb-10">
+          <p className="lm-eyebrow">Licenseme Exchange</p>
+          <h1 className="font-display text-5xl md:text-6xl text-lm-ink mt-3 leading-[1.05] max-w-3xl">
+            Live IPs, <em className="text-lm-accent">ready to license.</em>
+          </h1>
+          <p className="text-lg text-lm-body mt-4 max-w-2xl">
+            Discover verified creative assets and brands available for licensing, co-branding and partnerships across global territories.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8 max-w-3xl">
+            {[["Listed IPs", ipsData.length], ["Verified", ipsData.filter((i) => i.isVerified).length], ["Territories", 14], ["Avg. royalty", "7.4%"]].map(([l, v]) => (
+              <div key={l as string} className="lm-glass rounded-2xl px-4 py-3">
+                <div className="text-2xl font-semibold text-lm-ink">{v}</div>
+                <div className="text-xs text-lm-body">{l}</div>
+              </div>
+            ))}
           </div>
-        </div>
-        
-        {/* Filter Section */}
-        <div className="sticky top-16 z-10 bg-white border-b shadow-sm py-4">
+        </section>
+
+        <div className="sticky top-16 z-20 py-3">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full md:w-auto">
-                <TabsList>
-                  <TabsTrigger value="all">All IPs</TabsTrigger>
-                  <TabsTrigger value="business">Business IP</TabsTrigger>
-                  <TabsTrigger value="creative">Creative Asset IP</TabsTrigger>
-                </TabsList>
-              </Tabs>
-              
-              <div className="flex flex-1 gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <Input
-                    className="pl-10"
-                    placeholder="Search IPs..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="flex items-center gap-2">
-                      <Filter size={18} />
-                      <span className="hidden md:inline">Category</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    {categories.map((category) => (
-                      <DropdownMenuItem 
-                        key={category}
-                        onClick={() => setSelectedCategory(category)}
-                        className={selectedCategory === category ? "bg-igl-purple/10" : ""}
-                      >
-                        {category}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="flex items-center gap-2">
-                      <MapPin size={18} />
-                      <span className="hidden md:inline">Location</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    {locations.map((location) => (
-                      <DropdownMenuItem 
-                        key={location}
-                        onClick={() => setSelectedLocation(location)}
-                        className={selectedLocation === location ? "bg-igl-purple/10" : ""}
-                      >
-                        {location}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            <div className="lm-glass rounded-2xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center">
+              <div className="flex gap-1 bg-lm-canvas rounded-xl p-1">
+                {tabs.map((t) => (
+                  <button key={t.v} onClick={() => setTab(t.v)} className={`px-3 py-1.5 rounded-lg text-sm transition-all ${tab === t.v ? "bg-background shadow-sm text-lm-ink font-medium" : "text-lm-body hover:text-lm-ink"}`}>{t.l}</button>
+                ))}
+              </div>
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lm-body" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands, characters, designs…" className="w-full h-10 pl-9 pr-3 rounded-xl bg-background/80 border border-lm-line text-sm text-lm-ink outline-none focus:ring-2 focus:ring-lm-accent/25" />
+              </div>
+              <div className="flex items-center gap-1">
+                <Globe2 className="h-4 w-4 text-lm-body mr-1" />
+                {regions.map((r) => <button key={r} onClick={() => setRegion(r)} className={chip(region === r)}>{r}</button>)}
+              </div>
+              <div className="flex gap-1">
+                <button aria-label="Grid view" onClick={() => setView("grid")} className={`p-2 rounded-lg ${view === "grid" ? "bg-lm-accent-soft text-lm-accent" : "text-lm-body"}`}><LayoutGrid className="h-4 w-4" /></button>
+                <button aria-label="List view" onClick={() => setView("list")} className={`p-2 rounded-lg ${view === "list" ? "bg-lm-accent-soft text-lm-accent" : "text-lm-body"}`}><List className="h-4 w-4" /></button>
               </div>
             </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {categories.map((c) => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{c === "Celebrities & Sports Stars" ? "Celebrities & Sports" : c}</button>)}
+            </div>
           </div>
         </div>
-        
-        {/* IP Cards Grid */}
-        <div className="container mx-auto px-4 md:px-6 py-8">
-          {displayedIPs.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-gray-500 text-lg">No IPs found matching your criteria.</p>
-              <Button 
-                variant="outline" 
-                className="mt-4"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("All Categories");
-                  setSelectedLocation("All Locations");
-                  setActiveTab("all");
-                }}
-              >
-                Clear Filters
-              </Button>
+
+        <section className="container mx-auto px-4 md:px-6 py-8">
+          <p className="text-sm text-lm-body mb-4">{list.length} {list.length === 1 ? "IP" : "IPs"} available</p>
+          {list.length === 0 ? (
+            <div className="lm-glass rounded-3xl text-center py-20">
+              <p className="text-lm-ink text-lg font-medium">No IPs match these filters.</p>
+              <button onClick={reset} className="lm-btn-ghost mt-4">Clear filters</button>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayedIPs.map((ip) => (
-                <div key={ip.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="relative">
-                    <AspectRatio ratio={16/9}>
-                      <img 
-                        src={ip.image} 
-                        alt={ip.name} 
-                        className="object-cover w-full h-full" 
-                      />
-                    </AspectRatio>
-                    <div className="absolute top-3 left-3">
-                      <Badge variant="outline" className="bg-white/90">
-                        {ip.type === "Business" ? (
-                          <Briefcase className="mr-1 h-3 w-3" />
-                        ) : (
-                          <Image className="mr-1 h-3 w-3" />
-                        )}
-                        {ip.category}
-                      </Badge>
-                    </div>
+            <div className={view === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-6" : "flex flex-col gap-4"}>
+              {list.map((ip) => (
+                <article key={ip.id} className={`group lm-glass rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${view === "list" ? "md:flex" : ""}`}>
+                  <div className={`relative overflow-hidden ${view === "list" ? "md:w-72 shrink-0 aspect-[16/10] md:aspect-auto" : "aspect-[16/10]"}`}>
+                    <img src={ip.image} alt={`${ip.name} — ${ip.subCategory} IP`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium bg-background/85 backdrop-blur text-lm-ink">{ip.category}</span>
+                    <button onClick={() => toggleSave(ip)} aria-label="Save to watchlist" className="absolute top-3 right-3 h-9 w-9 grid place-items-center rounded-full bg-background/85 backdrop-blur text-lm-ink hover:text-lm-accent">
+                      <Bookmark className={`h-4 w-4 ${saved.includes(ip.id) ? "fill-current text-lm-accent" : ""}`} />
+                    </button>
                   </div>
-                  
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-2">
+                  <div className="p-5 flex-1 flex flex-col">
+                    <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-bold text-lg flex items-center">
+                        <h3 className="text-lg font-semibold text-lm-ink flex items-center gap-1.5">
                           {ip.name}
-                          {ip.isVerified && (
-                            <Verified className="ml-1 h-4 w-4 text-blue-500" />
-                          )}
+                          {ip.isVerified && <BadgeCheck className="h-4 w-4 text-lm-mint" aria-label="Verified" />}
                         </h3>
-                        <p className="text-sm text-gray-500 flex items-center gap-1">
-                          <MapPin size={14} />
-                          {ip.location}
-                        </p>
+                        <p className="text-xs text-lm-body flex items-center gap-1 mt-0.5"><MapPin className="h-3 w-3" />{ip.location}</p>
                       </div>
-                      <HoverCard>
-                        <HoverCardTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </HoverCardTrigger>
-                        <HoverCardContent className="w-48">
-                          <div className="space-y-2">
-                            <Button 
-                              variant="ghost" 
-                              className="w-full justify-start text-sm"
-                              onClick={() => handleViewIPProfile(ip)}
-                            >
-                              View Profile
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              className="w-full justify-start text-sm"
-                              onClick={() => toast({
-                                title: "Market Value",
-                                description: `${ip.name} is valued at ${ip.marketValue}`,
-                              })}
-                            >
-                              Market Value: {ip.marketValue}
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              className="w-full justify-start text-sm"
-                              onClick={() => handleDownloadCertificate(ip)}
-                            >
-                              Download Certificate
-                            </Button>
-                          </div>
-                        </HoverCardContent>
-                      </HoverCard>
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-lm-accent-soft text-lm-accent whitespace-nowrap">{ip.subCategory === "Celebrities & Sports Stars" ? "Celebrity" : ip.subCategory}</span>
                     </div>
-                    
-                    <p className="text-sm text-gray-600 mb-4">{ip.description}</p>
-                    
-                    <div className="flex justify-between items-center mb-3">
-                      <Badge variant="secondary" className="bg-igl-purple/10 text-igl-purple">
-                        {ip.subCategory}
-                      </Badge>
+                    <p className="text-sm text-lm-body mt-3">{ip.description}</p>
+                    <div className="grid grid-cols-3 gap-2 mt-4 p-3 rounded-2xl bg-lm-canvas">
+                      <div><div className="text-[11px] text-lm-body">Value</div><div className="text-sm font-semibold text-lm-ink">{ip.marketValue}</div></div>
+                      <div><div className="text-[11px] text-lm-body">Royalty</div><div className="text-sm font-semibold text-lm-mint">{ip.royalty}</div></div>
+                      <div><div className="text-[11px] text-lm-body">Rights</div><div className="text-xs font-medium text-lm-ink leading-tight">{ip.rights}</div></div>
                     </div>
-
-                    {/* Social engagement section */}
-                    <div className="flex justify-between items-center border-t pt-3">
-                      <div className="flex space-x-1">
-                        {/* Bookmark button with count */}
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className={`flex items-center gap-1 px-2 ${bookmarkedIPs.includes(ip.id) ? 'text-igl-purple' : ''}`}
-                                onClick={() => handleBookmark(ip)}
-                              >
-                                <BookmarkPlus size={18} className={bookmarkedIPs.includes(ip.id) ? 'fill-igl-purple' : ''} />
-                                <span>{ip.bookmarks}</span>
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Bookmark this IP</TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-
-                        {/* Share dropdown with count */}
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button 
-                                    variant="ghost" 
-                                    size="sm"
-                                    className="flex items-center gap-1 px-2"
-                                  >
-                                    <Share2 size={18} />
-                                    <span>{ip.shares}</span>
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "LinkedIn")}>
-                                    LinkedIn
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "X / Twitter")}>
-                                    X / Twitter
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "WeChat")}>
-                                    WeChat
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "Instagram")}>
-                                    Instagram
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "TikTok")}>
-                                    TikTok
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare(ip, "WhatsApp")}>
-                                    WhatsApp
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </TooltipTrigger>
-                            <TooltipContent>Share this IP</TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                      
-                      <Button 
-                        size="sm" 
-                        className="bg-igl-purple text-white hover:bg-igl-purple/90"
-                        onClick={() => handleRequestPartnership(ip)}
-                      >
-                        Request Partnership
-                      </Button>
+                    <div className="flex items-center gap-2 mt-auto pt-4">
+                      <button onClick={() => navigate(`/dashboard/agreement-builder?ipId=${ip.id}`)} className="lm-btn flex-1 justify-center text-sm">Draft agreement <ArrowUpRight className="h-4 w-4" /></button>
+                      <button onClick={() => { setSelected(ip); setModalOpen(true); }} className="lm-btn-ghost text-sm">Partner</button>
+                      <button aria-label="Download certificate" onClick={() => toast({ title: "Preparing certificate", description: ip.name })} className="h-10 w-10 grid place-items-center rounded-full border border-lm-line text-lm-body hover:text-lm-ink"><FileDown className="h-4 w-4" /></button>
                     </div>
+                    <button onClick={() => navigate(`/dashboard/ip-profile/${ip.id}`)} className="text-xs text-lm-body hover:text-lm-accent mt-3 self-start">View full profile →</button>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
+        </section>
       </main>
-      
       <Footer />
-      
-      <RequestPartnershipModal
-        isOpen={partnershipModalOpen}
-        onClose={() => setPartnershipModalOpen(false)}
-        ip={selectedIP}
-      />
+      <RequestPartnershipModal isOpen={modalOpen} onClose={() => setModalOpen(false)} ip={selected} />
     </div>
   );
 };

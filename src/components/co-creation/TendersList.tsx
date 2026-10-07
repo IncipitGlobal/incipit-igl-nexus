@@ -1,25 +1,8 @@
-
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Tag, ArrowRight, ThumbsUp, Share2, BookmarkPlus, MessageSquare } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { 
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ArrowUpRight, ThumbsUp, Bookmark, MessageSquare, CalendarClock, MapPin, Sparkles } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 
-// Mock data for co-creation opportunities
 const MOCK_OPPORTUNITIES = [
   {
     id: "1",
@@ -44,11 +27,11 @@ const MOCK_OPPORTUNITIES = [
     category: "art",
     country: "global",
     prize: "over100k",
-    organization: "Incipit Global",
+    organization: "Licenseme Studio",
     deadline: "2025-07-15",
     image: "https://images.unsplash.com/photo-1561214115-f2f134cc4912?q=80&w=400",
     featured: false,
-    description: "Global competition for digital artists to create collections that will be featured across Incipit Global platforms.",
+    description: "Global competition for digital artists to create collections that will be featured across Licenseme partner channels.",
     votes: 128,
     shares: 64,
     comments: 25
@@ -126,268 +109,84 @@ interface TendersListProps {
   prizeFilter?: string;
 }
 
-const TendersList: React.FC<TendersListProps> = ({
-  typeFilter = "",
-  countryFilter = "",
-  categoryFilter = "",
-  prizeFilter = ""
-}) => {
-  // Local state for user interactions
-  const [votedItems, setVotedItems] = useState<string[]>([]);
-  const [sharedItems, setSharedItems] = useState<string[]>([]);
-  const [bookmarkedItems, setBookmarkedItems] = useState<string[]>([]);
-  const [opportunitiesData, setOpportunitiesData] = useState(MOCK_OPPORTUNITIES);
-  
-  // Filter opportunities based on selected filters
-  const filteredOpportunities = opportunitiesData.filter(opp => {
-    if (typeFilter && typeFilter !== "all" && opp.type !== typeFilter) return false;
-    if (countryFilter && countryFilter !== "all" && opp.country !== countryFilter) return false;
-    if (categoryFilter && categoryFilter !== "all" && opp.category !== categoryFilter) return false;
-    if (prizeFilter && prizeFilter !== "all" && opp.prize !== prizeFilter) return false;
-    return true;
-  });
+const TYPE_LABEL: Record<string, string> = { "co-branding": "Co-branding", tender: "Tender", event: "Event", competition: "Competition" };
+const CAT_LABEL: Record<string, string> = { art: "Art & Design", automotive: "Automotive", celebrity: "Celebrities & Sports", fashion: "Fashion", gaming: "Gaming", wellness: "Wellness", tech: "Tech", music: "Music", education: "Education" };
+const PRIZE_LABEL: Record<string, string> = { under5k: "Under $5K", "5k-25k": "$5K–$25K", "25k-100k": "$25K–$100K", over100k: "$100K+" };
+const COUNTRY_LABEL: Record<string, string> = { it: "Italy", us: "United States", fr: "France", jp: "Japan", global: "Global" };
 
-  const getTypeLabel = (type: string) => {
-    const types: Record<string, string> = {
-      "co-branding": "Co-branding",
-      "tender": "Tender",
-      "event": "Event",
-      "competition": "Competition"
-    };
-    return types[type] || type;
+const daysLeft = (d: string) => Math.ceil((new Date(d).getTime() - Date.now()) / 86400000);
+
+const TendersList: React.FC<TendersListProps> = ({ typeFilter = "", countryFilter = "", categoryFilter = "", prizeFilter = "" }) => {
+  const [items, setItems] = useState(MOCK_OPPORTUNITIES);
+  const [voted, setVoted] = useState<string[]>([]);
+  const [saved, setSaved] = useState<string[]>([]);
+
+  const list = items.filter((o) =>
+    (!typeFilter || typeFilter === "all" || o.type === typeFilter) &&
+    (!countryFilter || countryFilter === "all" || o.country === countryFilter) &&
+    (!categoryFilter || categoryFilter === "all" || o.category === categoryFilter) &&
+    (!prizeFilter || prizeFilter === "all" || o.prize === prizeFilter)
+  );
+
+  const vote = (id: string) => {
+    const on = !voted.includes(id);
+    setVoted(on ? [...voted, id] : voted.filter((x) => x !== id));
+    setItems((p) => p.map((o) => (o.id === id ? { ...o, votes: o.votes + (on ? 1 : -1) } : o)));
+  };
+  const save = (id: string) => {
+    const on = !saved.includes(id);
+    setSaved(on ? [...saved, id] : saved.filter((x) => x !== id));
+    toast({ title: on ? "Saved to your briefs" : "Removed from saved briefs" });
   };
 
-  const getCategoryLabel = (category: string) => {
-    const categories: Record<string, string> = {
-      "art": "Art & Design",
-      "automotive": "Automotive",
-      "celebrity": "Celebrities & Sports",
-      "fashion": "Fashion",
-      "gaming": "Gaming",
-      "wellness": "Wellness",
-      "tech": "Tech",
-      "music": "Music",
-      "education": "Education"
-    };
-    return categories[category] || category;
-  };
-
-  const handleVote = (opportunityId: string) => {
-    if (votedItems.includes(opportunityId)) {
-      // User already voted, so remove vote
-      setVotedItems(votedItems.filter(id => id !== opportunityId));
-      setOpportunitiesData(prev => 
-        prev.map(opp => 
-          opp.id === opportunityId ? { ...opp, votes: opp.votes - 1 } : opp
-        )
-      );
-    } else {
-      // New vote
-      setVotedItems([...votedItems, opportunityId]);
-      setOpportunitiesData(prev => 
-        prev.map(opp => 
-          opp.id === opportunityId ? { ...opp, votes: opp.votes + 1 } : opp
-        )
-      );
-      
-      // Show reward notification
-      toast({
-        title: "Vote registered!",
-        description: "You earned 10 IGL tokens for engaging with this opportunity.",
-      });
-    }
-  };
-
-  const handleBookmark = (opportunityId: string) => {
-    if (!bookmarkedItems.includes(opportunityId)) {
-      setBookmarkedItems([...bookmarkedItems, opportunityId]);
-      
-      // Show reward notification
-      toast({
-        title: "Opportunity bookmarked!",
-        description: "You earned 25 IGL tokens for saving this opportunity.",
-      });
-    } else {
-      setBookmarkedItems(bookmarkedItems.filter(id => id !== opportunityId));
-    }
-  };
-
-  const handleShare = (opportunityId: string, platform: string) => {
-    if (!sharedItems.includes(opportunityId)) {
-      setSharedItems([...sharedItems, opportunityId]);
-      setOpportunitiesData(prev => 
-        prev.map(opp => 
-          opp.id === opportunityId ? { ...opp, shares: opp.shares + 1 } : opp
-        )
-      );
-    }
-    
-    // Show reward notification
-    toast({
-      title: `Shared on ${platform}!`,
-      description: `You earned 50 IGL tokens for sharing this opportunity on ${platform}.`,
-    });
-  };
+  if (list.length === 0) {
+    return (
+      <div className="lm-glass rounded-3xl text-center py-20">
+        <p className="text-lm-ink text-lg font-medium">No opportunities match these filters.</p>
+        <Link to="/co-creation" className="lm-btn-ghost mt-4">Clear filters</Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Available Opportunities</h2>
-        <p className="text-gray-600">{filteredOpportunities.length} results</p>
-      </div>
-      
-      {filteredOpportunities.length === 0 ? (
-        <div className="text-center py-12">
-          <h3 className="text-xl font-medium text-gray-700">No opportunities match your search criteria</h3>
-          <p className="text-gray-500 mt-2">Try adjusting your filters or check back later for new listings</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredOpportunities.map((opportunity) => (
-            <Card key={opportunity.id} className="h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden">
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src={opportunity.image} 
-                  alt={opportunity.title} 
-                  className="w-full h-full object-cover"
-                />
-                {opportunity.featured && (
-                  <Badge className="absolute top-3 right-3 bg-igl-orange text-white">
-                    Featured
-                  </Badge>
-                )}
+    <div>
+      <p className="text-sm text-lm-body mb-4">{list.length} open {list.length === 1 ? "opportunity" : "opportunities"}</p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {list.map((o) => {
+          const left = daysLeft(o.deadline);
+          const closed = left <= 0;
+          return (
+            <article key={o.id} className="group lm-glass rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img src={o.image} alt={o.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium bg-background/85 backdrop-blur text-lm-ink">{TYPE_LABEL[o.type] || o.type}</span>
+                {o.featured && <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-medium bg-lm-warm text-background flex items-center gap-1"><Sparkles className="h-3 w-3" />Featured</span>}
               </div>
-              
-              <CardHeader className="pb-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <Tag size={16} className="text-igl-purple" />
-                  <Badge variant="outline" className="bg-gray-50 text-gray-700">
-                    {getTypeLabel(opportunity.type)}
-                  </Badge>
-                  <Badge variant="outline" className="bg-gray-50 text-gray-700">
-                    {getCategoryLabel(opportunity.category)}
-                  </Badge>
+              <div className="p-5 flex flex-col flex-1">
+                <p className="text-xs text-lm-body">{o.organization} · {CAT_LABEL[o.category] || o.category}</p>
+                <Link to={`/co-creation/${o.id}`} className="text-lg font-semibold text-lm-ink mt-1 hover:text-lm-accent">{o.title}</Link>
+                <p className="text-sm text-lm-body mt-2 line-clamp-3">{o.description}</p>
+                <div className="grid grid-cols-2 gap-2 mt-4 p-3 rounded-2xl bg-lm-canvas">
+                  <div><div className="text-[11px] text-lm-body">Prize / budget</div><div className="text-sm font-semibold text-lm-mint">{PRIZE_LABEL[o.prize] || o.prize}</div></div>
+                  <div><div className="text-[11px] text-lm-body flex items-center gap-1"><MapPin className="h-3 w-3" />Territory</div><div className="text-sm font-semibold text-lm-ink">{COUNTRY_LABEL[o.country] || o.country}</div></div>
                 </div>
-                <CardTitle className="line-clamp-2">{opportunity.title}</CardTitle>
-                <CardDescription className="text-sm">
-                  By {opportunity.organization}
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="pb-2">
-                <p className="text-gray-600 line-clamp-3">{opportunity.description}</p>
-              </CardContent>
-              
-              <CardFooter className="flex flex-col gap-4 pt-2">
-                <div className="flex justify-between items-center w-full text-sm text-gray-500">
-                  <span>
-                    Deadline: {new Date(opportunity.deadline).toLocaleDateString()}
-                  </span>
-                  <Link 
-                    to={`/co-creation/${opportunity.id}`} 
-                    className="text-igl-purple flex items-center hover:underline"
-                  >
-                    View details <ArrowRight size={16} className="ml-1" />
-                  </Link>
+                <div className={`mt-3 inline-flex items-center gap-1.5 self-start text-xs px-2.5 py-1 rounded-full ${closed ? "bg-muted text-muted-foreground" : left <= 14 ? "bg-lm-warm/15 text-lm-warm" : "bg-lm-accent-soft text-lm-accent"}`}>
+                  <CalendarClock className="h-3 w-3" />
+                  {closed ? `Closed ${new Date(o.deadline).toLocaleDateString()}` : `${left} days left`}
                 </div>
-
-                <div className="flex justify-between items-center w-full border-t pt-3">
-                  <div className="flex space-x-1">
-                    {/* Vote button */}
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className={`px-2 ${votedItems.includes(opportunity.id) ? 'text-igl-purple' : ''}`}
-                            onClick={() => handleVote(opportunity.id)}
-                          >
-                            <ThumbsUp size={18} className={votedItems.includes(opportunity.id) ? 'fill-igl-purple' : ''} />
-                            <span className="ml-1">{opportunity.votes}</span>
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Vote for this opportunity</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    
-                    {/* Comments */}
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Link to={`/co-creation/${opportunity.id}#comments`}>
-                            <Button variant="ghost" size="sm" className="px-2">
-                              <MessageSquare size={18} />
-                              <span className="ml-1">{opportunity.comments}</span>
-                            </Button>
-                          </Link>
-                        </TooltipTrigger>
-                        <TooltipContent>View comments</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                <div className="flex items-center justify-between mt-auto pt-4">
+                  <div className="flex items-center gap-1 text-lm-body">
+                    <button onClick={() => vote(o.id)} aria-label="Upvote" className={`flex items-center gap-1 px-2 py-1 rounded-full text-sm hover:bg-lm-canvas ${voted.includes(o.id) ? "text-lm-accent" : ""}`}><ThumbsUp className="h-4 w-4" />{o.votes}</button>
+                    <Link to={`/co-creation/${o.id}#comments`} className="flex items-center gap-1 px-2 py-1 rounded-full text-sm hover:bg-lm-canvas"><MessageSquare className="h-4 w-4" />{o.comments}</Link>
+                    <button onClick={() => save(o.id)} aria-label="Save" className={`p-1.5 rounded-full hover:bg-lm-canvas ${saved.includes(o.id) ? "text-lm-accent" : ""}`}><Bookmark className={`h-4 w-4 ${saved.includes(o.id) ? "fill-current" : ""}`} /></button>
                   </div>
-                  
-                  <div className="flex space-x-1">
-                    {/* Share dropdown */}
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="px-2">
-                                <Share2 size={18} />
-                                <span className="ml-1">{opportunity.shares}</span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "LinkedIn")}>
-                                LinkedIn
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "X / Twitter")}>
-                                X / Twitter
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "WeChat")}>
-                                WeChat
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "Instagram")}>
-                                Instagram
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "TikTok")}>
-                                TikTok
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleShare(opportunity.id, "WhatsApp")}>
-                                WhatsApp
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TooltipTrigger>
-                        <TooltipContent>Share this opportunity</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    
-                    {/* Bookmark button */}
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className={`px-2 ${bookmarkedItems.includes(opportunity.id) ? 'text-igl-purple' : ''}`}
-                            onClick={() => handleBookmark(opportunity.id)}
-                          >
-                            <BookmarkPlus size={18} className={bookmarkedItems.includes(opportunity.id) ? 'fill-igl-purple' : ''} />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Bookmark this opportunity</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
+                  <Link to={`/co-creation/${o.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-lm-ink hover:text-lm-accent">View brief <ArrowUpRight className="h-4 w-4" /></Link>
                 </div>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 };
