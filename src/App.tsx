@@ -119,6 +119,7 @@ const App = () => (
               <Route path="/api-reference" element={<ApiReference />} />
               <Route path="/partnership" element={<Partnership />} />
               <Route path="/partners" element={<Partners />} />
+              <Route path="/partner" element={<Partners />} />
               <Route path="/services" element={<Services />} />
               <Route path="/services/provider/:id" element={<ServiceProviderProfile />} />
               <Route path="/auth" element={<Auth />} />

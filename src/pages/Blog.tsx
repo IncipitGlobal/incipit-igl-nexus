@@ -1,28 +1,28 @@
-
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Search, Eye, TrendingUp, Clock, Sparkles, Tag } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Search, Eye, Clock, Sparkles, ArrowUpRight, Mail } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useContentArticles } from "@/hooks/useContentMagazine";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
+const FALLBACK = "https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=1200";
+
+const readTime = (a: any) => {
+  const words = String(a.content || a.summary || "").replace(/<[^>]+>/g, " ").split(/\s+/).length;
+  return Math.max(2, Math.round(words / 220));
+};
+
 const Blog = () => {
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortBy, setSortBy] = useState("latest");
+  const [sortBy, setSortBy] = useState<"latest" | "trending" | "oldest">("latest");
+  const [email, setEmail] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
 
   const { data: articles, isLoading } = useContentArticles({
     status: "published",
@@ -30,278 +30,240 @@ const Blog = () => {
     category: selectedCategory !== "all" ? selectedCategory : undefined,
   });
 
-  const categories = useMemo(() => {
-    return ["all", ...Array.from(new Set(
-      (articles || []).flatMap(a => a.categories || []).filter(Boolean)
-    ))];
-  }, [articles]);
+  const categories = useMemo(
+    () => ["all", ...Array.from(new Set((articles || []).flatMap((a) => a.categories || []).filter(Boolean)))],
+    [articles]
+  );
 
-  const sortedArticles = useMemo(() => {
-    if (!articles) return [];
-    const sorted = [...articles];
-    switch (sortBy) {
-      case "trending": return sorted.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
-      case "oldest": return sorted.sort((a, b) => new Date(a.published_at || a.created_at).getTime() - new Date(b.published_at || b.created_at).getTime());
-      default: return sorted; // already sorted by latest
-    }
+  const sorted = useMemo(() => {
+    const s = [...(articles || [])];
+    if (sortBy === "trending") s.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
+    if (sortBy === "oldest")
+      s.sort((a, b) => new Date(a.published_at || a.created_at).getTime() - new Date(b.published_at || b.created_at).getTime());
+    return s;
   }, [articles, sortBy]);
 
-  const featuredPost = sortedArticles[0];
-  const trendingArticles = useMemo(() => {
-    return [...(articles || [])].sort((a, b) => (b.view_count || 0) - (a.view_count || 0)).slice(0, 5);
-  }, [articles]);
-  const latestArticles = (articles || []).slice(0, 5);
-  const otherPosts = sortedArticles.slice(1);
+  const featured = sorted[0];
+  const rest = sorted.slice(1);
+  const trending = useMemo(
+    () => [...(articles || [])].sort((a, b) => (b.view_count || 0) - (a.view_count || 0)).slice(0, 5),
+    [articles]
+  );
+  const tags = useMemo(
+    () => Array.from(new Set((articles || []).flatMap((a) => a.tags || []).filter(Boolean))).slice(0, 14),
+    [articles]
+  );
 
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "";
-    try { return format(new Date(dateStr), "MMM d, yyyy"); } catch { return dateStr; }
+  const fmt = (d: string | null) => {
+    if (!d) return "";
+    try { return format(new Date(d), "MMM d, yyyy"); } catch { return d; }
   };
+  const isNew = (d: string | null) => !!d && Date.now() - new Date(d).getTime() < 7 * 864e5;
 
-  const isNew = (dateStr: string | null) => {
-    if (!dateStr) return false;
-    const diff = Date.now() - new Date(dateStr).getTime();
-    return diff < 7 * 24 * 60 * 60 * 1000; // 7 days
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      toast({ title: "Enter a valid email", variant: "destructive" });
+      return;
+    }
+    setSubscribing(true);
+    const { error } = await supabase.from("newsletter_subscribers").insert({ email: clean, source: "blog" });
+    setSubscribing(false);
+    if (error && !String(error.message).includes("duplicate")) {
+      toast({ title: "Could not subscribe", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "You're subscribed", description: "The Licenseme deal digest is on its way." });
+    setEmail("");
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="lm-page font-lm min-h-screen flex flex-col">
       <Navbar />
-      
-      <main className="flex-grow pt-24 pb-16">
-        <div className="container mx-auto px-4">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-3xl md:text-4xl font-bold mb-3 text-foreground">Incipit Global Magazine</h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-base">
-              Insights, guides, and success stories from the world of intellectual property monetization and digital licensing.
+      <main className="flex-grow pt-28 pb-20">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <header className="mb-10 max-w-3xl">
+            <span className="lm-eyebrow">Licenseme Intelligence</span>
+            <h1 className="font-display text-5xl md:text-6xl text-lm-ink leading-[1.05] mt-3">
+              The editorial desk for <em>global IP</em> monetization.
+            </h1>
+            <p className="text-lm-body mt-4 text-lg">
+              Deal analysis, licensing playbooks and cross-border insight for brands, creators and manufacturers.
             </p>
-          </div>
-          
-          {/* Featured post */}
+          </header>
+
           {isLoading ? (
-            <Skeleton className="w-full h-[380px] rounded-xl mb-12" />
-          ) : featuredPost && (
-            <div className="mb-12">
-              <Link to={`/blog/${featuredPost.slug || featuredPost.id}`} className="block rounded-xl overflow-hidden shadow-lg relative group">
-                <div className="relative">
-                  <img 
-                    src={featuredPost.featured_image_url || "/placeholder.svg"} 
-                    alt={featuredPost.title} 
-                    className="w-full h-[380px] object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 text-white">
-                    <div className="flex items-center gap-2 mb-3 flex-wrap">
-                      <span className="bg-primary px-3 py-1 rounded-full text-xs font-semibold text-primary-foreground">Featured</span>
-                      {featuredPost.categories?.map(cat => (
-                        <Badge key={cat} variant="secondary" className="bg-white/20 text-white border-0">{cat}</Badge>
-                      ))}
-                      {isNew(featuredPost.published_at) && (
-                        <Badge className="bg-green-500/80 text-white border-0 gap-1">
-                          <Sparkles className="h-3 w-3" /> New
-                        </Badge>
-                      )}
-                    </div>
-                    <h2 className="text-2xl md:text-3xl font-bold mb-2 line-clamp-2">{featuredPost.title}</h2>
-                    <p className="text-sm md:text-base opacity-90 mb-3 max-w-3xl line-clamp-2">{featuredPost.summary}</p>
-                    <div className="flex items-center gap-3 text-sm opacity-80">
-                      <span>{formatDate(featuredPost.published_at)}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {featuredPost.view_count}</span>
-                    </div>
-                  </div>
+            <Skeleton className="w-full h-[420px] rounded-3xl mb-12" />
+          ) : featured ? (
+            <Link
+              to={`/blog/${featured.slug || featured.id}`}
+              className="lm-glass group grid md:grid-cols-5 rounded-3xl overflow-hidden mb-12 hover:shadow-xl transition-shadow"
+            >
+              <div className="md:col-span-3 relative overflow-hidden min-h-[280px]">
+                <img
+                  src={featured.featured_image_url || FALLBACK}
+                  onError={(e) => ((e.currentTarget as HTMLImageElement).src = FALLBACK)}
+                  alt={featured.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="md:col-span-2 p-8 md:p-10 flex flex-col justify-center">
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-lm-accent-soft text-lm-accent">Spotlight</span>
+                  {featured.categories?.slice(0, 2).map((c) => (
+                    <span key={c} className="text-xs px-3 py-1 rounded-full border border-lm-line text-lm-body">{c}</span>
+                  ))}
+                  {isNew(featured.published_at) && (
+                    <span className="text-xs px-3 py-1 rounded-full bg-lm-mint/20 text-lm-ink inline-flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" /> New
+                    </span>
+                  )}
                 </div>
-              </Link>
+                <h2 className="font-display text-3xl md:text-4xl text-lm-ink leading-tight line-clamp-3">{featured.title}</h2>
+                <p className="text-lm-body mt-3 line-clamp-3">{featured.summary}</p>
+                <div className="flex items-center gap-4 text-sm text-lm-body mt-6">
+                  <span>{fmt(featured.published_at)}</span>
+                  <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{readTime(featured)} min</span>
+                  <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{featured.view_count || 0}</span>
+                </div>
+                <span className="mt-6 inline-flex items-center gap-1 text-lm-accent font-semibold">
+                  Read the story <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+            </Link>
+          ) : null}
+
+          {/* Filter rail */}
+          <div className="lm-glass sticky top-20 z-20 rounded-2xl p-3 mb-10 flex flex-col lg:flex-row gap-3 lg:items-center">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lm-body" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search articles…"
+                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-background/70 border border-lm-line text-lm-ink placeholder:text-lm-body/70 focus:outline-none focus:ring-2 focus:ring-lm-accent/30"
+              />
             </div>
-          )}
+            <div className="flex gap-2 overflow-x-auto">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setSelectedCategory(c)}
+                  className={`whitespace-nowrap text-sm px-4 py-2 rounded-full border transition ${
+                    selectedCategory === c
+                      ? "bg-lm-ink text-background border-lm-ink"
+                      : "border-lm-line text-lm-body hover:text-lm-ink bg-background/60"
+                  }`}
+                >
+                  {c === "all" ? "All topics" : c}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-1 p-1 rounded-full bg-lm-canvas border border-lm-line">
+              {(["latest", "trending", "oldest"] as const).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setSortBy(s)}
+                  className={`text-xs px-3 py-1.5 rounded-full capitalize ${sortBy === s ? "bg-background text-lm-ink shadow-sm" : "text-lm-body"}`}
+                >
+                  {s === "trending" ? "Most read" : s}
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Main content */}
-            <div className="lg:col-span-8">
-              {/* Filter bar */}
-              <div className="mb-8 flex flex-col md:flex-row gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                  <Input
-                    placeholder="Search articles..."
-                    className="pl-10"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-full md:w-[160px]">
-                    <SelectValue placeholder="Category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category === "all" ? "All Categories" : category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-full md:w-[140px]">
-                    <SelectValue placeholder="Sort by" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="latest">Latest</SelectItem>
-                    <SelectItem value="trending">Most Viewed</SelectItem>
-                    <SelectItem value="oldest">Oldest</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Category pills */}
-              <div className="flex flex-wrap gap-2 mb-6">
-                {categories.filter(c => c !== "all").map(cat => (
-                  <Button
-                    key={cat}
-                    variant={selectedCategory === cat ? "default" : "outline"}
-                    size="sm"
-                    className="text-xs rounded-full"
-                    onClick={() => setSelectedCategory(selectedCategory === cat ? "all" : cat)}
-                  >
-                    {cat}
-                  </Button>
-                ))}
-              </div>
-              
-              {/* Blog posts */}
+          <div className="grid lg:grid-cols-12 gap-8">
+            <section className="lg:col-span-8">
               {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {[1,2,3,4].map(i => (
-                    <div key={i} className="space-y-3">
-                      <Skeleton className="h-48 w-full rounded-xl" />
-                      <Skeleton className="h-4 w-3/4" />
-                      <Skeleton className="h-4 w-full" />
-                    </div>
-                  ))}
+                <div className="grid sm:grid-cols-2 gap-6">
+                  {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
                 </div>
+              ) : rest.length === 0 && !featured ? (
+                <div className="lm-glass rounded-2xl p-12 text-center text-lm-body">No articles match your filters yet.</div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {otherPosts.map((post) => (
-                    <div 
-                      key={post.id} 
-                      className="bg-card rounded-xl overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md border"
+                <div className="grid sm:grid-cols-2 gap-6">
+                  {rest.map((p) => (
+                    <Link
+                      key={p.id}
+                      to={`/blog/${p.slug || p.id}`}
+                      className="lm-glass group rounded-2xl overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-lg transition-all"
                     >
-                      <Link to={`/blog/${post.slug || post.id}`} className="block">
-                        <div className="h-44 overflow-hidden relative">
-                          <img 
-                            src={post.featured_image_url || "/placeholder.svg"} 
-                            alt={post.title}
-                            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                            loading="lazy"
-                          />
-                          {isNew(post.published_at) && (
-                            <Badge className="absolute top-3 left-3 bg-green-500 text-white border-0 gap-1 text-xs">
-                              <Sparkles className="h-3 w-3" /> New
-                            </Badge>
-                          )}
-                        </div>
-                      </Link>
-                      <div className="p-5">
-                        <div className="flex items-center gap-2 flex-wrap mb-2">
-                          {post.categories?.slice(0, 2).map(cat => (
-                            <Badge key={cat} variant="secondary" className="text-xs">{cat}</Badge>
-                          ))}
-                        </div>
-                        <Link to={`/blog/${post.slug || post.id}`} className="block">
-                          <h3 className="text-lg font-semibold mb-2 line-clamp-2 hover:text-primary transition-colors">{post.title}</h3>
-                        </Link>
-                        <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{post.summary}</p>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>{formatDate(post.published_at)}</span>
-                          <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {post.view_count}</span>
-                        </div>
-                        {post.tags?.length > 0 && (
-                          <div className="flex items-center gap-1 mt-3 flex-wrap">
-                            {post.tags.slice(0, 3).map(tag => (
-                              <span key={tag} className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">#{tag}</span>
-                            ))}
-                          </div>
-                        )}
+                      <div className="aspect-[16/10] overflow-hidden">
+                        <img
+                          src={p.featured_image_url || FALLBACK}
+                          onError={(e) => ((e.currentTarget as HTMLImageElement).src = FALLBACK)}
+                          alt={p.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                       </div>
-                    </div>
+                      <div className="p-5 flex flex-col flex-1">
+                        <div className="flex gap-2 mb-3 flex-wrap">
+                          {p.categories?.slice(0, 1).map((c) => (
+                            <span key={c} className="text-[11px] uppercase tracking-wider text-lm-accent font-semibold">{c}</span>
+                          ))}
+                          {isNew(p.published_at) && <span className="text-[11px] uppercase tracking-wider text-lm-ink">· New</span>}
+                        </div>
+                        <h3 className="font-display text-2xl text-lm-ink leading-snug line-clamp-2">{p.title}</h3>
+                        <p className="text-sm text-lm-body mt-2 line-clamp-2 flex-1">{p.summary}</p>
+                        <div className="flex items-center gap-3 text-xs text-lm-body mt-4 pt-4 border-t border-lm-line">
+                          <span>{fmt(p.published_at)}</span>
+                          <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{readTime(p)} min</span>
+                          <span className="inline-flex items-center gap-1 ml-auto"><Eye className="h-3 w-3" />{p.view_count || 0}</span>
+                        </div>
+                      </div>
+                    </Link>
                   ))}
                 </div>
               )}
-              
-              {/* Empty state */}
-              {!isLoading && (!articles || articles.length === 0) && (
-                <div className="text-center py-12">
-                  <h3 className="text-xl font-medium mb-2">No articles published yet</h3>
-                  <p className="text-muted-foreground mb-4">Check back soon for new content</p>
-                  <Button variant="outline" onClick={() => { setSearchQuery(""); setSelectedCategory("all"); }}>
-                    Reset Filters
-                  </Button>
-                </div>
-              )}
-            </div>
+            </section>
 
-            {/* Sidebar */}
             <aside className="lg:col-span-4 space-y-6">
-              {/* Trending */}
-              <div className="bg-card border rounded-xl p-5">
-                <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-foreground">
-                  <TrendingUp className="h-5 w-5 text-primary" /> Trending
-                </h3>
-                <div className="space-y-4">
-                  {isLoading ? (
-                    [1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)
-                  ) : trendingArticles.length > 0 ? trendingArticles.map((a, i) => (
-                    <Link key={a.id} to={`/blog/${a.slug || a.id}`} className="flex gap-3 group">
-                      <span className="text-2xl font-bold text-muted-foreground/30 leading-none">{i + 1}</span>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">{a.title}</h4>
-                        <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                          <Eye className="h-3 w-3" /> {a.view_count}
-                        </p>
-                      </div>
-                    </Link>
-                  )) : (
-                    <p className="text-sm text-muted-foreground">No trending articles yet.</p>
-                  )}
+              <form onSubmit={subscribe} className="lm-glass rounded-2xl p-6">
+                <div className="h-10 w-10 rounded-xl bg-lm-accent-soft text-lm-accent grid place-items-center mb-4">
+                  <Mail className="h-5 w-5" />
                 </div>
+                <h3 className="font-display text-2xl text-lm-ink">The weekly deal digest</h3>
+                <p className="text-sm text-lm-body mt-1 mb-4">Licensing moves, royalty benchmarks and new briefs — every Thursday.</p>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background/70 border border-lm-line text-lm-ink focus:outline-none focus:ring-2 focus:ring-lm-accent/30"
+                />
+                <button type="submit" disabled={subscribing} className="lm-btn w-full mt-3 justify-center">
+                  {subscribing ? "Subscribing…" : "Subscribe"}
+                </button>
+              </form>
+
+              <div className="lm-glass rounded-2xl p-6">
+                <h3 className="lm-eyebrow mb-4">Most read</h3>
+                <ol className="space-y-4">
+                  {trending.map((a, i) => (
+                    <li key={a.id}>
+                      <Link to={`/blog/${a.slug || a.id}`} className="flex gap-3 group">
+                        <span className="font-display text-3xl text-lm-accent/60 leading-none w-6">{i + 1}</span>
+                        <span className="text-sm text-lm-ink group-hover:text-lm-accent line-clamp-2">{a.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
               </div>
 
-              {/* Latest */}
-              <div className="bg-card border rounded-xl p-5">
-                <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-foreground">
-                  <Clock className="h-5 w-5 text-primary" /> Latest Articles
-                </h3>
-                <div className="space-y-3">
-                  {isLoading ? (
-                    [1,2,3].map(i => <Skeleton key={i} className="h-10 w-full" />)
-                  ) : latestArticles.length > 0 ? latestArticles.map(a => (
-                    <Link key={a.id} to={`/blog/${a.slug || a.id}`} className="flex items-start gap-3 group">
-                      {a.featured_image_url && (
-                        <img src={a.featured_image_url} alt="" className="w-14 h-14 rounded-lg object-cover flex-shrink-0" loading="lazy" />
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">{a.title}</h4>
-                        <p className="text-xs text-muted-foreground mt-1">{formatDate(a.published_at)}</p>
-                      </div>
-                    </Link>
-                  )) : (
-                    <p className="text-sm text-muted-foreground">No articles yet.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Tags Cloud */}
-              {!isLoading && articles && articles.length > 0 && (
-                <div className="bg-card border rounded-xl p-5">
-                  <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-foreground">
-                    <Tag className="h-5 w-5 text-primary" /> Popular Tags
-                  </h3>
+              {tags.length > 0 && (
+                <div className="lm-glass rounded-2xl p-6">
+                  <h3 className="lm-eyebrow mb-4">Tags</h3>
                   <div className="flex flex-wrap gap-2">
-                    {Array.from(new Set((articles || []).flatMap(a => a.tags || []).filter(Boolean))).slice(0, 15).map(tag => (
-                      <span key={tag} className="text-xs bg-muted px-3 py-1.5 rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary cursor-pointer transition-colors">
-                        #{tag}
-                      </span>
+                    {tags.map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => setSearchQuery(t)}
+                        className="text-xs px-3 py-1.5 rounded-full border border-lm-line text-lm-body hover:text-lm-ink bg-background/60"
+                      >
+                        #{t}
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -310,7 +272,6 @@ const Blog = () => {
           </div>
         </div>
       </main>
-      
       <Footer />
     </div>
   );
