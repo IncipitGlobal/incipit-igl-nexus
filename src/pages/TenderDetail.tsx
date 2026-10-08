@@ -1,421 +1,273 @@
-
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Tag, Star, Calendar, MessageSquare, Download, Bookmark, Check } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Calendar, Globe2, Bookmark, Check, Users, Eye, MessageSquare, Send } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
-// Mock opportunity data (in a real app, this would come from an API)
-const MOCK_OPPORTUNITY = {
-  id: "1",
-  title: "Automotive Heritage Museum Collection",
-  type: "co-branding",
-  category: "automotive",
-  country: "it",
-  countryName: "Italy",
-  prize: "25k-100k",
-  prizeDisplay: "25,000 - 100,000 IGL",
+const BRIEF = {
+  title: "Automotive Heritage Collection",
   organization: "Turin Motor Heritage",
-  organizationLogo: "https://images.unsplash.com/photo-1557053815-9f79f70c7980?q=80&w=200",
-  deadline: "2025-06-30",
-  deadlineDisplay: "June 30, 2025",
-  image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=1200",
+  type: "Co-branding",
+  category: "Automotive",
+  deadline: "2026-12-15",
+  image: "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?q=80&w=1600",
   gallery: [
-    "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?q=80&w=800",
-    "https://images.unsplash.com/photo-1607215895466-9293315fa205?q=80&w=800",
-    "https://images.unsplash.com/photo-1552134404-3f660b0e2dc4?q=80&w=800"
+    "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=800",
+    "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=800",
   ],
-  featured: true,
-  verified: true,
-  description: "The Turin Motor Heritage Museum is seeking partners to co-brand a limited edition collection inspired by classic automotive designs from the 1960s. This opportunity allows brands to leverage iconic automotive heritage through products, apparel, accessories, or digital content.",
-  longDescription: "This collaboration presents an exceptional opportunity for brands in various sectors to tap into the rich heritage of Italian automotive design excellence. The Turin Motor Heritage Museum houses one of Europe's finest collections of vintage and concept cars, with particularly strong representation from the golden era of Italian automotive design in the 1960s.\n\nSelected partners will gain access to exclusive design archives, engineering blueprints, and historical marketing materials that have never been publicly released. Our curatorial team will work closely with your designers to develop authentic products that honor the aesthetic and innovation legacy of these iconic vehicles.\n\nProducts may range from high-end fashion accessories and apparel to home decor items, digital collectibles, or limited edition collaborative products. All merchandise will be co-branded and feature special edition packaging highlighting both the museum and partner brand.\n\nIn addition to product development rights, partners will also receive:\n- Exhibition space in the museum's seasonal showcase\n- Promotion across the museum's international marketing channels\n- Participation in the annual Automotive Heritage Festival\n- Rights to use select archival imagery in marketing materials",
-  requirements: "- Demonstrated experience in product development and manufacturing\n- Strong brand identity that complements automotive heritage\n- Marketing capabilities to reach relevant audiences\n- Commitment to quality and authentic representation of automotive history\n- Financial capacity to invest in product development and production",
-  benefits: "- Access to exclusive automotive design archives\n- Co-branding with a prestigious automotive heritage institution\n- International exposure through museum marketing channels\n- Revenue sharing from product sales\n- Participation in exclusive industry events",
-  comments: [
-    {
-      id: "c1",
-      user: "Elena Rossi",
-      date: "2025-05-10",
-      text: "This is an amazing opportunity! Will the partner also get access to the museum's network of collectors?"
-    },
-    {
-      id: "c2",
-      user: "Michael Chen",
-      date: "2025-05-08",
-      text: "Are there any specific industries you're targeting for this collaboration, or is it open to all sectors?"
-    }
+  summary:
+    "A heritage motor museum is seeking partners to co-brand a limited collection inspired by 1960s Italian automotive design — apparel, accessories, home objects and collectibles.",
+  terms: [
+    { label: "Advance budget", value: "$50,000 – $150,000" },
+    { label: "Royalty", value: "8% – 14% net wholesale" },
+    { label: "Territories", value: "EU · North America · Japan · UAE" },
+    { label: "Term", value: "3 years + renewal option" },
   ],
   participants: 7,
-  views: 245
+  views: 245,
 };
+
+const TABS = {
+  scope: {
+    label: "Scope & deliverables",
+    items: [
+      "Capsule of 12–30 SKUs inspired by archival 1960s design",
+      "Co-branded packaging and hang-tags approved by the curatorial team",
+      "Launch campaign assets for museum and partner channels",
+      "Optional limited numbered edition for collectors",
+    ],
+  },
+  rights: {
+    label: "IP & rights granted",
+    items: [
+      "Non-exclusive licence per product category, exclusive per territory on request",
+      "Use of selected archival imagery, sketches and blueprints",
+      "Museum name and seal on co-branded goods",
+      "All rights recorded on a verifiable Licenseme certificate",
+    ],
+  },
+  quality: {
+    label: "Production standards",
+    items: [
+      "Documented experience in product development and manufacturing",
+      "Pre-production samples approved before mass production",
+      "Compliance with EU product safety and REACH requirements",
+      "Quarterly sales reporting through the Licenseme royalty ledger",
+    ],
+  },
+  timeline: {
+    label: "Timeline & evaluation",
+    items: [
+      "Stage 1 · Concept pitch — closes Dec 15, 2026",
+      "Stage 2 · Physical prototype — Feb 2027",
+      "Stage 3 · Commercial launch — Sept 2027",
+      "Evaluated on brand fit, quality, distribution reach and offer",
+    ],
+  },
+} as const;
+
+const QA = [
+  { q: "Will partners get access to the museum's collector network?", a: "Yes — selected partners are introduced at the annual heritage festival.", who: "Elena R." },
+  { q: "Is the brief open to all sectors?", a: "Fashion, home and accessories are prioritised; other proposals are welcome.", who: "Michael C." },
+];
 
 const TenderDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const [showParticipationForm, setShowParticipationForm] = useState(false);
-  const [commentText, setCommentText] = useState("");
-  const [bookmarked, setBookmarked] = useState(false);
   const { toast } = useToast();
-  
-  // In a real app, we would fetch the opportunity data based on ID
-  const opportunity = MOCK_OPPORTUNITY;
+  const [tab, setTab] = useState<keyof typeof TABS>("scope");
+  const [saved, setSaved] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({ title: "", company: "", capability: "", links: "", price: "", lead: "" });
+  const [question, setQuestion] = useState("");
+  const [qa, setQa] = useState(QA.map((x) => ({ ...x, pending: false })));
 
-  const handleParticipate = (e: React.FormEvent) => {
-    e.preventDefault();
-    // In a real app, submit the form data to the backend
-    setShowParticipationForm(false);
-    toast({
-      title: "Participation submitted",
-      description: "Your application has been received. We'll be in touch soon.",
-    });
+  const days = Math.max(0, Math.ceil((new Date(BRIEF.deadline).getTime() - Date.now()) / 864e5));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: e.target.value });
+
+  const stepValid = [
+    form.title.trim().length >= 3 && form.company.trim().length >= 2,
+    form.capability.trim().length >= 20,
+    true,
+  ][step];
+
+  const submit = () => {
+    toast({ title: "Proposal submitted", description: `${BRIEF.organization} will review your pitch.` });
+    setOpen(false);
+    setStep(0);
+    setForm({ title: "", company: "", capability: "", links: "", price: "", lead: "" });
   };
 
-  const handleComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (commentText.trim()) {
-      // In a real app, submit the comment to the backend
-      toast({
-        title: "Comment posted",
-        description: "Your comment has been added to the discussion.",
-      });
-      setCommentText("");
-    }
-  };
-
-  const toggleBookmark = () => {
-    setBookmarked(!bookmarked);
-    toast({
-      title: bookmarked ? "Removed from bookmarks" : "Added to bookmarks",
-      description: bookmarked 
-        ? "This opportunity has been removed from your bookmarks." 
-        : "This opportunity has been added to your bookmarks for later.",
-    });
-  };
+  const field = "w-full px-3 py-2.5 rounded-xl bg-background/70 border border-lm-line text-lm-ink focus:outline-none focus:ring-2 focus:ring-lm-accent/30";
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="lm-page font-lm min-h-screen flex flex-col">
       <Navbar />
-      
-      <main className="flex-grow">
-        {/* Hero section with image */}
-        <div className="relative h-[40vh] md:h-[50vh] overflow-hidden">
-          <img 
-            src={opportunity.image} 
-            alt={opportunity.title} 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
-            <div className="container mx-auto px-4 pb-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div className="text-white">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Tag size={18} />
-                    <Badge className="bg-white/20 hover:bg-white/30">{opportunity.type === "co-branding" ? "Co-branding" : opportunity.type}</Badge>
-                    {opportunity.verified && (
-                      <Badge className="bg-igl-blue text-white">
-                        <Check size={14} className="mr-1" /> Verified
-                      </Badge>
+      <main className="flex-grow pt-28 pb-20">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <Link to="/co-creation" className="inline-flex items-center gap-1 text-sm text-lm-body hover:text-lm-ink mb-6">
+            <ArrowLeft className="h-4 w-4" /> All briefs
+          </Link>
+
+          <section className="grid lg:grid-cols-5 gap-6 mb-10">
+            <div className="lg:col-span-3 grid grid-cols-3 grid-rows-2 gap-3 h-[420px]">
+              <img src={BRIEF.image} alt={BRIEF.title} className="col-span-2 row-span-2 w-full h-full object-cover rounded-3xl" />
+              {BRIEF.gallery.map((g) => (
+                <img key={g} src={g} alt="" className="w-full h-full object-cover rounded-3xl" />
+              ))}
+            </div>
+            <div className="lg:col-span-2 lm-glass rounded-3xl p-8 flex flex-col">
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-lm-mint/20 text-lm-ink">
+                  Open · closes in {days} days
+                </span>
+                <span className="text-xs px-3 py-1 rounded-full border border-lm-line text-lm-body inline-flex items-center gap-1">
+                  <BadgeCheck className="h-3.5 w-3.5 text-lm-accent" /> Verified sponsor
+                </span>
+              </div>
+              <p className="lm-eyebrow">{BRIEF.type} · {BRIEF.category} · Brief #{id}</p>
+              <h1 className="font-display text-4xl text-lm-ink leading-tight mt-2">{BRIEF.title}</h1>
+              <p className="text-sm text-lm-body mt-1">by {BRIEF.organization}</p>
+              <p className="text-lm-body mt-4">{BRIEF.summary}</p>
+              <div className="flex gap-4 text-xs text-lm-body mt-4">
+                <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{BRIEF.participants} proposals</span>
+                <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{BRIEF.views} views</span>
+                <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />Dec 15, 2026</span>
+              </div>
+              <div className="mt-auto pt-6 flex gap-2">
+                <button onClick={() => setOpen(true)} className="lm-btn flex-1 justify-center">Submit proposal</button>
+                <button
+                  onClick={() => { setSaved(!saved); toast({ title: saved ? "Removed from saved" : "Brief saved" }); }}
+                  className="lm-btn-ghost"
+                  aria-label="Save brief"
+                >
+                  {saved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            {BRIEF.terms.map((t) => (
+              <div key={t.label} className="lm-glass rounded-2xl p-5">
+                <p className="text-xs uppercase tracking-wider text-lm-body">{t.label}</p>
+                <p className="font-display text-2xl text-lm-ink mt-1">{t.value}</p>
+              </div>
+            ))}
+          </section>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            <section className="lg:col-span-2 lm-glass rounded-3xl p-6 md:p-8">
+              <div className="flex gap-1 p-1 rounded-full bg-lm-canvas border border-lm-line overflow-x-auto mb-6">
+                {(Object.keys(TABS) as (keyof typeof TABS)[]).map((k) => (
+                  <button
+                    key={k}
+                    onClick={() => setTab(k)}
+                    className={`whitespace-nowrap text-sm px-4 py-2 rounded-full ${tab === k ? "bg-background text-lm-ink shadow-sm" : "text-lm-body"}`}
+                  >
+                    {TABS[k].label}
+                  </button>
+                ))}
+              </div>
+              <ul className="space-y-3">
+                {TABS[tab].items.map((i) => (
+                  <li key={i} className="flex gap-3 text-lm-ink">
+                    <span className="mt-1 h-5 w-5 rounded-full bg-lm-accent-soft text-lm-accent grid place-items-center shrink-0">
+                      <Check className="h-3 w-3" />
+                    </span>
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="lm-glass rounded-3xl p-6">
+              <h2 className="font-display text-2xl text-lm-ink flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-lm-accent" /> Questions to the brand
+              </h2>
+              <div className="space-y-4 mt-4">
+                {qa.map((x, i) => (
+                  <div key={i} className="border-b border-lm-line pb-4 last:border-0">
+                    <p className="text-sm text-lm-ink font-medium">{x.q}</p>
+                    <p className="text-xs text-lm-body mt-0.5">asked by {x.who}</p>
+                    {x.pending ? (
+                      <p className="text-xs text-lm-body mt-2 italic">Awaiting answer from the brand</p>
+                    ) : (
+                      <p className="text-sm text-lm-body mt-2 pl-3 border-l-2 border-lm-accent">
+                        <span className="text-[11px] font-semibold text-lm-accent block">Verified issuer answer</span>
+                        {x.a}
+                      </p>
                     )}
                   </div>
-                  <h1 className="text-3xl md:text-4xl font-bold">{opportunity.title}</h1>
-                  <p className="text-white/80 mt-2">By {opportunity.organization}</p>
-                </div>
-                
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => setShowParticipationForm(true)} 
-                    className="btn-primary"
-                  >
-                    Apply for Partnership
-                  </Button>
-                  <Button variant="outline" onClick={toggleBookmark} className="btn-secondary !p-2">
-                    {bookmarked ? <Bookmark fill="white" /> : <Bookmark />}
-                  </Button>
-                </div>
+                ))}
               </div>
-            </div>
+              <form
+                className="mt-4 flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (question.trim().length < 5) return;
+                  setQa([...qa, { q: question.trim(), a: "", who: "You", pending: true }]);
+                  setQuestion("");
+                  toast({ title: "Question sent to the brand" });
+                }}
+              >
+                <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask a question…" className={field} />
+                <button className="lm-btn" aria-label="Send question"><Send className="h-4 w-4" /></button>
+              </form>
+            </section>
           </div>
+
+          <p className="text-xs text-lm-body mt-8 inline-flex items-center gap-1">
+            <Globe2 className="h-3.5 w-3.5" /> Sample brief for illustration. Organisation and figures are fictitious.
+          </p>
         </div>
-        
-        {/* Main content */}
-        <div className="container mx-auto px-4 py-8 md:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main content column */}
-            <div className="lg:col-span-2 space-y-8">
-              <div className="bg-white rounded-lg shadow-sm p-6 space-y-6">
-                <div>
-                  <h2 className="text-2xl font-semibold mb-4">About this Opportunity</h2>
-                  <p className="text-gray-700">{opportunity.description}</p>
-                </div>
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Details</h3>
-                  <div className="prose max-w-none text-gray-700 whitespace-pre-line">
-                    {opportunity.longDescription}
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="text-xl font-semibold mb-4">Requirements</h3>
-                    <div className="prose max-w-none text-gray-700 whitespace-pre-line">
-                      {opportunity.requirements}
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-xl font-semibold mb-4">Benefits</h3>
-                    <div className="prose max-w-none text-gray-700 whitespace-pre-line">
-                      {opportunity.benefits}
-                    </div>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Gallery</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {opportunity.gallery.map((image, index) => (
-                      <div key={index} className="aspect-video rounded-lg overflow-hidden">
-                        <img 
-                          src={image} 
-                          alt={`Gallery image ${index + 1}`} 
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              
-              {/* Comments section */}
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-center gap-2 mb-6">
-                  <MessageSquare size={20} className="text-igl-purple" />
-                  <h3 className="text-xl font-semibold">Discussion</h3>
-                </div>
-                
-                <div className="space-y-4 mb-6">
-                  {opportunity.comments.map(comment => (
-                    <div key={comment.id} className="bg-gray-50 rounded-lg p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">{comment.user}</span>
-                        <span className="text-gray-500 text-sm">{new Date(comment.date).toLocaleDateString()}</span>
-                      </div>
-                      <p className="text-gray-700">{comment.text}</p>
-                    </div>
-                  ))}
-                </div>
-                
-                <form onSubmit={handleComment} className="space-y-4">
-                  <Textarea 
-                    placeholder="Add your comment or question..." 
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    className="min-h-[100px]"
-                  />
-                  <Button type="submit" disabled={!commentText.trim()}>
-                    Post Comment
-                  </Button>
-                </form>
-              </div>
-            </div>
-            
-            {/* Sidebar column */}
-            <div className="space-y-6">
-              <Card>
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                      <img 
-                        src={opportunity.organizationLogo} 
-                        alt={opportunity.organization} 
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">{opportunity.organization}</h3>
-                      <Link to="#" className="text-sm text-igl-purple">View profile</Link>
-                    </div>
-                  </div>
-                  
-                  <Separator />
-                  
-                  <div className="grid grid-cols-2 gap-y-4">
-                    <div>
-                      <p className="text-sm text-gray-500">Country</p>
-                      <p className="font-medium">{opportunity.countryName}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Category</p>
-                      <p className="font-medium">{opportunity.category === "automotive" ? "Automotive" : opportunity.category}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Prize Range</p>
-                      <p className="font-medium">{opportunity.prizeDisplay}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Participants</p>
-                      <p className="font-medium">{opportunity.participants}</p>
-                    </div>
-                  </div>
-                  
-                  <Separator />
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-orange-500">
-                      <Calendar size={18} />
-                      <span className="font-medium">Deadline</span>
-                    </div>
-                    <span>{opportunity.deadlineDisplay}</span>
-                  </div>
-                  
-                  <Button 
-                    onClick={() => setShowParticipationForm(true)} 
-                    className="w-full bg-igl-purple hover:bg-igl-purple/90"
-                  >
-                    Apply Now
-                  </Button>
-                  
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" onClick={toggleBookmark} className="flex items-center justify-center gap-2">
-                      {bookmarked ? <Bookmark fill="#9b87f5" /> : <Bookmark />}
-                      <span>Bookmark</span>
-                    </Button>
-                    <Button variant="outline" className="flex items-center justify-center gap-2">
-                      <Download size={18} />
-                      <span>Download</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardContent className="p-6 space-y-4">
-                  <h3 className="font-semibold">Similar Opportunities</h3>
-                  
-                  <div className="space-y-4">
-                    <div className="flex gap-3">
-                      <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
-                        <img 
-                          src="https://images.unsplash.com/photo-1561214115-f2f134cc4912?q=80&w=200" 
-                          alt="Digital Art NFT Competition" 
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <Link to="/co-creation/2" className="font-medium hover:text-igl-purple">Digital Art NFT Competition</Link>
-                        <p className="text-sm text-gray-500">Global · Art & Design</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex gap-3">
-                      <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
-                        <img 
-                          src="https://images.unsplash.com/photo-1472396961693-142e6e269027?q=80&w=200" 
-                          alt="Gaming Character Design Contest" 
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <Link to="/co-creation/5" className="font-medium hover:text-igl-purple">Gaming Character Design Contest</Link>
-                        <p className="text-sm text-gray-500">Japan · Gaming</p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <Link to="/co-creation" className="text-sm text-igl-purple font-medium flex items-center justify-end">
-                    View all opportunities
-                  </Link>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-        
-        {/* Participation form modal */}
-        {showParticipationForm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-2xl font-bold">Apply for Partnership</h2>
-                  <Button 
-                    variant="ghost" 
-                    onClick={() => setShowParticipationForm(false)}
-                  >
-                    ✕
-                  </Button>
-                </div>
-                
-                <form onSubmit={handleParticipate} className="space-y-4">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium mb-1">Full Name *</label>
-                    <Input id="name" required />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium mb-1">Email *</label>
-                    <Input id="email" type="email" required />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="organization" className="block text-sm font-medium mb-1">Organization *</label>
-                    <Input id="organization" required />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="website" className="block text-sm font-medium mb-1">Website</label>
-                    <Input id="website" type="url" placeholder="https://" />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="proposal" className="block text-sm font-medium mb-1">Proposal *</label>
-                    <Textarea 
-                      id="proposal" 
-                      placeholder="Describe your interest and how you envision the collaboration..." 
-                      className="min-h-[150px]" 
-                      required 
-                    />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="experience" className="block text-sm font-medium mb-1">Relevant Experience *</label>
-                    <Textarea 
-                      id="experience" 
-                      placeholder="Describe your relevant experience and qualifications..." 
-                      className="min-h-[100px]" 
-                      required 
-                    />
-                  </div>
-                  
-                  <div className="flex justify-end gap-3 pt-4">
-                    <Button type="button" variant="outline" onClick={() => setShowParticipationForm(false)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit" className="bg-igl-purple hover:bg-igl-purple/90">
-                      Submit Application
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
-      
       <Footer />
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="font-lm max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-lm-ink">Submit your proposal</DialogTitle>
+          </DialogHeader>
+          <div className="flex gap-2 mb-2">
+            {["Basics", "Capability", "Commercials"].map((s, i) => (
+              <div key={s} className="flex-1">
+                <div className={`h-1 rounded-full ${i <= step ? "bg-lm-accent" : "bg-lm-line"}`} />
+                <p className={`text-xs mt-1 ${i === step ? "text-lm-ink" : "text-lm-body"}`}>{s}</p>
+              </div>
+            ))}
+          </div>
+          {step === 0 && (
+            <div className="space-y-3">
+              <input className={field} placeholder="Proposal title *" value={form.title} onChange={set("title")} />
+              <input className={field} placeholder="Company name *" value={form.company} onChange={set("company")} />
+            </div>
+          )}
+          {step === 1 && (
+            <div className="space-y-3">
+              <textarea className={`${field} min-h-[120px]`} placeholder="Capability statement (min. 20 characters) *" value={form.capability} onChange={set("capability")} />
+              <input className={field} placeholder="Portfolio or sample links" value={form.links} onChange={set("links")} />
+            </div>
+          )}
+          {step === 2 && (
+            <div className="space-y-3">
+              <input className={field} placeholder="Target retail price (e.g. $89)" value={form.price} onChange={set("price")} />
+              <input className={field} placeholder="Production lead time (e.g. 12 weeks)" value={form.lead} onChange={set("lead")} />
+            </div>
+          )}
+          <div className="flex justify-between mt-4">
+            <button className="lm-btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
+            {step < 2 ? (
+              <button className="lm-btn" disabled={!stepValid} onClick={() => setStep(step + 1)}>Continue</button>
+            ) : (
+              <button className="lm-btn" onClick={submit}>Send proposal</button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
