@@ -1,31 +1,10 @@
-
-import React, { useState } from "react";
-import { Search, Filter, Grid3X3, List, Star, Eye, Share2, Download, TrendingUp, Award, Globe, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search, LayoutGrid, List, Plus, ArrowUpRight, Users, TrendingUp, ShieldCheck, Globe2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import IPPortfolioHero from "@/components/portfolio/IPPortfolioHero";
-import IPPortfolioStats from "@/components/portfolio/IPPortfolioStats";
-import IPAssetCard from "@/components/portfolio/IPAssetCard";
-import IPPortfolioFilters from "@/components/portfolio/IPPortfolioFilters";
+import { toast } from "@/hooks/use-toast";
 
-// Mock data for IP assets
 const portfolioAssets = [
   {
     id: "1",
@@ -65,7 +44,7 @@ const portfolioAssets = [
   },
   {
     id: "3",
-    title: "InciPit Global Brand",
+    title: "Licenseme Brand Identity",
     category: "Branding",
     type: "Trademark",
     status: "Active",
@@ -137,199 +116,169 @@ const portfolioAssets = [
   }
 ];
 
-const IPPortfolio = () => {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedType, setSelectedType] = useState("all");
-  const [sortBy, setSortBy] = useState("value");
-  const [filteredAssets, setFilteredAssets] = useState(portfolioAssets);
+const num = (v: string) => {
+  const n = parseFloat(v.replace(/[^0-9.]/g, "")) || 0;
+  return v.includes("M") ? n * 1e6 : v.includes("K") ? n * 1e3 : n;
+};
+const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
+const statusTone: Record<string, string> = {
+  Active: "bg-lm-mint/15 text-lm-mint",
+  Pending: "bg-lm-warm/15 text-lm-warm",
+  Confidential: "bg-lm-accent-soft text-lm-accent",
+};
+const types = ["all", ...Array.from(new Set(portfolioAssets.map((a) => a.type)))];
 
-  // Filter and sort logic
-  React.useEffect(() => {
-    let filtered = portfolioAssets;
-    
-    if (searchQuery) {
-      filtered = filtered.filter(asset => 
-        asset.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        asset.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        asset.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
-      );
-    }
-    
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter(asset => asset.category === selectedCategory);
-    }
-    
-    if (selectedType !== "all") {
-      filtered = filtered.filter(asset => asset.type === selectedType);
-    }
-    
-    // Sort assets
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case "value":
-          return parseFloat(b.value.replace(/[$MK,]/g, "")) - parseFloat(a.value.replace(/[$MK,]/g, ""));
-        case "revenue":
-          return parseFloat(b.revenue.replace(/[$MK,]/g, "")) - parseFloat(a.revenue.replace(/[$MK,]/g, ""));
-        case "rating":
-          return b.rating - a.rating;
-        case "views":
-          return b.views - a.views;
-        default:
-          return 0;
-      }
-    });
-    
-    setFilteredAssets(filtered);
-  }, [searchQuery, selectedCategory, selectedType, sortBy]);
+const IPPortfolio = () => {
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("all");
+  const [sort, setSort] = useState("value");
+
+  const list = useMemo(() => {
+    const f = portfolioAssets.filter((a) =>
+      (type === "all" || a.type === type) &&
+      (!q || `${a.title} ${a.description} ${a.tags.join(" ")}`.toLowerCase().includes(q.toLowerCase()))
+    );
+    return [...f].sort((a, b) =>
+      sort === "revenue" ? num(b.revenue) - num(a.revenue) : sort === "licensees" ? b.licensees - a.licensees : num(b.value) - num(a.value)
+    );
+  }, [q, type, sort]);
+
+  const totalValue = portfolioAssets.reduce((s, a) => s + num(a.value), 0);
+  const totalRevenue = portfolioAssets.reduce((s, a) => s + num(a.revenue), 0);
+  const totalLicensees = portfolioAssets.reduce((s, a) => s + a.licensees, 0);
+  const kpis = [
+    { l: "Portfolio value", v: money(totalValue), i: ShieldCheck },
+    { l: "Royalty revenue", v: money(totalRevenue), i: TrendingUp },
+    { l: "Active licensees", v: totalLicensees, i: Users },
+    { l: "Registered assets", v: portfolioAssets.length, i: Globe2 },
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className="lm-page min-h-screen flex flex-col font-lm">
       <Navbar />
-      
-      {/* Hero Section */}
-      <IPPortfolioHero />
-      
-      {/* Stats Section */}
-      <IPPortfolioStats assets={portfolioAssets} />
-      
-      {/* Main Content */}
-      <div className="container mx-auto px-4 py-12">
-        {/* Filters and Search */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
-          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between mb-6">
-            <div className="flex-1 max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-                <Input
-                  placeholder="Search IP assets..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-            
-            <div className="flex gap-3 items-center">
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="Technology">Technology</SelectItem>
-                  <SelectItem value="Design">Design</SelectItem>
-                  <SelectItem value="Branding">Branding</SelectItem>
-                  <SelectItem value="Digital">Digital</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Select value={selectedType} onValueChange={setSelectedType}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="Patent">Patent</SelectItem>
-                  <SelectItem value="Trademark">Trademark</SelectItem>
-                  <SelectItem value="Copyright">Copyright</SelectItem>
-                  <SelectItem value="Design Patent">Design Patent</SelectItem>
-                  <SelectItem value="Trade Secret">Trade Secret</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Sort by" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="value">Value</SelectItem>
-                  <SelectItem value="revenue">Revenue</SelectItem>
-                  <SelectItem value="rating">Rating</SelectItem>
-                  <SelectItem value="views">Views</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <div className="flex bg-gray-100 rounded-lg p-1">
-                <Button
-                  variant={viewMode === "grid" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("grid")}
-                  className="h-8 w-8 p-0"
-                >
-                  <Grid3X3 className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={viewMode === "list" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("list")}
-                  className="h-8 w-8 p-0"
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Results Summary */}
-        <div className="flex justify-between items-center mb-6">
-          <p className="text-gray-600">
-            Showing {filteredAssets.length} of {portfolioAssets.length} IP assets
-          </p>
-          <div className="flex gap-2">
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-              {portfolioAssets.filter(a => a.status === "Active").length} Active
-            </Badge>
-            <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
-              {portfolioAssets.filter(a => a.status === "Pending").length} Pending
-            </Badge>
-            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-              {portfolioAssets.filter(a => a.status === "Confidential").length} Confidential
-            </Badge>
-          </div>
-        </div>
-        
-        {/* IP Assets Grid/List */}
-        <div className={viewMode === "grid" ? 
-          "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" : 
-          "space-y-4"
-        }>
-          {filteredAssets.map((asset) => (
-            <IPAssetCard 
-              key={asset.id} 
-              asset={asset} 
-              viewMode={viewMode}
-            />
-          ))}
-        </div>
-        
-        {filteredAssets.length === 0 && (
-          <div className="text-center py-20">
-            <div className="max-w-md mx-auto">
-              <div className="bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Search className="h-8 w-8 text-gray-400" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">No assets found</h3>
-              <p className="text-gray-600 mb-4">
-                Try adjusting your search criteria or filters to find what you're looking for.
+      <main className="flex-grow pt-28">
+        <section className="container mx-auto px-4 md:px-6 pb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="lm-eyebrow">IP Portfolio</p>
+              <h1 className="font-display text-5xl md:text-6xl text-lm-ink mt-3 leading-[1.05] max-w-3xl">
+                Every asset, <em className="text-lm-accent">earning in one view.</em>
+              </h1>
+              <p className="text-lg text-lm-body mt-4 max-w-2xl">
+                Trademarks, designs, copyrights and know-how — with licensees, royalties and protection status side by side.
               </p>
-              <Button 
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("all");
-                  setSelectedType("all");
-                }}
-                variant="outline"
-              >
-                Clear filters
-              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Link to="/dashboard/ip-management/create" className="lm-btn"><Plus className="h-4 w-4" />Register IP</Link>
+              <Link to="/dashboard/agreement-builder" className="lm-btn-ghost">Draft a deal</Link>
             </div>
           </div>
-        )}
-      </div>
-      
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+            {kpis.map(({ l, v, i: Icon }) => (
+              <div key={l} className="lm-glass rounded-2xl p-4">
+                <Icon className="h-4 w-4 text-lm-accent" />
+                <div className="text-2xl font-semibold text-lm-ink mt-2">{v}</div>
+                <div className="text-xs text-lm-body">{l}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="sticky top-16 z-20 py-3">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="lm-glass rounded-2xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lm-body" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search assets or tags…" className="w-full h-10 pl-9 pr-3 rounded-xl bg-background/80 border border-lm-line text-sm text-lm-ink outline-none focus:ring-2 focus:ring-lm-accent/25" />
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {types.map((t) => (
+                  <button key={t} onClick={() => setType(t)} className={`px-3 py-1.5 rounded-full text-sm border transition-all ${type === t ? "bg-lm-ink text-background border-lm-ink" : "border-lm-line text-lm-body hover:text-lm-ink"}`}>{t === "all" ? "All types" : t}</button>
+                ))}
+              </div>
+              <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 rounded-xl border border-lm-line bg-background/80 px-3 text-sm text-lm-ink">
+                <option value="value">Sort: value</option>
+                <option value="revenue">Sort: revenue</option>
+                <option value="licensees">Sort: licensees</option>
+              </select>
+              <div className="flex gap-1">
+                <button aria-label="Grid view" onClick={() => setView("grid")} className={`p-2 rounded-lg ${view === "grid" ? "bg-lm-accent-soft text-lm-accent" : "text-lm-body"}`}><LayoutGrid className="h-4 w-4" /></button>
+                <button aria-label="Ledger view" onClick={() => setView("list")} className={`p-2 rounded-lg ${view === "list" ? "bg-lm-accent-soft text-lm-accent" : "text-lm-body"}`}><List className="h-4 w-4" /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section className="container mx-auto px-4 md:px-6 py-8">
+          {list.length === 0 ? (
+            <div className="lm-glass rounded-3xl text-center py-20">
+              <p className="text-lm-ink text-lg font-medium">No assets match your search.</p>
+              <button onClick={() => { setQ(""); setType("all"); }} className="lm-btn-ghost mt-4">Clear filters</button>
+            </div>
+          ) : view === "grid" ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {list.map((a) => (
+                <article key={a.id} className="group lm-glass rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <img src={a.image} alt={`${a.title} — ${a.type}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium backdrop-blur ${statusTone[a.status] || "bg-muted text-muted-foreground"}`}>{a.status}</span>
+                    <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-medium bg-background/85 backdrop-blur text-lm-ink">{a.type}</span>
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <p className="text-xs text-lm-body">{a.category} · protected until {a.expiry}</p>
+                    <h3 className="text-lg font-semibold text-lm-ink mt-1">{a.title}</h3>
+                    <p className="text-sm text-lm-body mt-2">{a.description}</p>
+                    <div className="grid grid-cols-3 gap-2 mt-4 p-3 rounded-2xl bg-lm-canvas">
+                      <div><div className="text-[11px] text-lm-body">Value</div><div className="text-sm font-semibold text-lm-ink">{a.value}</div></div>
+                      <div><div className="text-[11px] text-lm-body">Revenue</div><div className="text-sm font-semibold text-lm-mint">{a.revenue}</div></div>
+                      <div><div className="text-[11px] text-lm-body">Licensees</div><div className="text-sm font-semibold text-lm-ink">{a.licensees}</div></div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {a.tags.map((t) => <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-lm-accent-soft text-lm-accent">{t}</span>)}
+                    </div>
+                    <div className="flex items-center justify-between mt-auto pt-4">
+                      <span className="text-sm font-medium text-lm-mint">{a.roi}</span>
+                      <Link to="/dashboard/agreement-builder" className="inline-flex items-center gap-1 text-sm font-semibold text-lm-ink hover:text-lm-accent">License this <ArrowUpRight className="h-4 w-4" /></Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="lm-glass rounded-3xl overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-lm-body border-b border-lm-line">
+                    {["Asset", "Type", "Status", "Value", "Revenue", "Licensees", "Protection", ""].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((a) => (
+                    <tr key={a.id} className="border-b border-lm-line/60 last:border-0 hover:bg-background/60">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <img src={a.image} alt="" className="h-10 w-14 rounded-lg object-cover" />
+                          <span className="font-medium text-lm-ink">{a.title}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-lm-body">{a.type}</td>
+                      <td className="px-4 py-3"><span className={`px-2.5 py-1 rounded-full text-xs ${statusTone[a.status] || "bg-muted"}`}>{a.status}</span></td>
+                      <td className="px-4 py-3 font-semibold text-lm-ink">{a.value}</td>
+                      <td className="px-4 py-3 font-semibold text-lm-mint">{a.revenue}</td>
+                      <td className="px-4 py-3 text-lm-ink">{a.licensees}</td>
+                      <td className="px-4 py-3 text-lm-body">{a.expiry}</td>
+                      <td className="px-4 py-3 text-right">
+                        <button onClick={() => toast({ title: "Preparing certificate", description: a.title })} className="text-xs font-semibold text-lm-accent hover:underline">Certificate</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
       <Footer />
     </div>
   );
