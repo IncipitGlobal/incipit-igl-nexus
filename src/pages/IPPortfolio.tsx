@@ -32,7 +32,7 @@ const portfolioAssets = [
     status: "Active",
     value: "$850K",
     roi: "+28%",
-    image: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=800&q=80",
     description: "Eco-friendly packaging solution for consumer goods",
     tags: ["Sustainability", "Packaging", "Design"],
     licensees: 8,
@@ -122,7 +122,7 @@ const num = (v: string) => {
 };
 const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
 const statusTone: Record<string, string> = {
-  Active: "bg-lm-mint/15 text-lm-mint",
+  Active: "bg-lm-mint/15 ring-1 ring-lm-mint/30 text-lm-mint",
   Pending: "bg-lm-warm/15 text-lm-warm",
   Confidential: "bg-lm-accent-soft text-lm-accent",
 };
@@ -221,8 +221,8 @@ const IPPortfolio = () => {
               {list.map((a) => (
                 <article key={a.id} className="group lm-glass rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                   <div className="relative aspect-[16/10] overflow-hidden">
-                    <img src={a.image} alt={`${a.title} — ${a.type}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium backdrop-blur ${statusTone[a.status] || "bg-muted text-muted-foreground"}`}>{a.status}</span>
+                    <img src={a.image} alt={`${a.title} — ${a.type}`} loading="lazy" onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=800&q=80"; }} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium bg-background/90 backdrop-blur ${statusTone[a.status] || "bg-muted text-muted-foreground"}`}>{a.status}</span>
                     <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-medium bg-background/85 backdrop-blur text-lm-ink">{a.type}</span>
                   </div>
                   <div className="p-5 flex flex-col flex-1">
